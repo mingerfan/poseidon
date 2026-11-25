@@ -212,6 +212,11 @@ public:
     void evaluate_frozen_polynomial(const Polynomial &polynomial, const Ciphertext &input,
                                    Ciphertext &output, double target_scale,
                                    const RelinKeys &relin_keys, const CKKSEncoder &encoder);
+    // Compatibility entry point for Qwen's slot-indexed polynomial profiles.
+    // Input slots must already be normalized to the requested basis domain.
+    void evaluate_poly_vector(const Ciphertext &input, Ciphertext &output,
+                              const PolynomialVector &polynomials, double target_scale,
+                              const RelinKeys &relin_keys, const CKKSEncoder &encoder);
     // Independent workers own mutable evaluator/encoder state. The original
     // serial entry point remains available.
     void evaluate_frozen_polynomial_parallel(const Polynomial& polynomial,
@@ -372,6 +377,7 @@ private:
         }
 
         std::vector<PatersonStockmeyerPolynomial> polys_;
+        std::vector<std::vector<int>> indices_;
     };
 
     // Evaluators are private to their worker. Cache keys include every encoding

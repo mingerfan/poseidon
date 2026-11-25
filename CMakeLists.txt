@@ -340,6 +340,22 @@ if(POSEIDON_BUILD_CPU_TESTS)
         src/poseidon/tests/hoist/test_cpu_hoist.cpp)
     target_link_libraries(poseidon_cpu_hoist_tests PRIVATE poseidon_shared)
     add_test(NAME poseidon_cpu_hoist_tests COMMAND poseidon_cpu_hoist_tests)
+    add_executable(poseidon_silu_bootstrap_tests
+        src/poseidon/tests/bootstrapping/test_silu_bootstrap.cpp)
+    target_link_libraries(poseidon_silu_bootstrap_tests PRIVATE poseidon_shared)
+    foreach(silu_profile silu_b2_d15 silu_b8_d15 silu_b8_d31 silu_b16_d31)
+        add_test(NAME ${silu_profile} COMMAND poseidon_silu_bootstrap_tests
+            ${CMAKE_CURRENT_SOURCE_DIR}/experiments/qwen_silu_bootstrap/profiles/${silu_profile}.json)
+    endforeach()
+    add_test(NAME silu_depth3 COMMAND poseidon_silu_bootstrap_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/experiments/qwen_silu_bootstrap/profiles/silu_b8_d31.json 10 3)
+    add_test(NAME silu_qwen3_width COMMAND poseidon_silu_bootstrap_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/experiments/qwen_silu_bootstrap/profiles/silu_b8_d31.json 13)
+    add_executable(poseidon_compact_functional_tests src/poseidon/tests/bootstrapping/test_compact_functional.cpp)
+    target_link_libraries(poseidon_compact_functional_tests PRIVATE poseidon_shared)
+    add_test(NAME compact_identity_rsqrt COMMAND poseidon_compact_functional_tests
+        ${CMAKE_CURRENT_SOURCE_DIR}/experiments/qwen_silu_bootstrap/profiles/identity_b8_d31.json
+        ${CMAKE_CURRENT_SOURCE_DIR}/experiments/qwen_silu_bootstrap/profiles/rsqrt_layer0_probe_d31.json)
 endif()
 
 # [option] POSEIDON_BUILD_CKKS_RUNTIME_API (default: OFF)

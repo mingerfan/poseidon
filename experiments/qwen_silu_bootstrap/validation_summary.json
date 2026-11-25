@@ -1,0 +1,104 @@
+{
+  "format": "QWEN_SILU_VALIDATION_SNAPSHOT_V1",
+  "scope": "fixed token 9707; one-token prefill; client plaintext LM head; measured component accuracy does not establish general-prompt quality",
+  "checkpoint_sha256": "88c142557820ccad55bb59756bfcfcf891de9cc6202816bd346445188a0ed342",
+  "parameters": {
+    "N": 32768,
+    "Q_bits": 832,
+    "P_bits": 48,
+    "QP_bits": 880,
+    "Q_chain": [
+      42,
+      40,
+      40,
+      40,
+      40,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42
+    ],
+    "P_chain": [
+      48
+    ],
+    "hamming_weight": 32
+  },
+  "silu_focus": {
+    "independent_key_trials": 1,
+    "cases": [
+      {
+        "name": "grid_B8",
+        "max_abs": 7.1751821429655305e-06,
+        "rmse": 1.9798837768389377e-07
+      },
+      {
+        "name": "grid_B11",
+        "max_abs": 7.64915740575356e-06,
+        "rmse": 2.3749298975745911e-07
+      },
+      {
+        "name": "grid_B17",
+        "max_abs": 1.5043278486689612e-05,
+        "rmse": 4.742602535269669e-07
+      },
+      {
+        "name": "layer_2",
+        "max_abs": 2.91493437887258e-06,
+        "rmse": 1.5381584952467356e-07
+      }
+    ]
+  },
+  "rmsnorm": {
+    "independent_key_trials": 2,
+    "max_abs": [
+      1.56838e-05,
+      1.92307e-05
+    ],
+    "tolerance": 0.0001
+  },
+  "strict_network": {
+    "status": "FAIL",
+    "completed_layers": 21,
+    "failed_stage": "layer_21.output",
+    "error": "network oracle tolerance exceeded: 0.024842 > 0.020874",
+    "output_level_at_failed_stage": 4,
+    "artifact_directory": "experiments/qwen_silu_bootstrap/official_network/full_native_880bit_precision_v3_run_02",
+    "final_logits_checked": false
+  },
+  "report_only_network": {
+    "artifact_directory": "experiments/qwen_silu_bootstrap/official_network/full_native_880bit_precision_v3_diagnostic_run_01",
+    "note": "Launched with accuracy thresholds reported but not enforced; read its local results.json for current status. It is not a strict PASS."
+  },
+  "packaging_checks": {
+    "poseidon_native_tests": {
+      "passed": 7,
+      "failed": 0,
+      "seconds": 77.45
+    },
+    "qwen_graph_precision_policy_tests": {
+      "passed": 3,
+      "failed": 0,
+      "seconds": 15.84
+    },
+    "precision_calibration_reproduction": {
+      "layers": 24,
+      "matching_identity_intervals": 144,
+      "stable_bound11_phase": 0.4
+    },
+    "cli_help_checks": {
+      "passed": 4,
+      "failed": 0
+    }
+  }
+}

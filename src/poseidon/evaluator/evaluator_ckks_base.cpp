@@ -435,6 +435,64 @@ void EvaluatorCkksBase::evaluate_frozen_polynomial(const Polynomial &polynomial,
     min_scale_ = saved_min_scale;
 }
 
+void EvaluatorCkksBase::evaluate_poly_vector(const Ciphertext &input, Ciphertext &output,
+    const PolynomialVector &polynomials, double target_scale,
+    const RelinKeys &relin_keys, const CKKSEncoder &encoder)
+{
+    if (polynomials.polys().empty() || !input.is_valid() || !input.is_ntt_form() ||
+        !std::isfinite(target_scale) || target_scale <= 0)
+        throw std::invalid_argument("invalid indexed polynomial input");
+    const auto basis = polynomials.polys().front().basis_type();
+    if (basis != Chebyshev && basis != Monomial)
+        throw std::invalid_argument("unsupported indexed polynomial basis");
+    if ((polynomials.index().empty() && polynomials.polys().size() != 1) ||
+        (!polynomials.index().empty() && polynomials.index().size() != polynomials.polys().size()))
+        throw std::invalid_argument("indexed polynomial slot-map count mismatch");
+    std::vector<bool> occupied(encoder.slot_count());
+    for (const auto &indices : polynomials.index())
+        for (const auto index : indices)
+            if (index < 0 || static_cast<std::size_t>(index) >= encoder.slot_count())
+                throw std::invalid_argument("indexed polynomial slot outside context");
+            else if (occupied[index])
+                throw std::invalid_argument("overlapping indexed polynomial slots");
+            else occupied[index] = true;
+    std::vector<Polynomial> copies;
+    for (const auto &polynomial : polynomials.polys())
+    {
+        if (polynomial.basis_type() != basis || polynomial.data().size() < 2 ||
+            polynomial.degree() != polynomials.polys().front().degree())
+            throw std::invalid_argument("indexed polynomials must share a supported basis");
+        Polynomial copy(polynomial.data(), polynomial.a(), polynomial.b(),
+                        static_cast<int>(polynomial.degree()), basis, true);
+        copy.is_even() = copy.is_odd() = false;
+        for (std::size_t k = 0; k < polynomial.data().size(); ++k)
+        {
+            const auto c = polynomial[k];
+            if (!std::isfinite(c.real()) || !std::isfinite(c.imag()))
+                throw std::invalid_argument("nonfinite indexed polynomial coefficient");
+            if (c != std::complex<double>{})
+                (k % 2 ? copy.is_odd() : copy.is_even()) = true;
+        }
+        if (input.level() < static_cast<unsigned>(bit_len(polynomial.degree())))
+            throw std::invalid_argument("insufficient levels for indexed polynomial");
+        copies.push_back(std::move(copy));
+    }
+    const PolynomialVector frozen(copies, polynomials.index());
+    const auto saved = min_scale_;
+    min_scale_ = target_scale;
+    try
+    {
+        evaluate_polynomial(frozen, input, output, basis == Chebyshev,
+                            false, target_scale, target_scale, relin_keys, encoder);
+    }
+    catch (...)
+    {
+        min_scale_ = saved;
+        throw;
+    }
+    min_scale_ = saved;
+}
+
 void EvaluatorCkksBase::evaluate_frozen_polynomial_parallel(
     const Polynomial &polynomial, const Ciphertext &input, Ciphertext &output,
     double target_scale, const RelinKeys &keys,
@@ -764,6 +822,7 @@ void EvaluatorCkksBase::get_paterson_stockmeyer_polynomial_vector(const Polynomi
     int input_level, double intput_scale, double output_scale, PatersonStockmeyerPolynomialVector& ps_poly_vec)
 {
     ps_poly_vec.polys_.clear();
+    ps_poly_vec.indices_ = poly_vec.index();
     ps_poly_vec.polys_.resize(poly_vec.size());
 
     for (auto i = 0; i < poly_vec.size(); ++i)
@@ -860,8 +919,11 @@ void EvaluatorCkksBase::evaluate_polynomial_vector_from_power_basis_optimized(
     const PolynomialVector &poly_vec,
     const map<uint32_t, Ciphertext> &power_basis, Ciphertext &ciph_res,
     int target_level, double target_scale, const CKKSEncoder &encoder) const {
-  auto is_even = poly_vec.is_even();
-  auto is_odd = poly_vec.is_odd();
+  // Indexed leaves use their coefficient vectors directly; their individual
+  // parity metadata need not agree across the selected slot groups.
+  const bool indexed = !poly_vec.index().empty();
+  auto is_even = indexed ? true : poly_vec.is_even();
+  auto is_odd = indexed ? true : poly_vec.is_odd();
 
   auto minimum_degree_non_zero_coefficient =
       poly_vec.polys()[0].data().size() - 1;
@@ -878,7 +940,45 @@ void EvaluatorCkksBase::evaluate_polynomial_vector_from_power_basis_optimized(
   }
 
   if (poly_vec.index().size() > 0) {
-    // TODO 暂时不存在通过slot来计算的情况，可暂时忽略该if分支
+    const auto &parms_id = context_.crt_context()->parms_id_map().at(target_level);
+    ciph_res.resize(context_, parms_id, 2);
+    ciph_res.is_ntt_form() = true;
+    ciph_res.scale() = target_scale;
+    auto coefficients_for = [&](std::size_t degree) {
+      std::vector<std::complex<double>> coefficients(encoder.slot_count());
+      for (std::size_t p = 0; p < poly_vec.polys().size(); ++p)
+        if (degree < poly_vec[p].data().size())
+          for (const auto slot : poly_vec.index()[p]) coefficients[slot] = poly_vec[p][degree];
+      return coefficients;
+    };
+    auto nonzero = [](const auto &coefficients) {
+      return std::any_of(coefficients.begin(), coefficients.end(),
+                         [](auto value) { return value != std::complex<double>{}; });
+    };
+    const auto constant = coefficients_for(0);
+    if (nonzero(constant)) {
+      Plaintext plain;
+      encoder.encode(constant, parms_id, target_scale, plain);
+      add_plain(ciph_res, plain, ciph_res);
+    }
+    for (auto degree = poly_vec[0].degree(); degree > 0; --degree) {
+      const auto coefficients = coefficients_for(degree);
+      if (!nonzero(coefficients)) continue;
+      const auto &power = power_basis.at(degree);
+      double scale = ciph_res.scale() / power.scale();
+      if (util::is_approximate<double>(scale, 1.0)) {
+        const auto lift = context_.crt_context()->get_context_data(ciph_res.parms_id())
+                              ->coeff_modulus()[ciph_res.level()].value();
+        multiply_const_direct(ciph_res, safe_cast<int64_t>(lift), ciph_res, encoder);
+        ciph_res.scale() *= lift;
+        scale = lift;
+      }
+      Plaintext plain;
+      encoder.encode(coefficients, power.parms_id(), scale, plain);
+      Ciphertext term;
+      multiply_plain(power, plain, term);
+      add_dynamic(ciph_res, term, ciph_res, encoder);
+    }
   } else {
     // Allocates a zero ciphertext at (target_level, target_scale) — note that
     // X^0 is not stored in the power basis, so the result must start from zero
@@ -953,6 +1053,7 @@ void EvaluatorCkksBase::evaluate_baby_step(const PatersonStockmeyerPolynomialVec
 
     PolynomialVector poly_vec_tmp;
     poly_vec_tmp.resize(num_poly);
+    poly_vec_tmp.index() = ps_poly_vec.indices_;
     // PatersonStockmeyerPolynomialVector可能有多组PatersonStockmeyerPolynomial
     // 只选取PatersonStockmeyerPolynomialVector[][j]
     for (auto i = 0; i < num_poly; i++)

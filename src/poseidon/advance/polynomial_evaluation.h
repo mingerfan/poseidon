@@ -82,8 +82,9 @@ public:
 private:
     vector<complex<double>> data_;
     vector<char> is_data_valid_;
-    int a_;
-    int b_;
+    // Approximation intervals include fractional RMSNorm/Softmax bounds.
+    double a_;
+    double b_;
     int max_deg_;
     PolynomialBasisType basis_type_;
     bool lead_;

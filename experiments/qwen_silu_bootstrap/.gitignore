@@ -1,0 +1,15 @@
+# Keep reproducible sources and stable fixtures; retain raw runs only locally.
+/*
+!/.gitignore
+!/*.py
+!/profiles/
+!/validation_summary.json
+/profiles/*
+!/profiles/silu_b2_d15.json
+!/profiles/silu_b8_d15.json
+!/profiles/silu_b8_d31.json
+!/profiles/silu_b11_p040_d31.json
+!/profiles/silu_b16_d31.json
+!/profiles/identity_b8_d31.json
+!/profiles/identity_b4096_d31.json
+!/profiles/rsqrt_layer0_probe_d31.json
