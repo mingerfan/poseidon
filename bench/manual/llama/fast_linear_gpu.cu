@@ -250,10 +250,17 @@ __global__ void batch_encode_q_diagonals_kernel(BatchEncodeQArgs args) {
 }
 
 __device__ __forceinline__ void mac96(uint32_t &w0,uint32_t &w1,uint32_t &w2,uint32_t a,uint32_t b) {
+#if defined(__CUDACC_VER_MAJOR__) && __CUDACC_VER_MAJOR__ >= 12
     asm("mad.lo.cc.u32 %0, %3, %4, %0;\n\t"
         "madc.hi.cc.u32 %1, %3, %4, %1;\n\t"
         "addc.u32 %2, %2, 0;\n\t"
         : "+&r"(w0), "+&r"(w1), "+&r"(w2) : "r"(a), "r"(b));
+#else
+    asm("mad.lo.cc.u32 %0, %3, %4, %0;\n\t"
+        "madc.hi.cc.u32 %1, %3, %4, %1;\n\t"
+        "addc.u32 %2, %2, 0;\n\t"
+        : "+r"(w0), "+r"(w1), "+r"(w2) : "r"(a), "r"(b));
+#endif
 }
 
 __device__ __forceinline__ void mac96_vec4(

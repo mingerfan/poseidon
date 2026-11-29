@@ -29,6 +29,10 @@ inline bool fast_boot_enabled() {
     if(v&&*v)return std::string(v)=="1";
     return fast_p_enabled();
 }
+inline bool fast_high_q_linear_enabled() {
+    const char *v=std::getenv("LLAMA_FAST_HIGH_Q_LINEAR");
+    return v&&*v&&std::string(v)=="1";
+}
 
 inline poseidon::SecretKey slice_secret_key(
     const poseidon::SecretKey &src,std::size_t degree,
@@ -260,8 +264,15 @@ inline HostFastBootBundle prepare_host_fast_boot_bundle(
         {10,11,{7,8,9,10},app_steps},
         {13,14,{11,12,13},app_steps},
         {16,16,{14,15,16},app_steps},
-        {27,14,{17,18,19,20,21,22,23,24,25,26,27},hi_steps},
     };
+    if(fast_high_q_linear_enabled()) {
+        // Single-digit P=19 (Q17..19) & P=24 (Q20..24) dnum=1 bands for fast 0-Boot 30b & 60b Gate/Up linear!
+        specs.push_back({19,19,{17,18,19},app_steps});
+        specs.push_back({24,24,{20,21,22,23,24},app_steps});
+        specs.push_back({27,14,{25,26,27},hi_steps});
+    } else {
+        specs.push_back({27,14,{17,18,19,20,21,22,23,24,25,26,27},hi_steps});
+    }
     const bool fast_evalmod_p=[]{
         const char *v=std::getenv("LLAMA_FAST_EVALMOD_P");
         return v&&*v&&std::string(v)=="1";
@@ -302,6 +313,7 @@ inline HostFastBootBundle prepare_host_fast_boot_bundle(
     // 3. Check compact GPU-ready uint32 dev key cache (skips BOTH CPU keygen AND CPU uint64 key loading!).
     h.bundle_fp=detail::fast_boot_keys_fingerprint(
         global,keys.secret_key(),fast_evalmod_p,app_steps,h.c2s_rot_index,h.s2c_rot_index,h.sse_hw);
+    if(fast_high_q_linear_enabled()) h.bundle_fp ^= 0xa0761d6478bd642fULL;
     if(!h.dev_key_cache_dir.empty()) {
         const auto dev_ns=cache::dev_key_namespace_key(global,app_steps,true,fast_evalmod_p,h.sse_hw);
         const auto dev_root=std::filesystem::path(h.dev_key_cache_dir)/dev_ns;
