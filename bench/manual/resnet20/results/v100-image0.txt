@@ -1,0 +1,249 @@
+DEFAULT_OPTIMIZATIONS profile=shared_v100_a800 compute_capability=7.0 default_schedule=true clean_timing=true applied=POSEIDON_OPT_INPLACE_INTT=1,POSEIDON_OPT_MODUP_PW=1,POSEIDON_OPT_PTOQ_PW=1,POSEIDON_OPT_LAZY_PMAC=1,POSEIDON_OPT_SHOUP_NTT=1,POSEIDON_OPT_C1_NOPAD=1,POSEIDON_OPT_FUSED_RESCALE=1,POSEIDON_OPT_MODUP_FOLD=1,POSEIDON_OPT_EVALMOD_PAIR=1,POSEIDON_OPT_COALESCED_NTT2=1,POSEIDON_OPT_FUSED_MODDOWN=2,POSEIDON_OPT_LAZY_BABY=1,POSEIDON_OPT_MODUP_TILE=8,POSEIDON_OPT_PTOQ_TILE=8,POSEIDON_OPT_PTOQ_DUAL_TILE=6,POSEIDON_OPT_FUSED_BABY8=1,POSEIDON_SHARED_BABY_MAC=2,POSEIDON_OPT_SHARED_BABY_ITEMS=4,POSEIDON_SKIP_GIANT_Q_COPY=1,POSEIDON_OPT_RELIN_RESCALE_X1=1,POSEIDON_OPT_RELIN_RESCALE_PAIR=1,POSEIDON_OPT_FUSED_RELIN_RESCALE=1,POSEIDON_OPT_VEC_BCONV=1,POSEIDON_OPT_UNIFY_P9=1,POSEIDON_GPU_RELIN_PAIR=1,POSEIDON_GPU_RELIN_PAIR_ARENA=1,POSEIDON_RELU_RELIN_RESCALE=1,POSEIDON_GPU_RELIN_RESCALE_MERGED=1,POSEIDON_OPT_BOOT_REAL_ONLY=1,POSEIDON_S2C_CUDA_GRAPH=1
+RESNET20_LEVELS chain_q=43 input_q=25 stem_output_q=24 relu_output_q=8 conv_input_q=8 conv_merged_masks=true removed_q_prime_index=-1
+PARAMETERS profile=q43-manual N=65536 Q=43 P_table=22 secret_hamming_weight=32768 metadata_only=0
+Q_PRIMES 4255252481 4255645697 4258922497 4260364289 4261675009 4264427521 4265476097 4266393601 4215144449 4216455169 4216717313 4217241601 4221566977 4222222337 4224188417 4224581633 4230086657 4231004161 4233756673 4237557761 4238737409 270794753 272760833 4235591681 2135162881 4272291841 4272685057 1040056321 2135818241 4273340417 2142502913 4274126849 4276092929 2144468993 2146041857 2146959361 4277403649 4279369729 2147352577 4280025089 4280156161 4281204737 1038745601
+P_PRIMES 4293918721 4291952641 4289462273 4288806913 4286709761 4286054401 4284874753 4284088321 4283301889 4271505409 4271374337 4269015041 4253024257 4252631041 4252106753 4251844609 4247388161 4245553153 4245422081 4243980289 4241883137 4241620993
+CONTRACT preparation_target_log_scale=59 boot_log_scale=45 c2s_log_scale=45 periods_per_integer=1
+PLAN C2S stage=1 q_in=43 q_out=42 output_log_scale=60.04780477869699
+PLAN C2S stage=2 q_in=42 q_out=41 output_log_scale=73.05243509455039
+PLAN C2S stage=3 q_in=41 q_out=39 output_log_scale=54.06244669887172
+PLAN EvalMod q_in=39 q_out=24 output_log_scale=49.15435034789871 effective_degree=22
+FOLD_PLAN q_in=39 q_out=24 alpha=0.001754954877003521 seed=0.4524110921027832 native_log_scale=49.15435034789871 application_log_scale=40 same_DAG=true extra_Q=0 identity_max=4.925123893786965e-16 source_reference_max=1.188014530500991e-16
+RELU_PLAN stage=1 degree=15 q_in=24 q_out=18 input_log_scale=40 output_log_scale=31.97835295850613
+RELU_PLAN stage=2 degree=15 q_in=18 q_out=14 input_log_scale=31.97835295850613 output_log_scale=31.97535540520606
+RELU_PLAN stage=3 degree=27 q_in=14 q_out=10 input_log_scale=31.97535540520606 output_log_scale=63.94631839500012
+CONTINUATION_PLAN bootstrap_out=24 relu_out=8 relu_Q_consumed=16 output_log_scale=40 no_reencryption=true security_approved=false
+NETWORK_METADATA topology_blocks=9 bootstrap_points=18 chain_q=43 input_q=25 stem_output_q=24 relu_output_q=8 conv_input_q=8 conv_merged_masks=true oracle=independent_original_CHW input_boundary=40 status=PASS
+MEMORY pool_cap_GiB=30 pool_initial_GiB=30 startup_free_GiB=31.4378662109375
+RETEST_SECRET_AUDIT role=main degree=65536 actual_HW=32768 limbs=54 nonzero=PASS ternary=PASS RNS=PASS distribution=balanced_fixed_weight
+RETEST_SECRET_AUDIT role=main_evaluation_copy degree=65536 actual_HW=32768 limbs=65 nonzero=PASS ternary=PASS RNS=PASS distribution=balanced_fixed_weight
+SECRET h=32768 positive=16384 negative=16384 source=OS_random nonzero=true
+KEY_BUDGET kind=input_public storage_q=43 P=11 context_dnum=4 log2_pq=1708.401167158215
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+ORACLE network/conv_SIMD_vs_CHW_oracle max_abs=6.354102357122859e-17 rms=6.78218007006825e-18
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+ORACLE network/conv_SIMD_vs_CHW_oracle max_abs=5.605325231750058e-17 rms=3.683006944833643e-18
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+ORACLE network/conv_SIMD_vs_CHW_oracle max_abs=9.201149499434014e-17 rms=7.096048168871095e-18
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+ORACLE network/conv_SIMD_vs_CHW_oracle max_abs=7.995313395722792e-17 rms=4.479342181180217e-18
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+ORACLE network/conv_SIMD_vs_CHW_oracle max_abs=1.063466805936719e-16 rms=8.439418945673468e-18
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+ORACLE network/conv_SIMD_vs_CHW_oracle max_abs=8.760353553682876e-17 rms=6.338485995311248e-18
+[GPU multiplexed conv] input_replicas=2 output_groups=16 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+ORACLE network/conv_SIMD_vs_CHW_oracle max_abs=9.542334370588046e-17 rms=6.566097663504374e-18
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+ORACLE network/conv_SIMD_vs_CHW_oracle max_abs=1.158876597115444e-16 rms=5.532445278282728e-18
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+ORACLE network/conv_SIMD_vs_CHW_oracle max_abs=1.445241495923177e-16 rms=7.1165339966843e-18
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+ORACLE network/conv_SIMD_vs_CHW_oracle max_abs=5.212979570581866e-17 rms=3.445301127768283e-18
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+ORACLE network/conv_SIMD_vs_CHW_oracle max_abs=1.46150452851046e-16 rms=6.776166561995543e-18
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+ORACLE network/conv_SIMD_vs_CHW_oracle max_abs=1.147966812754808e-16 rms=4.28928513243542e-18
+[GPU multiplexed conv] input_replicas=4 output_groups=16 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+ORACLE network/conv_SIMD_vs_CHW_oracle max_abs=9.522683206211746e-17 rms=4.632783657616019e-18
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+ORACLE network/conv_SIMD_vs_CHW_oracle max_abs=1.424438366738612e-16 rms=7.585347320614468e-18
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+ORACLE network/conv_SIMD_vs_CHW_oracle max_abs=1.094027754673654e-16 rms=5.882094479181266e-18
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+ORACLE network/conv_SIMD_vs_CHW_oracle max_abs=1.554610390072653e-16 rms=7.061354573150581e-18
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+ORACLE network/conv_SIMD_vs_CHW_oracle max_abs=1.164636421156773e-16 rms=5.242866107377825e-18
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+ORACLE network/conv_SIMD_vs_CHW_oracle max_abs=4.460678788148487e-16 rms=1.399246515093835e-17
+MANUAL_SCHEDULE id=single devices=1 conv_cuts=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] output_groups=[8,8,8,8,8,8,16,8,8,8,8,8,16,8,8,8,8,8] evalmod_parallel=false async_transfers=false replicated_prefix=false linear_levels=[] merge_before_rescale=true
+APPLICATION_KEY_PLAN kind=rotation q=3 p=3 dnum=1 keys=9 payload_MiB=27
+APPLICATION_KEY_PLAN kind=rotation q=4 p=4 dnum=1 keys=7 payload_MiB=28
+APPLICATION_KEY_PLAN kind=rotation q=5 p=5 dnum=1 keys=3 payload_MiB=15
+APPLICATION_KEY_PLAN kind=rotation q=6 p=6 dnum=1 keys=3 payload_MiB=18
+APPLICATION_KEY_PLAN kind=rotation q=7 p=7 dnum=1 keys=3 payload_MiB=21
+APPLICATION_KEY_PLAN kind=rotation q=8 p=8 dnum=1 keys=92 payload_MiB=736
+APPLICATION_KEY_PREFLIGHT old_global_rotation_MiB=7085 level_rotation_MiB=845 level_relin_MiB=214 level_total_MiB=1059 active_parameter_ntt_MiB=1765.75 resident=true swaps=false
+KEY_BUDGET kind=application_rotation active_q=3 storage_q=3 P=3 dnum=1 log2_pq=191.957954222605
+KEY_BUDGET kind=application_rotation active_q=4 storage_q=4 P=4 dnum=1 log2_pq=255.9442130918132
+KEY_BUDGET kind=application_rotation active_q=5 storage_q=5 P=5 dnum=1 log2_pq=319.9302101189768
+KEY_BUDGET kind=application_rotation active_q=6 storage_q=6 P=6 dnum=1 log2_pq=383.9169180682054
+KEY_BUDGET kind=application_rotation active_q=7 storage_q=7 P=7 dnum=1 log2_pq=447.903583590047
+KEY_BUDGET kind=application_rotation active_q=8 storage_q=8 P=8 dnum=1 log2_pq=511.8902945903868
+KEY_BUDGET kind=application_relin active_q=10 storage_q=10 P=10 dnum=1 log2_pq=639.8247866652225
+KEY_BUDGET kind=application_relin active_q=11 storage_q=11 P=11 dnum=1 log2_pq=703.7903130195739
+KEY_BUDGET kind=application_relin active_q=12 storage_q=12 P=12 dnum=1 log2_pq=767.7552216475326
+KEY_BUDGET kind=application_relin active_q=13 storage_q=13 P=13 dnum=1 log2_pq=831.7161950421381
+KEY_BUDGET kind=application_relin active_q=14 storage_q=14 P=14 dnum=1 log2_pq=895.6772589932539
+KEY_BUDGET kind=application_relin active_q=15 storage_q=15 P=15 dnum=1 log2_pq=959.638816705264
+KEY_BUDGET kind=application_relin active_q=16 storage_q=16 P=16 dnum=1 log2_pq=1023.600419761386
+KEY_BUDGET kind=application_relin active_q=17 storage_q=17 P=17 dnum=1 log2_pq=1087.562388647827
+KEY_BUDGET kind=application_relin active_q=18 storage_q=18 P=18 dnum=1 log2_pq=1151.52404699504
+KEY_BUDGET kind=application_relin active_q=20 storage_q=20 P=20 dnum=1 log2_pq=1279.449955749729
+KEY_BUDGET kind=application_relin active_q=21 storage_q=21 P=21 dnum=1 log2_pq=1343.413000926958
+KEY_BUDGET kind=application_relin active_q=23 storage_q=23 P=23 dnum=1 log2_pq=1463.410571667315
+KEY_BUDGET kind=application_relin active_q=24 storage_q=24 P=24 dnum=1 log2_pq=1526.394633706531
+APPLICATION_KEYS_READY rotation_levels=6 relin_levels=13 relin_contexts=13 parameter_levels=35 joint_rescale_extra_parameter_levels=16 payload_MiB=1059 dnum=1_upto_q24_else_2 resident=true swaps=false
+SECRET_AUDIT role=ephemeral actual_h=32 rns_limbs=65 nonzero=PASS ternary=PASS RNS=PASS distribution=fixed_weight
+GPU_BOOT_SSE dense_to_ephemeral_modulus=low q=2 p=2 bits=127.971963235568 ephemeral_h=32
+GPU_BOOT_LEVEL_P galois_level q=4 elements=11
+GPU_BOOT_LEVEL_P galois_level q=5 elements=15
+GPU_BOOT_LEVEL_P galois_level q=6 elements=15
+GPU_BOOT_LEVEL_P galois_level q=24 elements=1
+GPU_BOOT_LEVEL_P galois_level q=39 elements=1
+GPU_BOOT_LEVEL_P galois_level q=41 elements=15
+GPU_BOOT_LEVEL_P galois_level q=42 elements=15
+GPU_BOOT_LEVEL_P galois_level q=43 elements=11
+GPU_BOOT_LEVEL_P p=4 dnum=1 top_q=4 levels=1 galois_levels=1 elements=11 relin_levels=0 key_modulus_bits=255.9442130918132
+GPU_BOOT_LEVEL_P p=5 dnum=1 top_q=5 levels=1 galois_levels=1 elements=15 relin_levels=0 key_modulus_bits=319.9302101189768
+GPU_BOOT_LEVEL_P p=6 dnum=1 top_q=6 levels=1 galois_levels=1 elements=15 relin_levels=0 key_modulus_bits=383.9169180682054
+GPU_BOOT_LEVEL_P p=11 dnum=4 top_q=43 levels=1 galois_levels=1 elements=11 relin_levels=0 key_modulus_bits=1708.401167158215
+GPU_BOOT_LEVEL_P p=13 dnum=3 top_q=39 levels=1 galois_levels=1 elements=1 relin_levels=1 key_modulus_bits=1646.44071189405
+GPU_BOOT_LEVEL_P p=14 dnum=3 top_q=42 levels=2 galois_levels=2 elements=29 relin_levels=0 key_modulus_bits=1774.411778519785
+GPU_BOOT_LEVEL_P p=15 dnum=2 top_q=29 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1395.450551895158
+GPU_BOOT_LEVEL_P p=16 dnum=2 top_q=32 levels=2 galois_levels=0 elements=0 relin_levels=2 key_modulus_bits=1522.418343322045
+GPU_BOOT_LEVEL_P p=17 dnum=2 top_q=34 levels=2 galois_levels=0 elements=0 relin_levels=2 key_modulus_bits=1617.393891506445
+GPU_BOOT_LEVEL_P p=18 dnum=2 top_q=36 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1711.375875701435
+GPU_BOOT_LEVEL_P p=19 dnum=2 top_q=37 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1775.353224760981
+GPU_BOOT_LEVEL_P p=24 dnum=1 top_q=24 levels=1 galois_levels=1 elements=1 relin_levels=0 key_modulus_bits=1526.394633706531
+GPU_BOOT_LEVEL_P p=26 dnum=1 top_q=26 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1651.326002882255
+GPU_BOOT_LEVEL_P p=28 dnum=1 top_q=28 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1777.307254851975
+GPU_BOOT_LEVEL_P mode=secure groups=14 adopted_levels=17 main_galois_elements=0 max_key_modulus_bits=1777.307254851975
+KEY_BUDGET kind=rotation active_q=4 storage_q=4 P=4 dnum=1 log2_pq=255.9442130918132
+KEY_BUDGET kind=rotation active_q=5 storage_q=5 P=5 dnum=1 log2_pq=319.9302101189768
+KEY_BUDGET kind=rotation active_q=6 storage_q=6 P=6 dnum=1 log2_pq=383.9169180682054
+KEY_BUDGET kind=rotation active_q=24 storage_q=24 P=24 dnum=1 log2_pq=1526.394633706531
+KEY_BUDGET kind=rotation active_q=39 storage_q=39 P=13 dnum=3 log2_pq=1646.44071189405
+KEY_BUDGET kind=rotation active_q=41 storage_q=42 P=14 dnum=3 log2_pq=1774.411778519785
+KEY_BUDGET kind=rotation active_q=42 storage_q=42 P=14 dnum=3 log2_pq=1774.411778519785
+KEY_BUDGET kind=rotation active_q=43 storage_q=43 P=11 dnum=4 log2_pq=1708.401167158215
+KEY_BUDGET kind=relin active_q=26 storage_q=26 P=26 dnum=1 log2_pq=1651.326002882255
+KEY_BUDGET kind=relin active_q=28 storage_q=28 P=28 dnum=1 log2_pq=1777.307254851975
+KEY_BUDGET kind=relin active_q=29 storage_q=29 P=15 dnum=2 log2_pq=1395.450551895158
+KEY_BUDGET kind=relin active_q=31 storage_q=32 P=16 dnum=2 log2_pq=1522.418343322045
+KEY_BUDGET kind=relin active_q=32 storage_q=32 P=16 dnum=2 log2_pq=1522.418343322045
+KEY_BUDGET kind=relin active_q=33 storage_q=34 P=17 dnum=2 log2_pq=1617.393891506445
+KEY_BUDGET kind=relin active_q=34 storage_q=34 P=17 dnum=2 log2_pq=1617.393891506445
+KEY_BUDGET kind=relin active_q=36 storage_q=36 P=18 dnum=2 log2_pq=1711.375875701435
+KEY_BUDGET kind=relin active_q=37 storage_q=37 P=19 dnum=2 log2_pq=1775.353224760981
+KEY_BUDGET kind=relin active_q=39 storage_q=39 P=13 dnum=3 log2_pq=1646.44071189405
+KEY_BUDGET kind=main_to_ephemeral active_q=2 storage_q=2 P=2 dnum=1 log2_pq=127.971963235568
+KEY_BUDGET kind=ephemeral_to_main active_q=43 storage_q=43 P=11 dnum=4 log2_pq=1708.401167158215
+KEY_BUDGET max_log2_pq=1777.307254851975 budget_bits=1782 global_key_fallback=absent
+APP_BOOT_SELECTED s2c-first-degree22-da3-q43-dnum4-real-only explicit_real_only=1 source=6157b3f
+BOOTSTRAP_QP_COMPRESSION enabled=true exact=true stc_diagonals=158 cts_diagonals=158 full_MiB=3594.5 compact_MiB=774.188720703125 ratio=4.64292478549086
+CONTINUOUS_PREPARE_BOOTSTRAP implementation=s2c-first-degree22-da3-q43-dnum4-real-only degree=22 double_angle=3 k=12 log_split=2 full_coefficients=true sparse_secret_h=32 stc_diagonals=158 cts_diagonals=158 evalmod_q_out=24
+CONTINUOUS_PREPARE_DIRECT rotations=109 levels=6 hoisted=true level_aware_p=true
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=16 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=4 output_groups=16 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+CONV_PLAIN_BATCH_PREPARED enabled=true chains=238 terms=2112 calls=244 exact_checks=244 exact_residues=255852544 pending=0 online_observer=false coefficients_changed=false rescale_changed=false
+RELU_BASIS_FUSION_PREPARED enabled=true calls=285 constants=190 products=95 exact_checks=285 exact_residues=612630528 online_observer=false coefficients_changed=false rescale_changed=false
+CONTINUOUS_PREPARED inputs=27 stem_plaintexts=28 conv_plaintexts=2130 shortcut_plaintexts=48 relu_plaintexts=46 head_plaintexts=93 bootstrap_s2c_baby_tile=8 bootstrap_c2s_baby_tile=8 bootstrap_c2s_tile_batches=3 free_MiB=1468.375
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=16 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=4 output_groups=16 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=2 output_groups=16 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=4 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=4 output_groups=16 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+[GPU multiplexed conv] input_replicas=8 output_groups=8 lazy_plain_accumulate=on output_bsgs=on merged_masks=on
+CUDA_GRAPH_PREPARED nodes=18929 devices=1 small_kernel_nodes=0 private_pool_MiB=12800 capture_instantiate_ms=1666.550246 setup_in_online=false
+RETEST_LOGITS iteration=1 -6.610419572428574 2.339662074044002 1.842112974584565 22.45094747685237 -5.850560124474547 5.61496043080291 -3.47278957324771 -7.595877916810361 -2.012005910699128 -6.702067644672905
+RETEST_LOGITS_IMAG iteration=1 0.0003560198756779096 0.0002946406003412226 -0.000296115126896967 0.0001173620337087605 -0.0001305417622584561 -2.536390877670093e-05 -0.0001056849640644542 -7.602329942974414e-05 0.0002621150138124108 -6.045563183281646e-05
+RETEST_REFERENCE_LOGITS iteration=1 -6.606964289872401 2.347348989044037 1.851182089093085 22.45786668323258 -5.85193567669178 5.613843153806373 -3.480708306202735 -7.606758672632612 -2.013118134836095 -6.706661525567579
+RETEST_RESULT_METADATA iteration=1 q=3 log_scale=40.00000000000451 reference_prediction=3 true_label=3
+CONTINUOUS_TIMING_RESULT mode=clean_wall_no_cupti cuda_graph=true schedule=single devices=1 evalmod_parallel=false async_transfers=false replicated_prefix=false linear_levels=[] transfer_bytes=0 transfer_calls=0 iteration=1 iterations=11 wall_ms=1386.423589 cuda_event_ms=1386.426391601562 host_enqueue_ms=802.909716 prediction=3 accuracy=PASS max_logit_error=0.01088075582225123 bootstrap_implementation=s2c-first-degree22-da3-q43-dnum4-real-only chain_q=43 input_q=25 stem_output_q=24 relu_output_q=8 conv_input_q=8 conv_merged_masks=true
+RETEST_LOGITS iteration=2 -6.610419572428574 2.339662074044002 1.842112974584565 22.45094747685237 -5.850560124474547 5.61496043080291 -3.47278957324771 -7.595877916810361 -2.012005910699128 -6.702067644672905
+RETEST_LOGITS_IMAG iteration=2 0.0003560198756779096 0.0002946406003412226 -0.000296115126896967 0.0001173620337087605 -0.0001305417622584561 -2.536390877670093e-05 -0.0001056849640644542 -7.602329942974414e-05 0.0002621150138124108 -6.045563183281646e-05
+RETEST_REFERENCE_LOGITS iteration=2 -6.606964289872401 2.347348989044037 1.851182089093085 22.45786668323258 -5.85193567669178 5.613843153806373 -3.480708306202735 -7.606758672632612 -2.013118134836095 -6.706661525567579
+RETEST_RESULT_METADATA iteration=2 q=3 log_scale=40.00000000000451 reference_prediction=3 true_label=3
+CONTINUOUS_TIMING_RESULT mode=clean_wall_no_cupti cuda_graph=true schedule=single devices=1 evalmod_parallel=false async_transfers=false replicated_prefix=false linear_levels=[] transfer_bytes=0 transfer_calls=0 iteration=2 iterations=11 wall_ms=1385.963862 cuda_event_ms=1385.965576171875 host_enqueue_ms=802.536605 prediction=3 accuracy=PASS max_logit_error=0.01088075582225123 bootstrap_implementation=s2c-first-degree22-da3-q43-dnum4-real-only chain_q=43 input_q=25 stem_output_q=24 relu_output_q=8 conv_input_q=8 conv_merged_masks=true
+RETEST_LOGITS iteration=3 -6.610419572428574 2.339662074044002 1.842112974584565 22.45094747685237 -5.850560124474547 5.61496043080291 -3.47278957324771 -7.595877916810361 -2.012005910699128 -6.702067644672905
+RETEST_LOGITS_IMAG iteration=3 0.0003560198756779096 0.0002946406003412226 -0.000296115126896967 0.0001173620337087605 -0.0001305417622584561 -2.536390877670093e-05 -0.0001056849640644542 -7.602329942974414e-05 0.0002621150138124108 -6.045563183281646e-05
+RETEST_REFERENCE_LOGITS iteration=3 -6.606964289872401 2.347348989044037 1.851182089093085 22.45786668323258 -5.85193567669178 5.613843153806373 -3.480708306202735 -7.606758672632612 -2.013118134836095 -6.706661525567579
+RETEST_RESULT_METADATA iteration=3 q=3 log_scale=40.00000000000451 reference_prediction=3 true_label=3
+CONTINUOUS_TIMING_RESULT mode=clean_wall_no_cupti cuda_graph=true schedule=single devices=1 evalmod_parallel=false async_transfers=false replicated_prefix=false linear_levels=[] transfer_bytes=0 transfer_calls=0 iteration=3 iterations=11 wall_ms=1386.066663 cuda_event_ms=1386.062866210938 host_enqueue_ms=802.544657 prediction=3 accuracy=PASS max_logit_error=0.01088075582225123 bootstrap_implementation=s2c-first-degree22-da3-q43-dnum4-real-only chain_q=43 input_q=25 stem_output_q=24 relu_output_q=8 conv_input_q=8 conv_merged_masks=true
+RETEST_LOGITS iteration=4 -6.610419572428574 2.339662074044002 1.842112974584565 22.45094747685237 -5.850560124474547 5.61496043080291 -3.47278957324771 -7.595877916810361 -2.012005910699128 -6.702067644672905
+RETEST_LOGITS_IMAG iteration=4 0.0003560198756779096 0.0002946406003412226 -0.000296115126896967 0.0001173620337087605 -0.0001305417622584561 -2.536390877670093e-05 -0.0001056849640644542 -7.602329942974414e-05 0.0002621150138124108 -6.045563183281646e-05
+RETEST_REFERENCE_LOGITS iteration=4 -6.606964289872401 2.347348989044037 1.851182089093085 22.45786668323258 -5.85193567669178 5.613843153806373 -3.480708306202735 -7.606758672632612 -2.013118134836095 -6.706661525567579
+RETEST_RESULT_METADATA iteration=4 q=3 log_scale=40.00000000000451 reference_prediction=3 true_label=3
+CONTINUOUS_TIMING_RESULT mode=clean_wall_no_cupti cuda_graph=true schedule=single devices=1 evalmod_parallel=false async_transfers=false replicated_prefix=false linear_levels=[] transfer_bytes=0 transfer_calls=0 iteration=4 iterations=11 wall_ms=1386.057752 cuda_event_ms=1386.053588867188 host_enqueue_ms=802.5662600000001 prediction=3 accuracy=PASS max_logit_error=0.01088075582225123 bootstrap_implementation=s2c-first-degree22-da3-q43-dnum4-real-only chain_q=43 input_q=25 stem_output_q=24 relu_output_q=8 conv_input_q=8 conv_merged_masks=true
+RETEST_LOGITS iteration=5 -6.610419572428574 2.339662074044002 1.842112974584565 22.45094747685237 -5.850560124474547 5.61496043080291 -3.47278957324771 -7.595877916810361 -2.012005910699128 -6.702067644672905
+RETEST_LOGITS_IMAG iteration=5 0.0003560198756779096 0.0002946406003412226 -0.000296115126896967 0.0001173620337087605 -0.0001305417622584561 -2.536390877670093e-05 -0.0001056849640644542 -7.602329942974414e-05 0.0002621150138124108 -6.045563183281646e-05
+RETEST_REFERENCE_LOGITS iteration=5 -6.606964289872401 2.347348989044037 1.851182089093085 22.45786668323258 -5.85193567669178 5.613843153806373 -3.480708306202735 -7.606758672632612 -2.013118134836095 -6.706661525567579
+RETEST_RESULT_METADATA iteration=5 q=3 log_scale=40.00000000000451 reference_prediction=3 true_label=3
+CONTINUOUS_TIMING_RESULT mode=clean_wall_no_cupti cuda_graph=true schedule=single devices=1 evalmod_parallel=false async_transfers=false replicated_prefix=false linear_levels=[] transfer_bytes=0 transfer_calls=0 iteration=5 iterations=11 wall_ms=1386.079818 cuda_event_ms=1386.085327148438 host_enqueue_ms=802.636653 prediction=3 accuracy=PASS max_logit_error=0.01088075582225123 bootstrap_implementation=s2c-first-degree22-da3-q43-dnum4-real-only chain_q=43 input_q=25 stem_output_q=24 relu_output_q=8 conv_input_q=8 conv_merged_masks=true
+RETEST_LOGITS iteration=6 -6.610419572428574 2.339662074044002 1.842112974584565 22.45094747685237 -5.850560124474547 5.61496043080291 -3.47278957324771 -7.595877916810361 -2.012005910699128 -6.702067644672905
+RETEST_LOGITS_IMAG iteration=6 0.0003560198756779096 0.0002946406003412226 -0.000296115126896967 0.0001173620337087605 -0.0001305417622584561 -2.536390877670093e-05 -0.0001056849640644542 -7.602329942974414e-05 0.0002621150138124108 -6.045563183281646e-05
+RETEST_REFERENCE_LOGITS iteration=6 -6.606964289872401 2.347348989044037 1.851182089093085 22.45786668323258 -5.85193567669178 5.613843153806373 -3.480708306202735 -7.606758672632612 -2.013118134836095 -6.706661525567579
+RETEST_RESULT_METADATA iteration=6 q=3 log_scale=40.00000000000451 reference_prediction=3 true_label=3
+CONTINUOUS_TIMING_RESULT mode=clean_wall_no_cupti cuda_graph=true schedule=single devices=1 evalmod_parallel=false async_transfers=false replicated_prefix=false linear_levels=[] transfer_bytes=0 transfer_calls=0 iteration=6 iterations=11 wall_ms=1386.580649 cuda_event_ms=1386.580932617188 host_enqueue_ms=802.8865520000001 prediction=3 accuracy=PASS max_logit_error=0.01088075582225123 bootstrap_implementation=s2c-first-degree22-da3-q43-dnum4-real-only chain_q=43 input_q=25 stem_output_q=24 relu_output_q=8 conv_input_q=8 conv_merged_masks=true
+RETEST_LOGITS iteration=7 -6.610419572428574 2.339662074044002 1.842112974584565 22.45094747685237 -5.850560124474547 5.61496043080291 -3.47278957324771 -7.595877916810361 -2.012005910699128 -6.702067644672905
+RETEST_LOGITS_IMAG iteration=7 0.0003560198756779096 0.0002946406003412226 -0.000296115126896967 0.0001173620337087605 -0.0001305417622584561 -2.536390877670093e-05 -0.0001056849640644542 -7.602329942974414e-05 0.0002621150138124108 -6.045563183281646e-05
+RETEST_REFERENCE_LOGITS iteration=7 -6.606964289872401 2.347348989044037 1.851182089093085 22.45786668323258 -5.85193567669178 5.613843153806373 -3.480708306202735 -7.606758672632612 -2.013118134836095 -6.706661525567579
+RETEST_RESULT_METADATA iteration=7 q=3 log_scale=40.00000000000451 reference_prediction=3 true_label=3
+CONTINUOUS_TIMING_RESULT mode=clean_wall_no_cupti cuda_graph=true schedule=single devices=1 evalmod_parallel=false async_transfers=false replicated_prefix=false linear_levels=[] transfer_bytes=0 transfer_calls=0 iteration=7 iterations=11 wall_ms=1386.181038 cuda_event_ms=1386.181640625 host_enqueue_ms=802.630056 prediction=3 accuracy=PASS max_logit_error=0.01088075582225123 bootstrap_implementation=s2c-first-degree22-da3-q43-dnum4-real-only chain_q=43 input_q=25 stem_output_q=24 relu_output_q=8 conv_input_q=8 conv_merged_masks=true
+RETEST_LOGITS iteration=8 -6.610419572428574 2.339662074044002 1.842112974584565 22.45094747685237 -5.850560124474547 5.61496043080291 -3.47278957324771 -7.595877916810361 -2.012005910699128 -6.702067644672905
+RETEST_LOGITS_IMAG iteration=8 0.0003560198756779096 0.0002946406003412226 -0.000296115126896967 0.0001173620337087605 -0.0001305417622584561 -2.536390877670093e-05 -0.0001056849640644542 -7.602329942974414e-05 0.0002621150138124108 -6.045563183281646e-05
+RETEST_REFERENCE_LOGITS iteration=8 -6.606964289872401 2.347348989044037 1.851182089093085 22.45786668323258 -5.85193567669178 5.613843153806373 -3.480708306202735 -7.606758672632612 -2.013118134836095 -6.706661525567579
+RETEST_RESULT_METADATA iteration=8 q=3 log_scale=40.00000000000451 reference_prediction=3 true_label=3
+CONTINUOUS_TIMING_RESULT mode=clean_wall_no_cupti cuda_graph=true schedule=single devices=1 evalmod_parallel=false async_transfers=false replicated_prefix=false linear_levels=[] transfer_bytes=0 transfer_calls=0 iteration=8 iterations=11 wall_ms=1385.9954 cuda_event_ms=1385.994262695312 host_enqueue_ms=802.468969 prediction=3 accuracy=PASS max_logit_error=0.01088075582225123 bootstrap_implementation=s2c-first-degree22-da3-q43-dnum4-real-only chain_q=43 input_q=25 stem_output_q=24 relu_output_q=8 conv_input_q=8 conv_merged_masks=true
+RETEST_LOGITS iteration=9 -6.610419572428574 2.339662074044002 1.842112974584565 22.45094747685237 -5.850560124474547 5.61496043080291 -3.47278957324771 -7.595877916810361 -2.012005910699128 -6.702067644672905
+RETEST_LOGITS_IMAG iteration=9 0.0003560198756779096 0.0002946406003412226 -0.000296115126896967 0.0001173620337087605 -0.0001305417622584561 -2.536390877670093e-05 -0.0001056849640644542 -7.602329942974414e-05 0.0002621150138124108 -6.045563183281646e-05
+RETEST_REFERENCE_LOGITS iteration=9 -6.606964289872401 2.347348989044037 1.851182089093085 22.45786668323258 -5.85193567669178 5.613843153806373 -3.480708306202735 -7.606758672632612 -2.013118134836095 -6.706661525567579
+RETEST_RESULT_METADATA iteration=9 q=3 log_scale=40.00000000000451 reference_prediction=3 true_label=3
+CONTINUOUS_TIMING_RESULT mode=clean_wall_no_cupti cuda_graph=true schedule=single devices=1 evalmod_parallel=false async_transfers=false replicated_prefix=false linear_levels=[] transfer_bytes=0 transfer_calls=0 iteration=9 iterations=11 wall_ms=1386.136702 cuda_event_ms=1386.136596679688 host_enqueue_ms=802.705162 prediction=3 accuracy=PASS max_logit_error=0.01088075582225123 bootstrap_implementation=s2c-first-degree22-da3-q43-dnum4-real-only chain_q=43 input_q=25 stem_output_q=24 relu_output_q=8 conv_input_q=8 conv_merged_masks=true
+RETEST_LOGITS iteration=10 -6.610419572428574 2.339662074044002 1.842112974584565 22.45094747685237 -5.850560124474547 5.61496043080291 -3.47278957324771 -7.595877916810361 -2.012005910699128 -6.702067644672905
+RETEST_LOGITS_IMAG iteration=10 0.0003560198756779096 0.0002946406003412226 -0.000296115126896967 0.0001173620337087605 -0.0001305417622584561 -2.536390877670093e-05 -0.0001056849640644542 -7.602329942974414e-05 0.0002621150138124108 -6.045563183281646e-05
+RETEST_REFERENCE_LOGITS iteration=10 -6.606964289872401 2.347348989044037 1.851182089093085 22.45786668323258 -5.85193567669178 5.613843153806373 -3.480708306202735 -7.606758672632612 -2.013118134836095 -6.706661525567579
+RETEST_RESULT_METADATA iteration=10 q=3 log_scale=40.00000000000451 reference_prediction=3 true_label=3
+CONTINUOUS_TIMING_RESULT mode=clean_wall_no_cupti cuda_graph=true schedule=single devices=1 evalmod_parallel=false async_transfers=false replicated_prefix=false linear_levels=[] transfer_bytes=0 transfer_calls=0 iteration=10 iterations=11 wall_ms=1386.123614 cuda_event_ms=1386.124267578125 host_enqueue_ms=802.654303 prediction=3 accuracy=PASS max_logit_error=0.01088075582225123 bootstrap_implementation=s2c-first-degree22-da3-q43-dnum4-real-only chain_q=43 input_q=25 stem_output_q=24 relu_output_q=8 conv_input_q=8 conv_merged_masks=true
+RETEST_LOGITS iteration=11 -6.610419572428574 2.339662074044002 1.842112974584565 22.45094747685237 -5.850560124474547 5.61496043080291 -3.47278957324771 -7.595877916810361 -2.012005910699128 -6.702067644672905
+RETEST_LOGITS_IMAG iteration=11 0.0003560198756779096 0.0002946406003412226 -0.000296115126896967 0.0001173620337087605 -0.0001305417622584561 -2.536390877670093e-05 -0.0001056849640644542 -7.602329942974414e-05 0.0002621150138124108 -6.045563183281646e-05
+RETEST_REFERENCE_LOGITS iteration=11 -6.606964289872401 2.347348989044037 1.851182089093085 22.45786668323258 -5.85193567669178 5.613843153806373 -3.480708306202735 -7.606758672632612 -2.013118134836095 -6.706661525567579
+RETEST_RESULT_METADATA iteration=11 q=3 log_scale=40.00000000000451 reference_prediction=3 true_label=3
+CONTINUOUS_TIMING_RESULT mode=clean_wall_no_cupti cuda_graph=true schedule=single devices=1 evalmod_parallel=false async_transfers=false replicated_prefix=false linear_levels=[] transfer_bytes=0 transfer_calls=0 iteration=11 iterations=11 wall_ms=1386.379567 cuda_event_ms=1386.378295898438 host_enqueue_ms=802.710523 prediction=3 accuracy=PASS max_logit_error=0.01088075582225123 bootstrap_implementation=s2c-first-degree22-da3-q43-dnum4-real-only chain_q=43 input_q=25 stem_output_q=24 relu_output_q=8 conv_input_q=8 conv_merged_masks=true
+NETWORK_KEY_BUDGET max_log2_pq=1777.307254851975 limit_exclusive=1782 global_relin=absent global_rotation=absent status=PASS

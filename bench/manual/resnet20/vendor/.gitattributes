@@ -1,0 +1,2 @@
+# Preserve the exact upstream patch bytes, including unified diff context lines.
+*.patch -text -whitespace
