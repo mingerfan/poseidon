@@ -20,13 +20,14 @@
 +include("${POSEIDON_AGENT22_BENCH_DIR}/benchmark.cmake")
 --- a/src/poseidon/gpu/gpu_bootstrap_profile.cpp
 +++ b/src/poseidon/gpu/gpu_bootstrap_profile.cpp
-@@ -1,4 +1,5 @@
+@@ -1,4 +1,6 @@
  #include "poseidon/gpu/gpu_bootstrap_profile.h"
 +#include "secret_audit.h"
++#include "level_special_primes.h"
  
  #include "poseidon/advance/homomorphic_dft.h"
  #include "poseidon/advance/homomorphic_mod.h"
-@@ -261,6 +262,8 @@
+@@ -261,6 +263,8 @@
      secret.data().resize(context, parms_id, degree * modulus_count);
      util::sample_poly_ternary_with_hamming(context.random_generator()->create(), context,
                                             parms_id, hamming_weight, secret.data().data());
@@ -35,16 +36,67 @@
      util::RNSIter coefficients(secret.data().data(), degree);
      util::ntt_negacyclic_harvey(coefficients, modulus_count,
                                  global_context_data->small_ntt_tables());
-@@ -440,7 +443,7 @@
+@@ -290,7 +294,7 @@
+     std::unique_ptr<GpuEvaluator> evaluator;
+ };
+ 
+-// The first q_keep Q limbs and first p_keep P limbs of a key-context secret
++// Project the NTT secret onto the Q prefix and its local special basis
+ // (NTT form; the per-prime NTT tables are the same in both contexts).
+ SecretKey project_secret(const SecretKey &source, std::size_t degree,
+                          std::size_t global_q, std::size_t global_p,
+@@ -298,12 +302,18 @@
+ {
+     if (source.data().coeff_count() != degree * (global_q + global_p))
+         throw std::logic_error("GPU bootstrap secret storage does not match Q/P parameters");
++    if (q_keep > global_q || p_keep > global_p + (global_q - q_keep))
++        throw std::logic_error("local key-switch basis exceeds the source secret");
+     SecretKey result;
+     const auto key_id = low.crt_context()->key_parms_id();
+     result.data().resize(low, key_id, degree * (q_keep + p_keep));
+     std::copy_n(source.data().data(), degree * q_keep, result.data().data());
+-    std::copy_n(source.data().data() + degree * global_q, degree * p_keep,
+-                result.data().data() + degree * q_keep);
++    const auto prefix = std::min(p_keep, global_p);
++    auto *dest_p = result.data().data() + degree * q_keep;
++    std::copy_n(source.data().data() + degree * global_q, degree * prefix, dest_p);
++    if (p_keep > prefix)
++        std::copy_n(source.data().data() + degree * q_keep, degree * (p_keep - prefix),
++                    dest_p + degree * prefix);
+     result.parms_id() = key_id;
+     return result;
+ }
+@@ -426,21 +436,23 @@
+     if (options.level_special_modulus == Mode::Global)
+         return global_p;
+     std::size_t p = q <= options.dnum1_max_q ? q : (q + 1) / 2;
+-    p = std::clamp<std::size_t>(p, 1, global_p);
+     if (options.level_special_modulus != Mode::Secure)
+-        return p;
++        return std::clamp<std::size_t>(p, 1, global_p);
++    const std::size_t available_p = options.dnum1_max_q > global_p
++        ? global_p + (global.q().size() - q) : global_p;
++    p = std::clamp<std::size_t>(p, 1, available_p);
+     double q_bits = 0;
+     for (std::size_t i = 0; i < q; ++i)
+         q_bits += std::log2(static_cast<double>(global.q()[i].value()));
+     for (std::size_t dnum = (q + p - 1) / p; dnum <= q; ++dnum)
+     {
+         const std::size_t candidate = (q + dnum - 1) / dnum;
+-        if (candidate > global_p)
++        if (candidate > available_p)
+             continue;
          double p_bits = 0;
-         for (std::size_t j = 0; j < candidate; ++j)
-             p_bits += std::log2(static_cast<double>(global.p()[j].value()));
+-        for (std::size_t j = 0; j < candidate; ++j)
+-            p_bits += std::log2(static_cast<double>(global.p()[j].value()));
 -        if (q_bits + p_bits <= options.secure_modulus_bits)
++        for (const auto &prime : agent22::level_special_primes(global, q, candidate))
++            p_bits += std::log2(static_cast<double>(prime.value()));
 +        if (q_bits + p_bits < options.secure_modulus_bits)
              return candidate;
      }
      throw std::invalid_argument("secure Boot special modulus: Q" + std::to_string(q) +
-@@ -451,9 +454,8 @@
+@@ -451,9 +463,8 @@
  // levels are grouped by their P; each group gets one Q-prefix + P-prefix
  // sub-context covering its highest level, its Galois keys (the group's
  // elements) and/or relinearization key, and the parameter levels to adopt.
@@ -56,7 +108,7 @@
  void install_level_special_modulus(
      const PoseidonContext &context,
      KeyGenerator &key_generator,
-@@ -469,6 +471,8 @@
+@@ -469,6 +480,8 @@
      const std::size_t degree = context.crt_context()->key_context_data()->parms().degree();
      const std::size_t global_q = global.q().size();
      const std::size_t global_p = global.p().size();
@@ -65,17 +117,20 @@
      struct Group
      {
          std::size_t top_q = 0;
-@@ -503,6 +507,9 @@
+@@ -502,7 +515,11 @@
+     {
          double bits = 0;
          for (std::size_t i = 0; i < group.top_q; ++i) bits += std::log2(double(global.q()[i].value()));
-         for (std::size_t j = 0; j < p; ++j) bits += std::log2(double(global.p()[j].value()));
+-        for (std::size_t j = 0; j < p; ++j) bits += std::log2(double(global.p()[j].value()));
++        const auto local_p = agent22::level_special_primes(global, group.top_q, p);
++        for (const auto &prime : local_p) bits += std::log2(double(prime.value()));
 +        if (bounded_keys && !(bits < options.secure_modulus_bits))
 +            throw std::logic_error("GPU bootstrap key group exceeds the modulus budget");
 +        const bool share_global_p = !bounded_keys && p == global_p;
          max_bits = std::max(max_bits, bits);
          std::cout << "GPU_BOOT_LEVEL_P p=" << p << " dnum=" << (group.top_q + p - 1) / p
                    << " top_q=" << group.top_q << " levels=" << group.levels.size()
-@@ -510,8 +517,8 @@
+@@ -510,8 +527,8 @@
                    << " elements=" << group.elements.size()
                    << " relin_levels=" << group.relin_levels.size()
                    << " key_modulus_bits=" << bits
@@ -86,7 +141,17 @@
          {
              main_elements.insert(group.elements.begin(), group.elements.end());
              main_galois_levels.insert(main_galois_levels.end(),
-@@ -559,9 +566,10 @@
+@@ -522,8 +539,7 @@
+         literal.set_modulus(
+             std::vector<Modulus>(global.q().begin(),
+                 global.q().begin() + static_cast<std::ptrdiff_t>(group.top_q)),
+-            std::vector<Modulus>(global.p().begin(),
+-                global.p().begin() + static_cast<std::ptrdiff_t>(p)));
++            local_p);
+         const PoseidonContext sub(literal);
+         const SecretKey dense = project_secret(
+             key_generator.secret_key(), degree, global_q, global_p, sub, group.top_q, p);
+@@ -559,9 +575,10 @@
              level_parameters.push_back(donor.take_level_by_q_count(q));
          }
      }
@@ -100,7 +165,7 @@
          GaloisKeys cpu;
          key_generator.create_galois_keys(
              std::vector<std::uint32_t>(main_elements.begin(), main_elements.end()), cpu);
-@@ -943,6 +951,10 @@
+@@ -943,6 +960,10 @@
      const GpuResNet20ManualOptions &options)
  {
      const auto parameters = context.parameters_literal();
@@ -111,7 +176,7 @@
      // The saved Q50 chain, or Q49 when the application leaves out one of the
      // convolution primes below the Boot (its merged-mask convolution uses two
      // levels). The Boot's own primes are the same physical primes either way:
-@@ -1021,23 +1033,30 @@
+@@ -1021,23 +1042,30 @@
      Polynomial coefficients = polynomial.sine_poly();
      for (auto &coefficient : coefficients.data()) coefficient *= seed;
  

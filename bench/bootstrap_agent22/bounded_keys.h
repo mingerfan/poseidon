@@ -1,5 +1,6 @@
 #pragma once
 #include "q43_p22.h"
+#include "level_special_primes.h"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -14,7 +15,7 @@ void audit_bounded_keys(const Profile &profile, const Parameters &literal)
     const auto audit = [&](const auto &key, std::size_t active_q, const char *kind) {
         const auto &meta = key.meta;
         if (key.empty() || meta.q_count < active_q || meta.q_count > literal.q().size() ||
-            meta.p_count == 0 || meta.p_count > literal.p().size())
+            meta.p_count == 0)
             throw std::runtime_error("invalid GPU evaluation key base");
         const auto decomposition = (meta.q_count + meta.p_count - 1) / meta.p_count;
         if (meta.decomposition_count != decomposition)
@@ -22,8 +23,8 @@ void audit_bounded_keys(const Profile &profile, const Parameters &literal)
         double bits = 0;
         for (std::size_t i = 0; i < meta.q_count; ++i)
             bits += std::log2(double(literal.q()[i].value()));
-        for (std::size_t i = 0; i < meta.p_count; ++i)
-            bits += std::log2(double(literal.p()[i].value()));
+        for (const auto &prime : level_special_primes(literal, meta.q_count, meta.p_count))
+            bits += std::log2(double(prime.value()));
         if (!(bits < pq_budget_bits))
             throw std::runtime_error("GPU evaluation key exceeds the modulus budget");
         max_bits = std::max(max_bits, bits);

@@ -130,7 +130,7 @@ struct NativeBoot::Impl
             options.sparse_secret_hamming_weight = 32;
             options.level_special_modulus =
                 s2c_gpu::GpuResNet20ManualOptions::LevelSpecialModulus::Secure;
-            options.dnum1_max_q = 22;
+            options.dnum1_max_q = agent22::q43_single_digit_max_q;
             options.secure_modulus_bits = agent22::pq_budget_bits;
             options.target_output_q = 24;
         }

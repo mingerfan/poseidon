@@ -1,0 +1,389 @@
+===== gpu2-original =====
+SECRET_AUDIT role=main actual_h=32768 rns_limbs=65 nonzero=PASS ternary=PASS RNS=PASS distribution=balanced_fixed_weight
+GPU_POOL_RESERVE cuda_device=0 initial_bytes=30380536576 maximum_bytes=30380536576
+SECRET_AUDIT role=ephemeral actual_h=32 rns_limbs=65 nonzero=PASS ternary=PASS RNS=PASS distribution=fixed_weight
+GPU_BOOT_SSE dense_to_ephemeral_modulus=low q=2 p=2 bits=127.972 ephemeral_h=32
+GPU_BOOT_LEVEL_P galois_level q=4 elements=11
+GPU_BOOT_LEVEL_P galois_level q=5 elements=15
+GPU_BOOT_LEVEL_P galois_level q=6 elements=15
+GPU_BOOT_LEVEL_P galois_level q=24 elements=1
+GPU_BOOT_LEVEL_P galois_level q=39 elements=1
+GPU_BOOT_LEVEL_P galois_level q=41 elements=15
+GPU_BOOT_LEVEL_P galois_level q=42 elements=15
+GPU_BOOT_LEVEL_P galois_level q=43 elements=11
+GPU_BOOT_LEVEL_P p=4 dnum=1 top_q=4 levels=1 galois_levels=1 elements=11 relin_levels=0 key_modulus_bits=255.944
+GPU_BOOT_LEVEL_P p=5 dnum=1 top_q=5 levels=1 galois_levels=1 elements=15 relin_levels=0 key_modulus_bits=319.93
+GPU_BOOT_LEVEL_P p=6 dnum=1 top_q=6 levels=1 galois_levels=1 elements=15 relin_levels=0 key_modulus_bits=383.917
+GPU_BOOT_LEVEL_P p=11 dnum=4 top_q=43 levels=1 galois_levels=1 elements=11 relin_levels=0 key_modulus_bits=1708.4
+GPU_BOOT_LEVEL_P p=12 dnum=2 top_q=24 levels=1 galois_levels=1 elements=1 relin_levels=0 key_modulus_bits=1143.57
+GPU_BOOT_LEVEL_P p=13 dnum=3 top_q=39 levels=2 galois_levels=1 elements=1 relin_levels=2 key_modulus_bits=1646.44
+GPU_BOOT_LEVEL_P p=14 dnum=3 top_q=42 levels=3 galois_levels=2 elements=29 relin_levels=1 key_modulus_bits=1774.41
+GPU_BOOT_LEVEL_P p=15 dnum=2 top_q=29 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1395.45
+GPU_BOOT_LEVEL_P p=16 dnum=2 top_q=32 levels=2 galois_levels=0 elements=0 relin_levels=2 key_modulus_bits=1522.42
+GPU_BOOT_LEVEL_P p=17 dnum=2 top_q=34 levels=2 galois_levels=0 elements=0 relin_levels=2 key_modulus_bits=1617.39
+GPU_BOOT_LEVEL_P p=18 dnum=2 top_q=36 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1711.38
+GPU_BOOT_LEVEL_P p=19 dnum=2 top_q=37 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1775.35
+GPU_BOOT_LEVEL_P mode=secure groups=12 adopted_levels=17 main_galois_elements=0 max_key_modulus_bits=1775.35
+KEY_BUDGET kind=rotation active_q=4 storage_q=4 P=4 dnum=1 log2_pq=255.944
+KEY_BUDGET kind=rotation active_q=5 storage_q=5 P=5 dnum=1 log2_pq=319.93
+KEY_BUDGET kind=rotation active_q=6 storage_q=6 P=6 dnum=1 log2_pq=383.917
+KEY_BUDGET kind=rotation active_q=24 storage_q=24 P=12 dnum=2 log2_pq=1143.57
+KEY_BUDGET kind=rotation active_q=39 storage_q=39 P=13 dnum=3 log2_pq=1646.44
+KEY_BUDGET kind=rotation active_q=41 storage_q=42 P=14 dnum=3 log2_pq=1774.41
+KEY_BUDGET kind=rotation active_q=42 storage_q=42 P=14 dnum=3 log2_pq=1774.41
+KEY_BUDGET kind=rotation active_q=43 storage_q=43 P=11 dnum=4 log2_pq=1708.4
+KEY_BUDGET kind=relin active_q=26 storage_q=39 P=13 dnum=3 log2_pq=1646.44
+KEY_BUDGET kind=relin active_q=28 storage_q=42 P=14 dnum=3 log2_pq=1774.41
+KEY_BUDGET kind=relin active_q=29 storage_q=29 P=15 dnum=2 log2_pq=1395.45
+KEY_BUDGET kind=relin active_q=31 storage_q=32 P=16 dnum=2 log2_pq=1522.42
+KEY_BUDGET kind=relin active_q=32 storage_q=32 P=16 dnum=2 log2_pq=1522.42
+KEY_BUDGET kind=relin active_q=33 storage_q=34 P=17 dnum=2 log2_pq=1617.39
+KEY_BUDGET kind=relin active_q=34 storage_q=34 P=17 dnum=2 log2_pq=1617.39
+KEY_BUDGET kind=relin active_q=36 storage_q=36 P=18 dnum=2 log2_pq=1711.38
+KEY_BUDGET kind=relin active_q=37 storage_q=37 P=19 dnum=2 log2_pq=1775.35
+KEY_BUDGET kind=relin active_q=39 storage_q=39 P=13 dnum=3 log2_pq=1646.44
+KEY_BUDGET kind=main_to_ephemeral active_q=2 storage_q=2 P=2 dnum=1 log2_pq=127.972
+KEY_BUDGET kind=ephemeral_to_main active_q=43 storage_q=43 P=11 dnum=4 log2_pq=1708.4
+KEY_BUDGET max_log2_pq=1775.35 budget_bits=1782 global_key_fallback=absent
+SETUP seconds=337.778
+PRECISION profile=s2c-first-degree22-da3-q43-dnum4-real-only pattern=mixed trial=0 q=24 log2_scale=40 max_abs=0.00086111052052 rms=0.000277605244776 slots=32768 slots_above_1e-3=0 slots_above_1e-4=13474
+ONLINE profile=s2c-first-degree22-da3-q43-dnum4-real-only warmup=3 calls=18 median_ms=49.134452
+PRECISION profile=s2c-first-degree22-da3-q43-dnum4 pattern=mixed trial=0 q=24 log2_scale=40 max_abs=0.000861461576518 rms=0.000277603805092 slots=32768 slots_above_1e-3=0 slots_above_1e-4=13466
+ONLINE profile=s2c-first-degree22-da3-q43-dnum4 warmup=3 calls=18 median_ms=60.1962805
+
+===== gpu2-min =====
+SECRET_AUDIT role=main actual_h=32768 rns_limbs=65 nonzero=PASS ternary=PASS RNS=PASS distribution=balanced_fixed_weight
+GPU_POOL_RESERVE cuda_device=0 initial_bytes=30380536576 maximum_bytes=30380536576
+SECRET_AUDIT role=ephemeral actual_h=32 rns_limbs=65 nonzero=PASS ternary=PASS RNS=PASS distribution=fixed_weight
+GPU_BOOT_SSE dense_to_ephemeral_modulus=low q=2 p=2 bits=127.972 ephemeral_h=32
+GPU_BOOT_LEVEL_P galois_level q=4 elements=11
+GPU_BOOT_LEVEL_P galois_level q=5 elements=15
+GPU_BOOT_LEVEL_P galois_level q=6 elements=15
+GPU_BOOT_LEVEL_P galois_level q=24 elements=1
+GPU_BOOT_LEVEL_P galois_level q=39 elements=1
+GPU_BOOT_LEVEL_P galois_level q=41 elements=15
+GPU_BOOT_LEVEL_P galois_level q=42 elements=15
+GPU_BOOT_LEVEL_P galois_level q=43 elements=11
+GPU_BOOT_LEVEL_P p=4 dnum=1 top_q=4 levels=1 galois_levels=1 elements=11 relin_levels=0 key_modulus_bits=255.944
+GPU_BOOT_LEVEL_P p=5 dnum=1 top_q=5 levels=1 galois_levels=1 elements=15 relin_levels=0 key_modulus_bits=319.93
+GPU_BOOT_LEVEL_P p=6 dnum=1 top_q=6 levels=1 galois_levels=1 elements=15 relin_levels=0 key_modulus_bits=383.917
+GPU_BOOT_LEVEL_P p=11 dnum=4 top_q=43 levels=1 galois_levels=1 elements=11 relin_levels=0 key_modulus_bits=1708.4
+GPU_BOOT_LEVEL_P p=13 dnum=3 top_q=39 levels=1 galois_levels=1 elements=1 relin_levels=1 key_modulus_bits=1646.44
+GPU_BOOT_LEVEL_P p=14 dnum=3 top_q=42 levels=2 galois_levels=2 elements=29 relin_levels=0 key_modulus_bits=1774.41
+GPU_BOOT_LEVEL_P p=15 dnum=2 top_q=29 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1395.45
+GPU_BOOT_LEVEL_P p=16 dnum=2 top_q=32 levels=2 galois_levels=0 elements=0 relin_levels=2 key_modulus_bits=1522.42
+GPU_BOOT_LEVEL_P p=17 dnum=2 top_q=34 levels=2 galois_levels=0 elements=0 relin_levels=2 key_modulus_bits=1617.39
+GPU_BOOT_LEVEL_P p=18 dnum=2 top_q=36 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1711.38
+GPU_BOOT_LEVEL_P p=19 dnum=2 top_q=37 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1775.35
+GPU_BOOT_LEVEL_P p=24 dnum=1 top_q=24 levels=1 galois_levels=1 elements=1 relin_levels=0 key_modulus_bits=1526.39
+GPU_BOOT_LEVEL_P p=26 dnum=1 top_q=26 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1651.33
+GPU_BOOT_LEVEL_P p=28 dnum=1 top_q=28 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1777.31
+GPU_BOOT_LEVEL_P mode=secure groups=14 adopted_levels=17 main_galois_elements=0 max_key_modulus_bits=1777.31
+KEY_BUDGET kind=rotation active_q=4 storage_q=4 P=4 dnum=1 log2_pq=255.944
+KEY_BUDGET kind=rotation active_q=5 storage_q=5 P=5 dnum=1 log2_pq=319.93
+KEY_BUDGET kind=rotation active_q=6 storage_q=6 P=6 dnum=1 log2_pq=383.917
+KEY_BUDGET kind=rotation active_q=24 storage_q=24 P=24 dnum=1 log2_pq=1526.39
+KEY_BUDGET kind=rotation active_q=39 storage_q=39 P=13 dnum=3 log2_pq=1646.44
+KEY_BUDGET kind=rotation active_q=41 storage_q=42 P=14 dnum=3 log2_pq=1774.41
+KEY_BUDGET kind=rotation active_q=42 storage_q=42 P=14 dnum=3 log2_pq=1774.41
+KEY_BUDGET kind=rotation active_q=43 storage_q=43 P=11 dnum=4 log2_pq=1708.4
+KEY_BUDGET kind=relin active_q=26 storage_q=26 P=26 dnum=1 log2_pq=1651.33
+KEY_BUDGET kind=relin active_q=28 storage_q=28 P=28 dnum=1 log2_pq=1777.31
+KEY_BUDGET kind=relin active_q=29 storage_q=29 P=15 dnum=2 log2_pq=1395.45
+KEY_BUDGET kind=relin active_q=31 storage_q=32 P=16 dnum=2 log2_pq=1522.42
+KEY_BUDGET kind=relin active_q=32 storage_q=32 P=16 dnum=2 log2_pq=1522.42
+KEY_BUDGET kind=relin active_q=33 storage_q=34 P=17 dnum=2 log2_pq=1617.39
+KEY_BUDGET kind=relin active_q=34 storage_q=34 P=17 dnum=2 log2_pq=1617.39
+KEY_BUDGET kind=relin active_q=36 storage_q=36 P=18 dnum=2 log2_pq=1711.38
+KEY_BUDGET kind=relin active_q=37 storage_q=37 P=19 dnum=2 log2_pq=1775.35
+KEY_BUDGET kind=relin active_q=39 storage_q=39 P=13 dnum=3 log2_pq=1646.44
+KEY_BUDGET kind=main_to_ephemeral active_q=2 storage_q=2 P=2 dnum=1 log2_pq=127.972
+KEY_BUDGET kind=ephemeral_to_main active_q=43 storage_q=43 P=11 dnum=4 log2_pq=1708.4
+KEY_BUDGET max_log2_pq=1777.31 budget_bits=1782 global_key_fallback=absent
+SETUP seconds=336.054
+PRECISION profile=s2c-first-degree22-da3-q43-dnum4-real-only pattern=mixed trial=0 q=24 log2_scale=40 max_abs=0.000860756910508 rms=0.000277596679648 slots=32768 slots_above_1e-3=0 slots_above_1e-4=13461
+ONLINE profile=s2c-first-degree22-da3-q43-dnum4-real-only warmup=3 calls=18 median_ms=49.1156645
+PRECISION profile=s2c-first-degree22-da3-q43-dnum4 pattern=mixed trial=0 q=24 log2_scale=40 max_abs=0.00086094522763 rms=0.000277602408363 slots=32768 slots_above_1e-3=0 slots_above_1e-4=13466
+ONLINE profile=s2c-first-degree22-da3-q43-dnum4 warmup=3 calls=18 median_ms=60.1728695
+
+===== gpu3-min =====
+SECRET_AUDIT role=main actual_h=32768 rns_limbs=65 nonzero=PASS ternary=PASS RNS=PASS distribution=balanced_fixed_weight
+GPU_POOL_RESERVE cuda_device=0 initial_bytes=30380536576 maximum_bytes=30380536576
+SECRET_AUDIT role=ephemeral actual_h=32 rns_limbs=65 nonzero=PASS ternary=PASS RNS=PASS distribution=fixed_weight
+GPU_BOOT_SSE dense_to_ephemeral_modulus=low q=2 p=2 bits=127.972 ephemeral_h=32
+GPU_BOOT_LEVEL_P galois_level q=4 elements=11
+GPU_BOOT_LEVEL_P galois_level q=5 elements=15
+GPU_BOOT_LEVEL_P galois_level q=6 elements=15
+GPU_BOOT_LEVEL_P galois_level q=24 elements=1
+GPU_BOOT_LEVEL_P galois_level q=39 elements=1
+GPU_BOOT_LEVEL_P galois_level q=41 elements=15
+GPU_BOOT_LEVEL_P galois_level q=42 elements=15
+GPU_BOOT_LEVEL_P galois_level q=43 elements=11
+GPU_BOOT_LEVEL_P p=4 dnum=1 top_q=4 levels=1 galois_levels=1 elements=11 relin_levels=0 key_modulus_bits=255.944
+GPU_BOOT_LEVEL_P p=5 dnum=1 top_q=5 levels=1 galois_levels=1 elements=15 relin_levels=0 key_modulus_bits=319.93
+GPU_BOOT_LEVEL_P p=6 dnum=1 top_q=6 levels=1 galois_levels=1 elements=15 relin_levels=0 key_modulus_bits=383.917
+GPU_BOOT_LEVEL_P p=11 dnum=4 top_q=43 levels=1 galois_levels=1 elements=11 relin_levels=0 key_modulus_bits=1708.4
+GPU_BOOT_LEVEL_P p=13 dnum=3 top_q=39 levels=1 galois_levels=1 elements=1 relin_levels=1 key_modulus_bits=1646.44
+GPU_BOOT_LEVEL_P p=14 dnum=3 top_q=42 levels=2 galois_levels=2 elements=29 relin_levels=0 key_modulus_bits=1774.41
+GPU_BOOT_LEVEL_P p=15 dnum=2 top_q=29 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1395.45
+GPU_BOOT_LEVEL_P p=16 dnum=2 top_q=32 levels=2 galois_levels=0 elements=0 relin_levels=2 key_modulus_bits=1522.42
+GPU_BOOT_LEVEL_P p=17 dnum=2 top_q=34 levels=2 galois_levels=0 elements=0 relin_levels=2 key_modulus_bits=1617.39
+GPU_BOOT_LEVEL_P p=18 dnum=2 top_q=36 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1711.38
+GPU_BOOT_LEVEL_P p=19 dnum=2 top_q=37 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1775.35
+GPU_BOOT_LEVEL_P p=24 dnum=1 top_q=24 levels=1 galois_levels=1 elements=1 relin_levels=0 key_modulus_bits=1526.39
+GPU_BOOT_LEVEL_P p=26 dnum=1 top_q=26 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1651.33
+GPU_BOOT_LEVEL_P p=28 dnum=1 top_q=28 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1777.31
+GPU_BOOT_LEVEL_P mode=secure groups=14 adopted_levels=17 main_galois_elements=0 max_key_modulus_bits=1777.31
+KEY_BUDGET kind=rotation active_q=4 storage_q=4 P=4 dnum=1 log2_pq=255.944
+KEY_BUDGET kind=rotation active_q=5 storage_q=5 P=5 dnum=1 log2_pq=319.93
+KEY_BUDGET kind=rotation active_q=6 storage_q=6 P=6 dnum=1 log2_pq=383.917
+KEY_BUDGET kind=rotation active_q=24 storage_q=24 P=24 dnum=1 log2_pq=1526.39
+KEY_BUDGET kind=rotation active_q=39 storage_q=39 P=13 dnum=3 log2_pq=1646.44
+KEY_BUDGET kind=rotation active_q=41 storage_q=42 P=14 dnum=3 log2_pq=1774.41
+KEY_BUDGET kind=rotation active_q=42 storage_q=42 P=14 dnum=3 log2_pq=1774.41
+KEY_BUDGET kind=rotation active_q=43 storage_q=43 P=11 dnum=4 log2_pq=1708.4
+KEY_BUDGET kind=relin active_q=26 storage_q=26 P=26 dnum=1 log2_pq=1651.33
+KEY_BUDGET kind=relin active_q=28 storage_q=28 P=28 dnum=1 log2_pq=1777.31
+KEY_BUDGET kind=relin active_q=29 storage_q=29 P=15 dnum=2 log2_pq=1395.45
+KEY_BUDGET kind=relin active_q=31 storage_q=32 P=16 dnum=2 log2_pq=1522.42
+KEY_BUDGET kind=relin active_q=32 storage_q=32 P=16 dnum=2 log2_pq=1522.42
+KEY_BUDGET kind=relin active_q=33 storage_q=34 P=17 dnum=2 log2_pq=1617.39
+KEY_BUDGET kind=relin active_q=34 storage_q=34 P=17 dnum=2 log2_pq=1617.39
+KEY_BUDGET kind=relin active_q=36 storage_q=36 P=18 dnum=2 log2_pq=1711.38
+KEY_BUDGET kind=relin active_q=37 storage_q=37 P=19 dnum=2 log2_pq=1775.35
+KEY_BUDGET kind=relin active_q=39 storage_q=39 P=13 dnum=3 log2_pq=1646.44
+KEY_BUDGET kind=main_to_ephemeral active_q=2 storage_q=2 P=2 dnum=1 log2_pq=127.972
+KEY_BUDGET kind=ephemeral_to_main active_q=43 storage_q=43 P=11 dnum=4 log2_pq=1708.4
+KEY_BUDGET max_log2_pq=1777.31 budget_bits=1782 global_key_fallback=absent
+SETUP seconds=326.097
+PRECISION profile=s2c-first-degree22-da3-q43-dnum4-real-only pattern=mixed trial=0 q=24 log2_scale=40 max_abs=0.000860604939285 rms=0.000277599071842 slots=32768 slots_above_1e-3=0 slots_above_1e-4=13473
+ONLINE profile=s2c-first-degree22-da3-q43-dnum4-real-only warmup=3 calls=18 median_ms=46.9701565
+PRECISION profile=s2c-first-degree22-da3-q43-dnum4 pattern=mixed trial=0 q=24 log2_scale=40 max_abs=0.000861115701008 rms=0.00027760250525 slots=32768 slots_above_1e-3=0 slots_above_1e-4=13465
+ONLINE profile=s2c-first-degree22-da3-q43-dnum4 warmup=3 calls=18 median_ms=57.5429965
+
+===== gpu3-original =====
+SECRET_AUDIT role=main actual_h=32768 rns_limbs=65 nonzero=PASS ternary=PASS RNS=PASS distribution=balanced_fixed_weight
+GPU_POOL_RESERVE cuda_device=0 initial_bytes=30380536576 maximum_bytes=30380536576
+SECRET_AUDIT role=ephemeral actual_h=32 rns_limbs=65 nonzero=PASS ternary=PASS RNS=PASS distribution=fixed_weight
+GPU_BOOT_SSE dense_to_ephemeral_modulus=low q=2 p=2 bits=127.972 ephemeral_h=32
+GPU_BOOT_LEVEL_P galois_level q=4 elements=11
+GPU_BOOT_LEVEL_P galois_level q=5 elements=15
+GPU_BOOT_LEVEL_P galois_level q=6 elements=15
+GPU_BOOT_LEVEL_P galois_level q=24 elements=1
+GPU_BOOT_LEVEL_P galois_level q=39 elements=1
+GPU_BOOT_LEVEL_P galois_level q=41 elements=15
+GPU_BOOT_LEVEL_P galois_level q=42 elements=15
+GPU_BOOT_LEVEL_P galois_level q=43 elements=11
+GPU_BOOT_LEVEL_P p=4 dnum=1 top_q=4 levels=1 galois_levels=1 elements=11 relin_levels=0 key_modulus_bits=255.944
+GPU_BOOT_LEVEL_P p=5 dnum=1 top_q=5 levels=1 galois_levels=1 elements=15 relin_levels=0 key_modulus_bits=319.93
+GPU_BOOT_LEVEL_P p=6 dnum=1 top_q=6 levels=1 galois_levels=1 elements=15 relin_levels=0 key_modulus_bits=383.917
+GPU_BOOT_LEVEL_P p=11 dnum=4 top_q=43 levels=1 galois_levels=1 elements=11 relin_levels=0 key_modulus_bits=1708.4
+GPU_BOOT_LEVEL_P p=12 dnum=2 top_q=24 levels=1 galois_levels=1 elements=1 relin_levels=0 key_modulus_bits=1143.57
+GPU_BOOT_LEVEL_P p=13 dnum=3 top_q=39 levels=2 galois_levels=1 elements=1 relin_levels=2 key_modulus_bits=1646.44
+GPU_BOOT_LEVEL_P p=14 dnum=3 top_q=42 levels=3 galois_levels=2 elements=29 relin_levels=1 key_modulus_bits=1774.41
+GPU_BOOT_LEVEL_P p=15 dnum=2 top_q=29 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1395.45
+GPU_BOOT_LEVEL_P p=16 dnum=2 top_q=32 levels=2 galois_levels=0 elements=0 relin_levels=2 key_modulus_bits=1522.42
+GPU_BOOT_LEVEL_P p=17 dnum=2 top_q=34 levels=2 galois_levels=0 elements=0 relin_levels=2 key_modulus_bits=1617.39
+GPU_BOOT_LEVEL_P p=18 dnum=2 top_q=36 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1711.38
+GPU_BOOT_LEVEL_P p=19 dnum=2 top_q=37 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1775.35
+GPU_BOOT_LEVEL_P mode=secure groups=12 adopted_levels=17 main_galois_elements=0 max_key_modulus_bits=1775.35
+KEY_BUDGET kind=rotation active_q=4 storage_q=4 P=4 dnum=1 log2_pq=255.944
+KEY_BUDGET kind=rotation active_q=5 storage_q=5 P=5 dnum=1 log2_pq=319.93
+KEY_BUDGET kind=rotation active_q=6 storage_q=6 P=6 dnum=1 log2_pq=383.917
+KEY_BUDGET kind=rotation active_q=24 storage_q=24 P=12 dnum=2 log2_pq=1143.57
+KEY_BUDGET kind=rotation active_q=39 storage_q=39 P=13 dnum=3 log2_pq=1646.44
+KEY_BUDGET kind=rotation active_q=41 storage_q=42 P=14 dnum=3 log2_pq=1774.41
+KEY_BUDGET kind=rotation active_q=42 storage_q=42 P=14 dnum=3 log2_pq=1774.41
+KEY_BUDGET kind=rotation active_q=43 storage_q=43 P=11 dnum=4 log2_pq=1708.4
+KEY_BUDGET kind=relin active_q=26 storage_q=39 P=13 dnum=3 log2_pq=1646.44
+KEY_BUDGET kind=relin active_q=28 storage_q=42 P=14 dnum=3 log2_pq=1774.41
+KEY_BUDGET kind=relin active_q=29 storage_q=29 P=15 dnum=2 log2_pq=1395.45
+KEY_BUDGET kind=relin active_q=31 storage_q=32 P=16 dnum=2 log2_pq=1522.42
+KEY_BUDGET kind=relin active_q=32 storage_q=32 P=16 dnum=2 log2_pq=1522.42
+KEY_BUDGET kind=relin active_q=33 storage_q=34 P=17 dnum=2 log2_pq=1617.39
+KEY_BUDGET kind=relin active_q=34 storage_q=34 P=17 dnum=2 log2_pq=1617.39
+KEY_BUDGET kind=relin active_q=36 storage_q=36 P=18 dnum=2 log2_pq=1711.38
+KEY_BUDGET kind=relin active_q=37 storage_q=37 P=19 dnum=2 log2_pq=1775.35
+KEY_BUDGET kind=relin active_q=39 storage_q=39 P=13 dnum=3 log2_pq=1646.44
+KEY_BUDGET kind=main_to_ephemeral active_q=2 storage_q=2 P=2 dnum=1 log2_pq=127.972
+KEY_BUDGET kind=ephemeral_to_main active_q=43 storage_q=43 P=11 dnum=4 log2_pq=1708.4
+KEY_BUDGET max_log2_pq=1775.35 budget_bits=1782 global_key_fallback=absent
+SETUP seconds=313.265
+PRECISION profile=s2c-first-degree22-da3-q43-dnum4-real-only pattern=mixed trial=0 q=24 log2_scale=40 max_abs=0.000860907524541 rms=0.000277598466301 slots=32768 slots_above_1e-3=0 slots_above_1e-4=13470
+ONLINE profile=s2c-first-degree22-da3-q43-dnum4-real-only warmup=3 calls=18 median_ms=46.927903
+PRECISION profile=s2c-first-degree22-da3-q43-dnum4 pattern=mixed trial=0 q=24 log2_scale=40 max_abs=0.000862265850578 rms=0.000277594964 slots=32768 slots_above_1e-3=0 slots_above_1e-4=13469
+ONLINE profile=s2c-first-degree22-da3-q43-dnum4 warmup=3 calls=18 median_ms=57.5169645
+
+===== bench-original =====
+DEFAULT_OPTIMIZATIONS profile=a800 compute_capability=7.0 default_schedule=true clean_timing=false applied=POSEIDON_OPT_INPLACE_INTT=1,POSEIDON_OPT_MODUP_PW=1,POSEIDON_OPT_PTOQ_PW=1,POSEIDON_OPT_LAZY_PMAC=1,POSEIDON_OPT_SHOUP_NTT=1,POSEIDON_OPT_C1_NOPAD=1,POSEIDON_OPT_FUSED_RESCALE=1,POSEIDON_OPT_MODUP_FOLD=1,POSEIDON_OPT_EVALMOD_PAIR=1,POSEIDON_OPT_COALESCED_NTT2=1,POSEIDON_OPT_FUSED_MODDOWN=2,POSEIDON_OPT_LAZY_BABY=1,POSEIDON_OPT_MODUP_TILE=8,POSEIDON_OPT_PTOQ_TILE=8,POSEIDON_OPT_PTOQ_DUAL_TILE=6,POSEIDON_OPT_FUSED_BABY8=1,POSEIDON_SHARED_BABY_MAC=2,POSEIDON_OPT_SHARED_BABY_ITEMS=4,POSEIDON_SKIP_GIANT_Q_COPY=1,POSEIDON_OPT_RELIN_RESCALE_X1=1,POSEIDON_OPT_RELIN_RESCALE_PAIR=1,POSEIDON_OPT_FUSED_RELIN_RESCALE=1,POSEIDON_OPT_VEC_BCONV=1,POSEIDON_OPT_UNIFY_P9=1,POSEIDON_GPU_RELIN_PAIR=1,POSEIDON_GPU_RELIN_PAIR_ARENA=1,POSEIDON_RELU_RELIN_RESCALE=1,POSEIDON_GPU_RELIN_RESCALE_MERGED=1
+SECRET_AUDIT role=main actual_h=32768 rns_limbs=65 nonzero=PASS ternary=PASS RNS=PASS distribution=balanced_fixed_weight
+SECRET_AUDIT role=ephemeral actual_h=32 rns_limbs=65 nonzero=PASS ternary=PASS RNS=PASS distribution=fixed_weight
+GPU_BOOT_SSE dense_to_ephemeral_modulus=low q=2 p=2 bits=127.971963 ephemeral_h=32
+GPU_BOOT_LEVEL_P galois_level q=4 elements=11
+GPU_BOOT_LEVEL_P galois_level q=5 elements=15
+GPU_BOOT_LEVEL_P galois_level q=6 elements=15
+GPU_BOOT_LEVEL_P galois_level q=24 elements=1
+GPU_BOOT_LEVEL_P galois_level q=39 elements=1
+GPU_BOOT_LEVEL_P galois_level q=41 elements=15
+GPU_BOOT_LEVEL_P galois_level q=42 elements=15
+GPU_BOOT_LEVEL_P galois_level q=43 elements=11
+GPU_BOOT_LEVEL_P p=4 dnum=1 top_q=4 levels=1 galois_levels=1 elements=11 relin_levels=0 key_modulus_bits=255.944213
+GPU_BOOT_LEVEL_P p=5 dnum=1 top_q=5 levels=1 galois_levels=1 elements=15 relin_levels=0 key_modulus_bits=319.93021
+GPU_BOOT_LEVEL_P p=6 dnum=1 top_q=6 levels=1 galois_levels=1 elements=15 relin_levels=0 key_modulus_bits=383.916918
+GPU_BOOT_LEVEL_P p=11 dnum=4 top_q=43 levels=1 galois_levels=1 elements=11 relin_levels=0 key_modulus_bits=1708.40117
+GPU_BOOT_LEVEL_P p=12 dnum=2 top_q=24 levels=1 galois_levels=1 elements=1 relin_levels=0 key_modulus_bits=1143.57076
+GPU_BOOT_LEVEL_P p=13 dnum=3 top_q=39 levels=2 galois_levels=1 elements=1 relin_levels=2 key_modulus_bits=1646.44071
+GPU_BOOT_LEVEL_P p=14 dnum=3 top_q=42 levels=3 galois_levels=2 elements=29 relin_levels=1 key_modulus_bits=1774.41178
+GPU_BOOT_LEVEL_P p=15 dnum=2 top_q=29 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1395.45055
+GPU_BOOT_LEVEL_P p=16 dnum=2 top_q=32 levels=2 galois_levels=0 elements=0 relin_levels=2 key_modulus_bits=1522.41834
+GPU_BOOT_LEVEL_P p=17 dnum=2 top_q=34 levels=2 galois_levels=0 elements=0 relin_levels=2 key_modulus_bits=1617.39389
+GPU_BOOT_LEVEL_P p=18 dnum=2 top_q=36 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1711.37588
+GPU_BOOT_LEVEL_P p=19 dnum=2 top_q=37 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1775.35322
+GPU_BOOT_LEVEL_P mode=secure groups=12 adopted_levels=17 main_galois_elements=0 max_key_modulus_bits=1775.35322
+KEY_BUDGET kind=rotation active_q=4 storage_q=4 P=4 dnum=1 log2_pq=255.944213
+KEY_BUDGET kind=rotation active_q=5 storage_q=5 P=5 dnum=1 log2_pq=319.93021
+KEY_BUDGET kind=rotation active_q=6 storage_q=6 P=6 dnum=1 log2_pq=383.916918
+KEY_BUDGET kind=rotation active_q=24 storage_q=24 P=12 dnum=2 log2_pq=1143.57076
+KEY_BUDGET kind=rotation active_q=39 storage_q=39 P=13 dnum=3 log2_pq=1646.44071
+KEY_BUDGET kind=rotation active_q=41 storage_q=42 P=14 dnum=3 log2_pq=1774.41178
+KEY_BUDGET kind=rotation active_q=42 storage_q=42 P=14 dnum=3 log2_pq=1774.41178
+KEY_BUDGET kind=rotation active_q=43 storage_q=43 P=11 dnum=4 log2_pq=1708.40117
+KEY_BUDGET kind=relin active_q=26 storage_q=39 P=13 dnum=3 log2_pq=1646.44071
+KEY_BUDGET kind=relin active_q=28 storage_q=42 P=14 dnum=3 log2_pq=1774.41178
+KEY_BUDGET kind=relin active_q=29 storage_q=29 P=15 dnum=2 log2_pq=1395.45055
+KEY_BUDGET kind=relin active_q=31 storage_q=32 P=16 dnum=2 log2_pq=1522.41834
+KEY_BUDGET kind=relin active_q=32 storage_q=32 P=16 dnum=2 log2_pq=1522.41834
+KEY_BUDGET kind=relin active_q=33 storage_q=34 P=17 dnum=2 log2_pq=1617.39389
+KEY_BUDGET kind=relin active_q=34 storage_q=34 P=17 dnum=2 log2_pq=1617.39389
+KEY_BUDGET kind=relin active_q=36 storage_q=36 P=18 dnum=2 log2_pq=1711.37588
+KEY_BUDGET kind=relin active_q=37 storage_q=37 P=19 dnum=2 log2_pq=1775.35322
+KEY_BUDGET kind=relin active_q=39 storage_q=39 P=13 dnum=3 log2_pq=1646.44071
+KEY_BUDGET kind=main_to_ephemeral active_q=2 storage_q=2 P=2 dnum=1 log2_pq=127.971963
+KEY_BUDGET kind=ephemeral_to_main active_q=43 storage_q=43 P=11 dnum=4 log2_pq=1708.40117
+KEY_BUDGET max_log2_pq=1775.35322 budget_bits=1782 global_key_fallback=absent
+KEYSWITCH Q=4 P=4 dnum=1
+KEYSWITCH Q=5 P=5 dnum=1
+KEYSWITCH Q=6 P=6 dnum=1
+KEYSWITCH Q=24 P=12 dnum=2
+KEYSWITCH Q=26 P=13 dnum=2
+KEYSWITCH Q=28 P=14 dnum=2
+KEYSWITCH Q=29 P=15 dnum=2
+KEYSWITCH Q=31 P=16 dnum=2
+KEYSWITCH Q=32 P=16 dnum=2
+KEYSWITCH Q=33 P=17 dnum=2
+KEYSWITCH Q=34 P=17 dnum=2
+KEYSWITCH Q=36 P=18 dnum=2
+KEYSWITCH Q=37 P=19 dnum=2
+KEYSWITCH Q=39 P=13 dnum=3
+KEYSWITCH Q=41 P=14 dnum=3
+KEYSWITCH Q=42 P=14 dnum=3
+KEYSWITCH Q=43 P=11 dnum=4
+SETUP seconds=337.775597 pool_reserved_MiB=17664
+PROFILE id=s2c-first-degree22-da3-q43-dnum4 gpu="Tesla V100-SXM2-32GB" N=65536 degree=22 double_angle=3 K=12 Q=43 available_p=22 input_q=6 output_q=24 dnum1_max_q=22 input_encryption=symmetric_Q6 evalmod_branches=2 entropy=OS_random
+EVALMOD_OUTPUTS real=1 imag=1
+PRECISION sample=warmup slots=32768 output_q=24 log2_scale=40 max_abs=0.000861414038 rms=0.000277600055 max_abs_limit=0.001
+PRECISION sample=timed slots=32768 output_q=24 log2_scale=40 max_abs=0.000861414038 rms=0.000277600055 max_abs_limit=0.001
+CUDA_EVENT samples_ms=61.0488319,61.029377,60.21632,60.0412178,59.9613457,59.9429131,59.966465,59.9511032,59.9715843,59.9336967,60.0555534,60.0115204,59.9685135,59.9961586,59.981823,59.9695358,59.9244804,59.9552002,59.9511032,59.9726067,59.9019508,60.0145912,60.0074234,60.0483856,59.9490547,59.9654388,59.9347191,59.9521294,59.9142418,59.9244804,59.9111671,59.89888,59.9336967,59.9418869,59.966465,59.9173126 median_ms=59.9633923
+ONLINE_WALL samples_ms=61.082792,61.053412,60.236706,60.051591,59.97258,59.95413,59.983484,59.96337,60.001364,59.944452,60.064803,60.020884,59.979597,60.007706,59.991629,59.978265,59.934031,59.965785,59.961767,59.982334,59.9196,60.037027,60.026674,60.071778,59.968139,59.976083,59.944112,59.961095,59.925454,59.935448,59.920197,59.908379,59.94244,59.952318,59.978055,59.92663 median_ms=59.9743315
+GPU_ACTIVITY_TIMING gpu_total_ms=2155.345606 activities=19332 host_transfers=0 host_transfer_bytes=0
+CUPTI calls=36 activity_ms_per_boot=59.8707113 pool_reserved_MiB=17664
+PRECISION sample=cupti slots=32768 output_q=24 log2_scale=40 max_abs=0.000861414038 rms=0.000277600055 max_abs_limit=0.001
+DEFAULT_OPTIMIZATIONS profile=a800 compute_capability=7.0 default_schedule=true clean_timing=false applied=none
+PROFILE id=s2c-first-degree22-da3-q43-dnum4-real-only gpu="Tesla V100-SXM2-32GB" N=65536 degree=22 double_angle=3 K=12 Q=43 available_p=22 input_q=6 output_q=24 dnum1_max_q=22 input_encryption=symmetric_Q6 evalmod_branches=1 entropy=OS_random
+EVALMOD_OUTPUTS real=1 imag=0
+PRECISION sample=warmup slots=32768 output_q=24 log2_scale=40 max_abs=0.000861308999 rms=0.000277597857 max_abs_limit=0.001
+PRECISION sample=timed slots=32768 output_q=24 log2_scale=40 max_abs=0.000861308999 rms=0.000277597857 max_abs_limit=0.001
+CUDA_EVENT samples_ms=49.1039696,48.8516159,48.8444786,48.8097916,48.8166389,48.8132782,48.8052177,48.8140144,48.7945938,48.8566093,48.7846718,48.7787209,48.8146553,48.8114891,48.7408638,48.732769,48.9007378,48.9445114,48.8231697,48.8267212,48.8026886,48.8049927,48.8656654,48.8688011,48.8732796,48.8903999,48.7919998,48.8130569,48.7520638,48.8116493,48.8036499,48.8265266,48.9434891,48.9277763,48.8456306,49.0343361 median_ms=48.8156471
+ONLINE_WALL samples_ms=49.223582,48.862507,48.854578,48.821053,48.82755,48.824516,48.816591,48.824853,48.805159,48.866904,48.794904,48.790058,48.825119,48.822289,48.751409,48.744489,49.580938,48.956904,48.834012,48.837434,48.813909,48.820058,48.88519,48.891991,48.896367,48.917995,48.817799,48.826234,48.762746,48.822366,48.814605,48.847427,48.979242,48.952157,48.866446,49.052144 median_ms=48.826892
+GPU_ACTIVITY_TIMING gpu_total_ms=1752.346966 activities=19368 host_transfers=0 host_transfer_bytes=0
+CUPTI calls=36 activity_ms_per_boot=48.6763046 pool_reserved_MiB=17664
+PRECISION sample=cupti slots=32768 output_q=24 log2_scale=40 max_abs=0.000861308999 rms=0.000277597857 max_abs_limit=0.001
+BRANCH_COMPARISON slots=32768 max_abs_delta=7.28023395e-06 rms_delta=6.99396727e-07
+
+===== bench-min =====
+DEFAULT_OPTIMIZATIONS profile=a800 compute_capability=7.0 default_schedule=true clean_timing=false applied=POSEIDON_OPT_INPLACE_INTT=1,POSEIDON_OPT_MODUP_PW=1,POSEIDON_OPT_PTOQ_PW=1,POSEIDON_OPT_LAZY_PMAC=1,POSEIDON_OPT_SHOUP_NTT=1,POSEIDON_OPT_C1_NOPAD=1,POSEIDON_OPT_FUSED_RESCALE=1,POSEIDON_OPT_MODUP_FOLD=1,POSEIDON_OPT_EVALMOD_PAIR=1,POSEIDON_OPT_COALESCED_NTT2=1,POSEIDON_OPT_FUSED_MODDOWN=2,POSEIDON_OPT_LAZY_BABY=1,POSEIDON_OPT_MODUP_TILE=8,POSEIDON_OPT_PTOQ_TILE=8,POSEIDON_OPT_PTOQ_DUAL_TILE=6,POSEIDON_OPT_FUSED_BABY8=1,POSEIDON_SHARED_BABY_MAC=2,POSEIDON_OPT_SHARED_BABY_ITEMS=4,POSEIDON_SKIP_GIANT_Q_COPY=1,POSEIDON_OPT_RELIN_RESCALE_X1=1,POSEIDON_OPT_RELIN_RESCALE_PAIR=1,POSEIDON_OPT_FUSED_RELIN_RESCALE=1,POSEIDON_OPT_VEC_BCONV=1,POSEIDON_OPT_UNIFY_P9=1,POSEIDON_GPU_RELIN_PAIR=1,POSEIDON_GPU_RELIN_PAIR_ARENA=1,POSEIDON_RELU_RELIN_RESCALE=1,POSEIDON_GPU_RELIN_RESCALE_MERGED=1
+SECRET_AUDIT role=main actual_h=32768 rns_limbs=65 nonzero=PASS ternary=PASS RNS=PASS distribution=balanced_fixed_weight
+SECRET_AUDIT role=ephemeral actual_h=32 rns_limbs=65 nonzero=PASS ternary=PASS RNS=PASS distribution=fixed_weight
+GPU_BOOT_SSE dense_to_ephemeral_modulus=low q=2 p=2 bits=127.971963 ephemeral_h=32
+GPU_BOOT_LEVEL_P galois_level q=4 elements=11
+GPU_BOOT_LEVEL_P galois_level q=5 elements=15
+GPU_BOOT_LEVEL_P galois_level q=6 elements=15
+GPU_BOOT_LEVEL_P galois_level q=24 elements=1
+GPU_BOOT_LEVEL_P galois_level q=39 elements=1
+GPU_BOOT_LEVEL_P galois_level q=41 elements=15
+GPU_BOOT_LEVEL_P galois_level q=42 elements=15
+GPU_BOOT_LEVEL_P galois_level q=43 elements=11
+GPU_BOOT_LEVEL_P p=4 dnum=1 top_q=4 levels=1 galois_levels=1 elements=11 relin_levels=0 key_modulus_bits=255.944213
+GPU_BOOT_LEVEL_P p=5 dnum=1 top_q=5 levels=1 galois_levels=1 elements=15 relin_levels=0 key_modulus_bits=319.93021
+GPU_BOOT_LEVEL_P p=6 dnum=1 top_q=6 levels=1 galois_levels=1 elements=15 relin_levels=0 key_modulus_bits=383.916918
+GPU_BOOT_LEVEL_P p=11 dnum=4 top_q=43 levels=1 galois_levels=1 elements=11 relin_levels=0 key_modulus_bits=1708.40117
+GPU_BOOT_LEVEL_P p=13 dnum=3 top_q=39 levels=1 galois_levels=1 elements=1 relin_levels=1 key_modulus_bits=1646.44071
+GPU_BOOT_LEVEL_P p=14 dnum=3 top_q=42 levels=2 galois_levels=2 elements=29 relin_levels=0 key_modulus_bits=1774.41178
+GPU_BOOT_LEVEL_P p=15 dnum=2 top_q=29 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1395.45055
+GPU_BOOT_LEVEL_P p=16 dnum=2 top_q=32 levels=2 galois_levels=0 elements=0 relin_levels=2 key_modulus_bits=1522.41834
+GPU_BOOT_LEVEL_P p=17 dnum=2 top_q=34 levels=2 galois_levels=0 elements=0 relin_levels=2 key_modulus_bits=1617.39389
+GPU_BOOT_LEVEL_P p=18 dnum=2 top_q=36 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1711.37588
+GPU_BOOT_LEVEL_P p=19 dnum=2 top_q=37 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1775.35322
+GPU_BOOT_LEVEL_P p=24 dnum=1 top_q=24 levels=1 galois_levels=1 elements=1 relin_levels=0 key_modulus_bits=1526.39463
+GPU_BOOT_LEVEL_P p=26 dnum=1 top_q=26 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1651.326
+GPU_BOOT_LEVEL_P p=28 dnum=1 top_q=28 levels=1 galois_levels=0 elements=0 relin_levels=1 key_modulus_bits=1777.30725
+GPU_BOOT_LEVEL_P mode=secure groups=14 adopted_levels=17 main_galois_elements=0 max_key_modulus_bits=1777.30725
+KEY_BUDGET kind=rotation active_q=4 storage_q=4 P=4 dnum=1 log2_pq=255.944213
+KEY_BUDGET kind=rotation active_q=5 storage_q=5 P=5 dnum=1 log2_pq=319.93021
+KEY_BUDGET kind=rotation active_q=6 storage_q=6 P=6 dnum=1 log2_pq=383.916918
+KEY_BUDGET kind=rotation active_q=24 storage_q=24 P=24 dnum=1 log2_pq=1526.39463
+KEY_BUDGET kind=rotation active_q=39 storage_q=39 P=13 dnum=3 log2_pq=1646.44071
+KEY_BUDGET kind=rotation active_q=41 storage_q=42 P=14 dnum=3 log2_pq=1774.41178
+KEY_BUDGET kind=rotation active_q=42 storage_q=42 P=14 dnum=3 log2_pq=1774.41178
+KEY_BUDGET kind=rotation active_q=43 storage_q=43 P=11 dnum=4 log2_pq=1708.40117
+KEY_BUDGET kind=relin active_q=26 storage_q=26 P=26 dnum=1 log2_pq=1651.326
+KEY_BUDGET kind=relin active_q=28 storage_q=28 P=28 dnum=1 log2_pq=1777.30725
+KEY_BUDGET kind=relin active_q=29 storage_q=29 P=15 dnum=2 log2_pq=1395.45055
+KEY_BUDGET kind=relin active_q=31 storage_q=32 P=16 dnum=2 log2_pq=1522.41834
+KEY_BUDGET kind=relin active_q=32 storage_q=32 P=16 dnum=2 log2_pq=1522.41834
+KEY_BUDGET kind=relin active_q=33 storage_q=34 P=17 dnum=2 log2_pq=1617.39389
+KEY_BUDGET kind=relin active_q=34 storage_q=34 P=17 dnum=2 log2_pq=1617.39389
+KEY_BUDGET kind=relin active_q=36 storage_q=36 P=18 dnum=2 log2_pq=1711.37588
+KEY_BUDGET kind=relin active_q=37 storage_q=37 P=19 dnum=2 log2_pq=1775.35322
+KEY_BUDGET kind=relin active_q=39 storage_q=39 P=13 dnum=3 log2_pq=1646.44071
+KEY_BUDGET kind=main_to_ephemeral active_q=2 storage_q=2 P=2 dnum=1 log2_pq=127.971963
+KEY_BUDGET kind=ephemeral_to_main active_q=43 storage_q=43 P=11 dnum=4 log2_pq=1708.40117
+KEY_BUDGET max_log2_pq=1777.30725 budget_bits=1782 global_key_fallback=absent
+KEYSWITCH Q=4 P=4 dnum=1
+KEYSWITCH Q=5 P=5 dnum=1
+KEYSWITCH Q=6 P=6 dnum=1
+KEYSWITCH Q=24 P=24 dnum=1
+KEYSWITCH Q=26 P=26 dnum=1
+KEYSWITCH Q=28 P=28 dnum=1
+KEYSWITCH Q=29 P=15 dnum=2
+KEYSWITCH Q=31 P=16 dnum=2
+KEYSWITCH Q=32 P=16 dnum=2
+KEYSWITCH Q=33 P=17 dnum=2
+KEYSWITCH Q=34 P=17 dnum=2
+KEYSWITCH Q=36 P=18 dnum=2
+KEYSWITCH Q=37 P=19 dnum=2
+KEYSWITCH Q=39 P=13 dnum=3
+KEYSWITCH Q=41 P=14 dnum=3
+KEYSWITCH Q=42 P=14 dnum=3
+KEYSWITCH Q=43 P=11 dnum=4
+SETUP seconds=325.464627 pool_reserved_MiB=17664
+PROFILE id=s2c-first-degree22-da3-q43-dnum4 gpu="Tesla V100-SXM2-32GB" N=65536 degree=22 double_angle=3 K=12 Q=43 available_p=22 input_q=6 output_q=24 dnum1_max_q=28 input_encryption=symmetric_Q6 evalmod_branches=2 entropy=OS_random
+EVALMOD_OUTPUTS real=1 imag=1
+PRECISION sample=warmup slots=32768 output_q=24 log2_scale=40 max_abs=0.000861176713 rms=0.000277589895 max_abs_limit=0.001
+PRECISION sample=timed slots=32768 output_q=24 log2_scale=40 max_abs=0.000861176713 rms=0.000277589895 max_abs_limit=0.001
+CUDA_EVENT samples_ms=60.9495049,60.8839684,60.9157104,60.3535347,59.9295998,59.9111671,59.9244804,59.8650894,59.8999023,59.8917122,59.9398384,59.8753281,59.9408646,59.9162865,59.9039993,59.9203835,59.8896637,59.9500809,59.9490547,59.958271,59.9562225,59.9552002,59.89888,59.958271,60.0074234,59.9193611,59.9132156,59.8968315,59.8937607,59.9326706,59.9091187,59.9367676,59.9193611,60.0350723,59.9531517,59.9674873 median_ms=59.9311352
+ONLINE_WALL samples_ms=60.969971,60.893536,60.925796,60.369147,59.942193,59.920841,59.933097,59.874611,59.908812,59.899756,59.948287,59.883991,59.949868,59.92537,59.912712,59.929108,59.898324,59.959186,59.958197,59.967433,59.964739,59.963546,59.907946,59.967974,60.016405,59.943711,59.922362,59.90484,59.902783,59.941382,59.918778,59.945257,59.935929,60.053795,59.963544,59.980717 median_ms=59.942952
+GPU_ACTIVITY_TIMING gpu_total_ms=2154.298401 activities=18972 host_transfers=0 host_transfer_bytes=0
+CUPTI calls=36 activity_ms_per_boot=59.8416223 pool_reserved_MiB=17664
+PRECISION sample=cupti slots=32768 output_q=24 log2_scale=40 max_abs=0.000861176713 rms=0.000277589895 max_abs_limit=0.001
+DEFAULT_OPTIMIZATIONS profile=a800 compute_capability=7.0 default_schedule=true clean_timing=false applied=none
+PROFILE id=s2c-first-degree22-da3-q43-dnum4-real-only gpu="Tesla V100-SXM2-32GB" N=65536 degree=22 double_angle=3 K=12 Q=43 available_p=22 input_q=6 output_q=24 dnum1_max_q=28 input_encryption=symmetric_Q6 evalmod_branches=1 entropy=OS_random
+EVALMOD_OUTPUTS real=1 imag=0
+PRECISION sample=warmup slots=32768 output_q=24 log2_scale=40 max_abs=0.00086008486 rms=0.000277594884 max_abs_limit=0.001
+PRECISION sample=timed slots=32768 output_q=24 log2_scale=40 max_abs=0.00086008486 rms=0.000277594884 max_abs_limit=0.001
+CUDA_EVENT samples_ms=48.7840958,48.7416,48.7681274,48.7279663,48.6796799,48.684639,48.6815376,48.7115517,48.6467857,48.7386894,48.7161293,48.6667519,48.6757126,48.654911,48.6626244,48.668129,48.6946869,48.6720009,48.6815033,48.6917458,48.6655693,48.7488976,48.7353935,48.7222404,48.7336006,48.7153587,48.6777611,48.714241,48.6454735,48.6834869,48.6446419,48.6663666,48.6188164,48.6705284,48.6544304,48.6510086 median_ms=48.6815205
+ONLINE_WALL samples_ms=48.813247,48.752159,48.782576,48.740642,48.690088,48.693984,48.691349,48.721377,48.656696,48.748427,48.726507,48.676367,48.685529,48.664341,48.671991,48.677833,48.704259,48.688476,48.691085,48.701112,48.675529,48.759175,48.746374,48.733219,48.743256,48.725142,48.687327,48.733875,48.654843,48.693213,48.654808,48.675692,48.628118,48.680458,48.66426,48.660962 median_ms=48.691217
+GPU_ACTIVITY_TIMING gpu_total_ms=1748.414574 activities=19008 host_transfers=0 host_transfer_bytes=0
+CUPTI calls=36 activity_ms_per_boot=48.5670715 pool_reserved_MiB=17664
+PRECISION sample=cupti slots=32768 output_q=24 log2_scale=40 max_abs=0.00086008486 rms=0.000277594884 max_abs_limit=0.001
+BRANCH_COMPARISON slots=32768 max_abs_delta=7.42918561e-06 rms_delta=6.477661e-07

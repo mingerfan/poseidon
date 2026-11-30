@@ -56,8 +56,8 @@ struct Profile
     bool real_only;
 };
 
-constexpr Profile dual{"s2c-first-degree22-da3-q43-dnum4", int(p_primes.size()), true, false};
-constexpr Profile real{"s2c-first-degree22-da3-q43-dnum4-real-only", int(p_primes.size()), true, true};
+constexpr Profile dual{"s2c-first-degree22-da3-q43-dnum4", q43_single_digit_max_q, true, false};
+constexpr Profile real{"s2c-first-degree22-da3-q43-dnum4-real-only", q43_single_digit_max_q, true, true};
 
 Profile select_profile(std::string_view name)
 {
