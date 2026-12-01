@@ -8,6 +8,7 @@
 #include "poseidon/basics/util/ntt.h"
 #include "poseidon/basics/util/polyarithsmallmod.h"
 #include "poseidon/basics/util/polycore.h"
+#include <unordered_set>
 
 using namespace std;
 
@@ -50,25 +51,24 @@ void sample_poly_ternary_with_hamming(shared_ptr<UniformRandomGenerator> prng,
     size_t coeff_modulus_size = coeff_modulus.size();
     size_t coeff_count = parms.degree();
 
+    if (hamming_weight > coeff_count)
+        throw std::invalid_argument("secret Hamming weight exceeds polynomial degree");
+    // A rejected index must never overwrite an already accepted coefficient.
+    // Clear the entire RNS destination, including when the requested weight is zero.
+    set_zero_poly(coeff_count, coeff_modulus_size, destination);
     RandomToStandardAdapter engine(prng);
-    uniform_int_distribution<uint64_t> dist(0, 2);
+    uniform_int_distribution<unsigned> sign(0, 1);
     uniform_int_distribution<size_t> dist_deg(0, coeff_count - 1);
 
-    unordered_map<size_t, uint64_t> index_map;
-    while (hamming_weight != 0)
+    unordered_set<size_t> accepted;
+    accepted.reserve(hamming_weight);
+    while (accepted.size() < hamming_weight)
     {
-        uint64_t rand = dist(engine);
-        size_t index = dist_deg(engine);
-        uint64_t flag = static_cast<uint64_t>(-static_cast<int64_t>(rand == 0));
-        if (rand != 1 && index_map.find(index) == index_map.end())
-        {
-            index_map[index] = rand;
-            hamming_weight--;
-        }
-        for (auto i = 0; i < coeff_modulus_size; i++)
-        {
-            destination[i * coeff_count + index] = rand + (flag & coeff_modulus[i].value()) - 1;
-        }
+        const size_t index = dist_deg(engine);
+        if (!accepted.insert(index).second) continue;
+        const bool positive = sign(engine) != 0;
+        for (size_t i = 0; i < coeff_modulus_size; ++i)
+            destination[i * coeff_count + index] = positive ? 1 : coeff_modulus[i].value() - 1;
     }
 }
 
