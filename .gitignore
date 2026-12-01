@@ -24,3 +24,5 @@ __pycache__/
 thirdparty
 .venv-qwen/
 **/.idea/
+/test-results/
+/Trident/
