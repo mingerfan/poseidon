@@ -940,7 +940,7 @@ void EvaluatorCkksBase::evaluate_polynomial_vector_from_power_basis_optimized(
   }
 
   if (poly_vec.index().size() > 0) {
-    const auto &parms_id = context_.crt_context()->parms_id_map().at(target_level);
+    const auto parms_id = context_.crt_context()->parms_id_map().at(target_level);
     ciph_res.resize(context_, parms_id, 2);
     ciph_res.is_ntt_form() = true;
     ciph_res.scale() = target_scale;
@@ -983,7 +983,7 @@ void EvaluatorCkksBase::evaluate_polynomial_vector_from_power_basis_optimized(
     // Allocates a zero ciphertext at (target_level, target_scale) — note that
     // X^0 is not stored in the power basis, so the result must start from zero
     // (see lattigo EvaluatePolynomialVectorFromPowerBasis: rlwe.NewCiphertext).
-    auto &parms_id = context_.crt_context()->parms_id_map().at(target_level);
+    const auto parms_id = context_.crt_context()->parms_id_map().at(target_level);
     ciph_res.resize(context_, parms_id, 2);
     ciph_res.is_ntt_form() = true;
     ciph_res.scale() = target_scale;
