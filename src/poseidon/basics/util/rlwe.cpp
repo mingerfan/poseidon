@@ -366,7 +366,24 @@ void encrypt_zero_symmetric(const SecretKey &secret_key, const PoseidonContext &
     // Calculate -(as+ e) (mod q) and store in c[0] in BFV/ckks
     // Calculate -(as+pe) (mod q) and store in c[0] in BGV
     RNSPoly noise(context, parms.parms_id(), centered_binomial, bootstrap_prng);
-    destination[1].multiply(secret_key.poly(), destination[0]);
+    if (parms.dnum() && !parms.p().empty())
+    {
+        // Compact CPU key banks pack P after Q_level; the secret retains Q_max.
+        const auto q = parms.q().size();
+        const auto secret_q = global_context_data->key_context_data()->parms().q().size();
+        const auto n = parms.degree();
+        for (std::size_t limb = 0; limb < context_data.coeff_modulus().size(); ++limb)
+        {
+            const auto secret_limb = limb < q ? limb : secret_q + limb - q;
+            dyadic_product_coeffmod(destination.data(1) + limb * n,
+                secret_key.data().data() + secret_limb * n, n,
+                context_data.coeff_modulus()[limb], destination.data(0) + limb * n);
+        }
+    }
+    else
+    {
+        destination[1].multiply(secret_key.poly(), destination[0]);
+    }
     if (is_ntt_form)
     {
         // Transform the noise e into NTT representation

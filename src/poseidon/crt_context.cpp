@@ -1,4 +1,5 @@
 #include "crt_context.h"
+#include "util/hybrid_plan.h"
 
 namespace poseidon
 {
@@ -102,6 +103,27 @@ CrtContext::CrtContext(const std::shared_ptr<const ParametersLiteral> &params,
         // We need to remove constness first to modify this
         const_pointer_cast<ContextData>(context_data_ptr)->chain_index_ = --parms_count;
         context_data_ptr = context_data_ptr->next_context_data_;
+    }
+
+    // Register compact CPU key bases separately from the ciphertext chain.
+    // Their parameter IDs also let PublicKey::load resolve serialized banks.
+    if (params->dnum())
+    {
+        for (auto level = first_context_data(); level; level = level->next_context_data())
+        {
+            auto key_params = level->parms();
+            const auto p_count = level->qp_rns_tool()->base_p()->size();
+            vector<Modulus> p_prefix(modulus_p.begin(), modulus_p.begin() + p_count);
+            key_params.set_modulus(key_params.q(), p_prefix);
+            const auto id = key_params.parms_id();
+            if (!get_context_data(id))
+            {
+                auto compact = make_shared<ContextData>(validate(key_params, p_prefix));
+                compact->chain_index_ = level->chain_index();
+                context_data_map_.emplace(id, std::move(compact));
+            }
+            level_key_parms_ids_.emplace(level->parms().q().size(), id);
+        }
     }
 }
 
@@ -265,14 +287,21 @@ CrtContext::ContextData CrtContext::validate(const ParametersLiteral &params,
         return context_data;
     }
 
+    // Adaptive plans use this level alone; P may grow when dnum falls.
+    // The fixed policy retains its lower-level envelope and monotone P chain.
+    auto active_p = modulus_p;
+    const auto level_dnum = params.dnum_at(params.q().size());
+    if (level_dnum && !active_p.empty())
+        active_p.resize(hybrid_p_count(params.q(), active_p, level_dnum,
+                                       !params.adaptive_dnum()));
     // GHS/Hybrid and explicit CPU hoisting for single-P CKKS BV.
-    if (!modulus_p.empty() && (modulus_p.size() != 1 || scheme_type == CKKS))
+    if (!active_p.empty() && (active_p.size() != 1 || scheme_type == CKKS || params.dnum()))
     {
 
         Pointer<RNSBase> coeff_modulus_p;
         try
         {
-            coeff_modulus_p = allocate<RNSBase>(pool_, modulus_p, pool_);
+            coeff_modulus_p = allocate<RNSBase>(pool_, active_p, pool_);
         }
         catch (const invalid_argument &)
         {
@@ -286,11 +315,11 @@ CrtContext::ContextData CrtContext::validate(const ParametersLiteral &params,
             if (scheme_type == CKKS)
                 context_data.rns_tool_qp_tool_ =
                     allocate<RNSToolQP>(pool_, poly_modulus_degree, *coeff_modulus_q,
-                                        *coeff_modulus_p, Modulus{0}, pool_);
+                                        *coeff_modulus_p, Modulus{0}, pool_, level_dnum);
             else
                 context_data.rns_tool_qp_tool_ =
                     allocate<RNSToolQP>(pool_, poly_modulus_degree, *coeff_modulus_q,
-                                        *coeff_modulus_p, Modulus{params.plain_modulus()}, pool_);
+                                        *coeff_modulus_p, Modulus{params.plain_modulus()}, pool_, level_dnum);
         }
         catch (const exception &)
         {

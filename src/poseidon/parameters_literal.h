@@ -47,6 +47,21 @@ public:
         compute_params_id();
     }
 
+    // Zero preserves the legacy fixed-P decomposition. Positive values select
+    // HYBRID with this many digit slots at every Q level.
+    void set_dnum(std::uint32_t dnum) { dnum_ = dnum; dnum_schedule_.clear(); compute_params_id(); }
+    POSEIDON_NODISCARD std::uint32_t dnum() const noexcept { return dnum_; }
+
+    // Indexed by active Q count minus one. All levels retain the complete plan
+    // in their identity, so keys from a different plan cannot be interchanged.
+    void set_dnum_schedule(const std::vector<std::uint32_t> &schedule);
+    void set_adaptive_dnum(); // Minimum feasible dnum within the configured P pool.
+    POSEIDON_NODISCARD const std::vector<std::uint32_t> &dnum_schedule() const noexcept
+    { return dnum_schedule_; }
+    POSEIDON_NODISCARD bool adaptive_dnum() const noexcept { return !dnum_schedule_.empty(); }
+    POSEIDON_NODISCARD std::uint32_t dnum_at(std::size_t q_count) const
+    { return adaptive_dnum() ? dnum_schedule_.at(q_count - 1) : dnum_; }
+
     void compute_params_id();
     POSEIDON_NODISCARD inline std::uint32_t degree() const { return 1 << log_n_; }
 
@@ -87,9 +102,10 @@ public:
 
         std::size_t members_size = Serialization::ComprSizeEstimate(
             util::add_safe(
-                sizeof(type_),
-                sizeof(std::uint64_t),  // poly_modulus_degree_
-                sizeof(std::uint64_t),  // coeff_modulus_size
+                sizeof(std::uint8_t), sizeof(int), 5 * sizeof(std::uint32_t),
+                dnum_ ? sizeof(std::uint32_t) : std::size_t(0),
+                adaptive_dnum() ? (dnum_schedule_.size() + 1) * sizeof(std::uint32_t) : std::size_t(0),
+                2 * sizeof(std::uint64_t),
                 coeff_modulus_total_size,
                 util::safe_cast<std::size_t>(plain_modulus_.save_size(compr_mode_type::none))),
             compr_mode);
@@ -148,6 +164,8 @@ protected:
     std::uint32_t log_slots_ = 0;
     std::uint32_t log_scale_ = 0;
     std::uint32_t hamming_weight_ = 0;
+    std::uint32_t dnum_ = 0;
+    std::vector<std::uint32_t> dnum_schedule_;
     std::uint32_t q0_level_ = 0;  // merge primes as q0
     Modulus plain_modulus_ = 0;
     std::vector<Modulus> q_{};

@@ -6,6 +6,7 @@
 #include <iostream>
 #include <numeric>
 #include <vector>
+#include <map>
 
 namespace poseidon
 {
@@ -40,6 +41,21 @@ public:
     Creates an empty KSwitchKeys.
     */
     KSwitchKeys() = default;
+
+    // Fixed-dnum keys are generated independently for each level's partition
+    // and P product. No secret key is needed during evaluation.
+    const KSwitchKeys &at_level(std::size_t q_count) const {
+        if (!active_q_count_ || active_q_count_ == q_count) return *this;
+        const auto it = level_keys_.find(q_count);
+        if (it == level_keys_.end()) throw std::invalid_argument("missing fixed-dnum level keys");
+        return it->second;
+    }
+    auto &level_keys() noexcept { return level_keys_; }
+    const auto &level_keys() const noexcept { return level_keys_; }
+    std::size_t active_q_count() const noexcept { return active_q_count_; }
+    std::size_t active_p_count() const noexcept { return active_p_count_; }
+    void set_active_base(std::size_t q, std::size_t p) { active_q_count_ = q; active_p_count_ = p; }
+
 
     /**
     Creates a new KSwitchKeys instance by copying a given instance.
@@ -157,6 +173,12 @@ public:
             }
         }
 
+        if (active_q_count_) {
+            total_key_size = util::add_safe(total_key_size, 3 * sizeof(std::uint64_t));
+            for (const auto &entry : level_keys_)
+                total_key_size = util::add_safe(total_key_size, sizeof(std::uint64_t),
+                    util::safe_cast<std::size_t>(entry.second.save_size(compr_mode_type::none)));
+        }
         std::size_t members_size =
             Serialization::ComprSizeEstimate(util::add_safe(sizeof(parms_id_),
                                                             sizeof(std::uint64_t),  // keys_dim1
@@ -316,5 +338,8 @@ private:
     The vector of keyswitching keys.
     */
     std::vector<std::vector<PublicKey>> keys_{};
+    std::size_t active_q_count_ = 0, active_p_count_ = 0;
+    std::map<std::size_t, KSwitchKeys> level_keys_;
+
 };
 }  // namespace poseidon

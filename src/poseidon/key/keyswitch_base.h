@@ -38,6 +38,9 @@ public:
                                      const SecretKey &prev_secret_key) const;
 
 protected:
+    void generate_level_keys(const SecretKey &, ConstRNSIter, KSwitchKeys &, std::size_t index) const;
+    virtual void generate_one_level_key(const SecretKey &, ConstRNSIter,
+        const CrtContext::ContextData &, vector<PublicKey> &) const;
     virtual void generate_one_kswitch_key(const SecretKey &prev_secret_key, ConstRNSIter new_key,
                                           vector<PublicKey> &destination) const = 0;
 
@@ -58,7 +61,7 @@ public:
     ~KSwitchBase() = default;
 
 public:
-    void switch_key(const Ciphertext &encrypted, const KSwitchKeys &switch_keys,
+    virtual void switch_key(const Ciphertext &encrypted, const KSwitchKeys &switch_keys,
                     Ciphertext &destination) const;
     void rotate(const Ciphertext &encrypted, Ciphertext &destination, int steps,
                 const GaloisKeys &galois_keys) const;
@@ -79,6 +82,7 @@ public:
                             MemoryPoolHandle pool = MemoryManager::GetPool()) const;
 
 protected:
+    void validate_switch_key(const Ciphertext &encrypted, const KSwitchKeys &switch_keys) const;
     virtual void relinearize_internal(Ciphertext &encrypted, const RelinKeys &relin_keys,
                                       size_t destination_size, MemoryPoolHandle pool) const = 0;
     virtual void apply_galois_inplace(Ciphertext &encrypted, uint32_t galois_elt,

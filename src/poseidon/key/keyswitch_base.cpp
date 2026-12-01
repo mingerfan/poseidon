@@ -8,6 +8,32 @@
 
 namespace poseidon
 {
+void KSwitchGenBase::generate_one_level_key(const SecretKey &, ConstRNSIter,
+    const CrtContext::ContextData &, vector<PublicKey> &) const
+{
+    throw std::logic_error("fixed dnum requires HYBRID key generation");
+}
+
+void KSwitchGenBase::generate_level_keys(const SecretKey &secret, ConstRNSIter source,
+    KSwitchKeys &destination, std::size_t index) const
+{
+    if (!context_.parameters_literal()->dnum()) {
+        generate_one_kswitch_key(secret, source, destination.data()[index]);
+        return;
+    }
+    const auto first = context_.crt_context()->first_context_data();
+    destination.set_active_base(first->parms().q().size(), first->qp_rns_tool()->base_p()->size());
+    generate_one_level_key(secret, source, *first, destination.data()[index]);
+    for (auto level = first->next_context_data(); level; level = level->next_context_data()) {
+        const auto q = level->parms().q().size();
+        auto &bank = destination.level_keys()[q];
+        bank.parms_id() = context_.crt_context()->key_parms_id();
+        bank.set_active_base(q, level->qp_rns_tool()->base_p()->size());
+        bank.data().resize(destination.data().size());
+        generate_one_level_key(secret, source, *level, bank.data()[index]);
+    }
+}
+
 secret_key_array_type KSwitchGenBase::compute_secret_key_array(const SecretKey &init_secret_key,
                                                                size_t max_power) const
 {
@@ -232,8 +258,7 @@ GaloisKeys KSwitchGenBase::create_galois_keys(const std::vector<uint32_t> &galoi
 // Create Galois keys.
 #pragma omp critical
         {
-            generate_one_kswitch_key(prev_secret_key, rotated_secret_key,
-                                     galois_keys.data()[index]);
+            generate_level_keys(prev_secret_key, rotated_secret_key, galois_keys, index);
         }
     }
 
@@ -246,6 +271,8 @@ GaloisKeys KSwitchGenBase::create_galois_keys(const std::vector<uint32_t> &galoi
 GaloisKeys KSwitchGenBase::create_galois_keys_mt(const std::vector<uint32_t> &galois_elts,
                                                  const SecretKey &prev_secret_key) const
 {
+    if (context_.parameters_literal()->dnum())
+        return create_galois_keys(galois_elts, prev_secret_key);
     // TODO: maybe need fix
     // Check to see if secret key and public key have been generated
 
@@ -337,13 +364,12 @@ void KSwitchGenBase::generate_kswitch_keys(const SecretKey &prev_secret_key, Con
     }
 
     destination.data().resize(num_keys);
-    POSEIDON_ITERATE(iter(new_keys, destination.data()), num_keys,
-                     [&](auto I)
-                     { this->generate_one_kswitch_key(prev_secret_key, get<0>(I), get<1>(I)); });
+    for (std::size_t i = 0; i < num_keys; ++i)
+        generate_level_keys(prev_secret_key, new_keys[i], destination, i);
 }
 
-void KSwitchBase::switch_key(const Ciphertext &encrypted, const KSwitchKeys &switch_keys,
-                             Ciphertext &destination) const
+void KSwitchBase::validate_switch_key(const Ciphertext &encrypted,
+                                     const KSwitchKeys &switch_keys) const
 {
     if (!encrypted.is_valid() || encrypted.size() != 2 || !encrypted.is_ntt_form() ||
         !context_.crt_context()->get_context_data(encrypted.parms_id()) ||
@@ -352,6 +378,12 @@ void KSwitchBase::switch_key(const Ciphertext &encrypted, const KSwitchKeys &swi
         throw std::invalid_argument("invalid ciphertext or secret-switch key");
     if (context_.parameters_literal()->scheme() != CKKS)
         throw std::invalid_argument("generic secret switching currently supports CKKS only");
+}
+
+void KSwitchBase::switch_key(const Ciphertext &encrypted, const KSwitchKeys &switch_keys,
+                             Ciphertext &destination) const
+{
+    validate_switch_key(encrypted, switch_keys);
 
     // Reuse the backend's tested gadget-product/mod-down operation. Its first
     // relin slot is an encryption of the source secret rather than s_target^2:
@@ -364,7 +396,7 @@ void KSwitchBase::switch_key(const Ciphertext &encrypted, const KSwitchKeys &swi
     std::fill_n(expanded.data(1), n * limbs, std::uint64_t{0});
     RelinKeys adapter;
     adapter.parms_id() = switch_keys.parms_id();
-    adapter.data() = switch_keys.data();
+    static_cast<KSwitchKeys &>(adapter) = switch_keys.at_level(limbs);
     relinearize_internal(expanded, adapter, 2, pool_);
     destination = std::move(expanded);
 }

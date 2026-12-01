@@ -1,6 +1,7 @@
 #include "parameters_literal.h"
 #include "basics/util/numth.h"
 #include "util/exception.h"
+#include "util/hybrid_plan.h"
 
 namespace poseidon
 {
@@ -25,7 +26,8 @@ void ParametersLiteral::save_members(std::ostream &stream) const
     try
     {
         stream.exceptions(std::ios_base::badbit | std::ios_base::failbit);
-        uint8_t type = static_cast<uint8_t>(type_);
+        uint8_t type = static_cast<uint8_t>(type_) | (dnum_ ? 0x80 : 0) |
+                       (adaptive_dnum() ? 0x40 : 0);
         int sec_level = static_cast<int>(sec_level_);
         std::uint32_t log_n = static_cast<std::uint32_t>(log_n_);
         std::uint32_t log_slots = static_cast<std::uint32_t>(log_slots_);
@@ -40,6 +42,14 @@ void ParametersLiteral::save_members(std::ostream &stream) const
         stream.write(reinterpret_cast<const char *>(&log_scale), sizeof(std::uint32_t));
         stream.write(reinterpret_cast<const char *>(&hamming_weight), sizeof(std::uint32_t));
         stream.write(reinterpret_cast<const char *>(&q0_level), sizeof(std::uint32_t));
+
+        if (dnum_) stream.write(reinterpret_cast<const char *>(&dnum_), sizeof(dnum_));
+        if (adaptive_dnum()) {
+            const auto count = safe_cast<std::uint32_t>(dnum_schedule_.size());
+            stream.write(reinterpret_cast<const char *>(&count), sizeof(count));
+            stream.write(reinterpret_cast<const char *>(dnum_schedule_.data()),
+                         count * sizeof(std::uint32_t));
+        }
 
         uint64_t q_size64 = static_cast<uint64_t>(q_.size());
         uint64_t p_size64 = static_cast<uint64_t>(p_.size());
@@ -96,6 +106,22 @@ void ParametersLiteral::load_members(std::istream &stream)
         stream.read(reinterpret_cast<char *>(&hamming_weight), sizeof(std::uint32_t));
         stream.read(reinterpret_cast<char *>(&q0_level), sizeof(std::uint32_t));
 
+        std::uint32_t dnum = 0;
+        if (type & 0x80) {
+            stream.read(reinterpret_cast<char *>(&dnum), sizeof(dnum));
+            if (!dnum) throw std::invalid_argument("invalid serialized dnum");
+            type &= 0x7f;
+        }
+        std::vector<std::uint32_t> schedule;
+        if (type & 0x40) {
+            std::uint32_t count = 0;
+            stream.read(reinterpret_cast<char *>(&count), sizeof(count));
+            if (!dnum || !count || count > 4096)
+                throw std::invalid_argument("invalid serialized HYBRID schedule");
+            schedule.resize(count);
+            stream.read(reinterpret_cast<char *>(schedule.data()), count * sizeof(std::uint32_t));
+            type &= 0xbf;
+        }
         uint64_t q_size64;
         uint64_t p_size64;
         std::vector<Modulus> q;
@@ -123,6 +149,17 @@ void ParametersLiteral::load_members(std::istream &stream)
                                 hamming_weight, q0_level, plain_modulus, q, p,
                                 static_cast<poseidon::sec_level_type>(sec_level));
 
+        parms.set_dnum(dnum);
+        if (!schedule.empty()) {
+            // Compact level parameters carry the full original schedule.
+            if (schedule.size() < q.size() || schedule.back() != dnum)
+                throw std::invalid_argument("serialized HYBRID schedule mismatch");
+            for (std::size_t i = 0; i < schedule.size(); ++i)
+                if (!schedule[i] || schedule[i] > i + 1)
+                    throw std::invalid_argument("invalid serialized level dnum");
+            parms.dnum_schedule_ = std::move(schedule);
+            parms.compute_params_id();
+        }
         // Set the loaded parameters
         std::swap(*this, parms);
 
@@ -228,7 +265,8 @@ void ParametersLiteral::compute_params_id()
     auto q_size = q_.size();
     auto p_size = p_.size();
     auto total_uint64_count = add_safe(size_t(1), size_t(1), size_t(1), q_size, p_size, size_t(1),
-                                       size_t(1), size_t(1), size_t(1));
+                                       size_t(1), size_t(1), size_t(1), dnum_ ? size_t(1) : size_t(0),
+                                       adaptive_dnum() ? dnum_schedule_.size() + 2 : size_t(0));
 
     auto parms_data = allocate_uint(total_uint64_count, pool_);
     uint64_t *plain_data_ptr = parms_data.get();
@@ -249,7 +287,45 @@ void ParametersLiteral::compute_params_id()
     *plain_data_ptr++ = static_cast<uint64_t>(hamming_weight_);
     *plain_data_ptr++ = static_cast<uint64_t>(plain_modulus_.value());
     *plain_data_ptr++ = static_cast<uint64_t>(q0_level_);
+    if (dnum_) *plain_data_ptr++ = dnum_;
+    if (adaptive_dnum()) {
+        *plain_data_ptr++ = 0x4859425249440001ULL; // Versioned plan domain.
+        *plain_data_ptr++ = dnum_schedule_.size();
+        for (auto d : dnum_schedule_) *plain_data_ptr++ = d;
+    }
     HashFunction::hash(parms_data.get(), total_uint64_count, params_id_);
+}
+
+void ParametersLiteral::set_dnum_schedule(const std::vector<std::uint32_t> &schedule)
+{
+    if (q_.empty() || p_.empty() || schedule.size() != q_.size() || schedule.size() > 4096)
+        throw std::invalid_argument("HYBRID schedule must cover the configured Q chain and requires P");
+    for (std::size_t i = 0; i < schedule.size(); ++i) {
+        if (!schedule[i] || schedule[i] > i + 1)
+            throw std::invalid_argument("level dnum must be in [1, active Q count]");
+        hybrid_p_count(std::vector<Modulus>(q_.begin(), q_.begin() + i + 1), p_, schedule[i]);
+    }
+    dnum_ = schedule.back();
+    dnum_schedule_ = schedule;
+    compute_params_id();
+}
+
+void ParametersLiteral::set_adaptive_dnum()
+{
+    if (q_.empty() || p_.empty())
+        throw std::invalid_argument("adaptive HYBRID requires Q and P");
+    std::vector<std::uint32_t> schedule;
+    for (std::size_t count = 1; count <= q_.size(); ++count) {
+        const std::vector<Modulus> q(q_.begin(), q_.begin() + count);
+        std::uint32_t selected = 0;
+        for (std::uint32_t d = 1; d <= count; ++d) {
+            try { hybrid_p_count(q, p_, d); selected = d; break; }
+            catch (const std::invalid_argument &) { }
+        }
+        if (!selected) throw std::invalid_argument("no feasible adaptive HYBRID partition");
+        schedule.push_back(selected);
+    }
+    set_dnum_schedule(schedule);
 }
 
 const std::map<std::size_t, std::tuple<std::vector<Modulus>, std::vector<Modulus>, std::uint64_t>> &

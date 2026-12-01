@@ -13,7 +13,13 @@ PoseidonContext::PoseidonContext(const ParametersLiteral &param_literal, bool us
     auto base_p_size = param_literal.p().size();
     auto base_q_size = param_literal.q().size();
     auto scheme_type = param_literal.scheme();
-    if (base_p_size < 1)
+    if (param_literal.dnum())
+    {
+        if (base_p_size == 0 || param_literal.dnum() > base_q_size)
+            throw std::invalid_argument("fixed dnum requires P and dnum <= initial Q count");
+        key_switch_variant_ = HYBRID;
+    }
+    else if (base_p_size < 1)
     {
         key_switch_variant_ = none;
     }

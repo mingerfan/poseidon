@@ -19,8 +19,9 @@ class RNSToolQP
 
 public:
     RNSToolQP(std::size_t poly_modulus_degree, const RNSBase &coeff_modulus_q,
-              const RNSBase &coeff_modulus_p, const Modulus &plain_modulus, MemoryPoolHandle pool);
+              const RNSBase &coeff_modulus_p, const Modulus &plain_modulus, MemoryPoolHandle pool, std::size_t dnum = 0);
 
+    bool fixed_dnum() const noexcept { return fixed_dnum_ != 0; }
     RNSToolQP(const RNSToolQP &copy) = delete;
 
     RNSToolQP(RNSToolQP &&source) = delete;
@@ -45,8 +46,10 @@ public:
                   MemoryPoolHandle pool) const;
     // Exact centered P representative, giving round(input/P) in base Q.
     // This avoids the biased rounding of approximate P-to-Q conversion in CKKS.
+    // With t > 1, subtract a centered multiple of t congruent to input_p,
+    // preserving BGV's plaintext modulus during division by P.
     void mod_down_centered(ConstRNSIter input_q, ConstRNSIter input_p,
-                           RNSIter destination, MemoryPoolHandle pool) const;
+                           RNSIter destination, MemoryPoolHandle pool, std::uint64_t t = 1) const;
     POSEIDON_NODISCARD inline auto p_mod_qi() const noexcept { return prod_p_mod_qi_.get(); }
 
     POSEIDON_NODISCARD inline auto p_inv_mod_qi() const noexcept
@@ -87,11 +90,11 @@ private:
     class RNSToolInter
     {
     public:
-        RNSToolInter(const RNSBase &q, const RNSBase &p, size_t decomp_idx,
+        RNSToolInter(const RNSBase &q, const RNSBase &p, size_t begin, size_t end, bool fixed_dnum,
                      MemoryPoolHandle pool = MemoryManager::GetPool())
             : pool_(std::move(pool))
         {
-            initialize(q, p, decomp_idx);
+            initialize(q, p, begin, end, fixed_dnum);
         }
 
         POSEIDON_NODISCARD inline size_t base_start_idx() const { return base_start_idx_; }
@@ -114,7 +117,7 @@ private:
         }
 
     private:
-        void initialize(const RNSBase &q, const RNSBase &p, size_t decomp_idx);
+        void initialize(const RNSBase &q, const RNSBase &p, size_t begin, size_t end, bool fixed_dnum);
         size_t base_start_idx_ = 0;
         size_t base_last_idx_ = 0;
         size_t base_end_idx_ = 0;
@@ -124,6 +127,7 @@ private:
         Pointer<BaseConverter> obase_p_conv_;
     };
 
+    std::size_t fixed_dnum_ = 0;
     std::size_t coeff_count_ = 0;
 
     MemoryPoolHandle pool_;

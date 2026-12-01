@@ -171,6 +171,15 @@ public:
                                                  : std::shared_ptr<ContextData>{nullptr};
     }
 
+    // CPU fixed-dnum keys store only the Q/P basis used by their level.
+    POSEIDON_NODISCARD inline std::shared_ptr<const ContextData>
+    key_context_data(std::size_t q_count) const
+    {
+        auto found = level_key_parms_ids_.find(q_count);
+        return found == level_key_parms_ids_.end() ? key_context_data()
+                                                  : get_context_data(found->second);
+    }
+
     POSEIDON_NODISCARD inline std::shared_ptr<const ContextData> first_context_data() const
     {
         auto data = context_data_map_.find(first_parms_id_);
@@ -239,6 +248,7 @@ private:
     MemoryPoolHandle pool_;
     std::unordered_map<parms_id_type, std::shared_ptr<const ContextData>> context_data_map_{};
     std::unordered_map<uint32_t, parms_id_type> parms_id_map_{};
+    std::unordered_map<std::size_t, parms_id_type> level_key_parms_ids_{};
     util::Pointer<util::GaloisTool> galois_tool_;
     sec_level_type sec_level_;
 };

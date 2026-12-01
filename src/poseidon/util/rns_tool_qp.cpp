@@ -7,8 +7,8 @@ namespace util
 {
 RNSToolQP::RNSToolQP(std::size_t poly_modulus_degree, const RNSBase &coeff_modulus_q,
                      const RNSBase &coeff_modulus_p, const Modulus &plain_modulus,
-                     MemoryPoolHandle pool)
-    : pool_(std::move(pool))
+                     MemoryPoolHandle pool, std::size_t dnum)
+    : fixed_dnum_(dnum), pool_(std::move(pool))
 {
     initialize(poly_modulus_degree, coeff_modulus_q, coeff_modulus_p, plain_modulus);
 }
@@ -27,10 +27,16 @@ void RNSToolQP::initialize(std::size_t poly_modulus_degree, const RNSBase &q, co
     size_t base_q_size = base_q_->size();
     size_t base_p_size = base_p_->size();
 
-    auto decomp_count = ceil(static_cast<double>(base_q_size) / static_cast<double>(base_p_size));
-    for (size_t i = 0; i < decomp_count; ++i)
+    const auto count = fixed_dnum_ ? fixed_dnum_ : (base_q_size + base_p_size - 1) / base_p_size;
+    for (size_t i = 0; i < count; ++i)
     {
-        rnstool_decomp_.emplace_back(*base_q_.get(), *base_p_.get(), i);
+        const auto begin = fixed_dnum_
+            ? i * (base_q_size / count) + std::min(i, base_q_size % count)
+            : i * base_p_size;
+        const auto end = fixed_dnum_
+            ? begin + base_q_size / count + (i < base_q_size % count)
+            : begin + base_p_size;
+        rnstool_decomp_.emplace_back(*base_q_.get(), *base_p_.get(), begin, end, fixed_dnum_ != 0);
     }
 
     base_q_to_p_conv_ = allocate<BaseConverter>(pool_, *base_q_, *base_p_, pool_);
@@ -222,13 +228,23 @@ void RNSToolQP::mod_down(ConstRNSIter input_q, ConstRNSIter input_p,
 }
 
 void RNSToolQP::mod_down_centered(ConstRNSIter input_q, ConstRNSIter input_p,
-                                  RNSIter destination, MemoryPoolHandle pool) const
+                                  RNSIter destination, MemoryPoolHandle pool, std::uint64_t t) const
 {
     const auto p_size=base_p_->size();
     const auto q_size=base_q_->size();
     auto composed=allocate_uint(coeff_count_*p_size,pool);
-    for(std::size_t i=0;i<p_size;++i)
-        std::copy_n(&input_p[i][0],coeff_count_,composed.get()+i*coeff_count_);
+    for (std::size_t i = 0; i < p_size; ++i) {
+        auto *limb = composed.get() + i * coeff_count_;
+        if (t == 1) {
+            std::copy_n(&input_p[i][0], coeff_count_, limb);
+        } else {
+            const auto &pi = base_p_->base()[i];
+            std::uint64_t inverse = 0;
+            if (!try_invert_uint_mod(t % pi.value(), pi, inverse))
+                throw std::invalid_argument("BGV plaintext modulus is not invertible modulo P");
+            multiply_poly_scalar_coeffmod(input_p[i], coeff_count_, inverse, pi, limb);
+        }
+    }
     // compose_array changes RNS-major storage to coefficient-major integers in [0,P).
     base_p_->compose_array(composed.get(),coeff_count_,pool);
     auto half=allocate_uint(p_size,pool);
@@ -243,21 +259,23 @@ void RNSToolQP::mod_down_centered(ConstRNSIter input_q, ConstRNSIter input_p,
         {
             auto residue=modulo_uint(composed.get()+j*p_size,p_size,qi);
             if(negative[j]) residue=sub_uint_mod(residue,prod_p_mod_qi_[i].operand,qi);
+            if (t != 1) residue = multiply_uint_mod(residue, t % qi.value(), qi);
             const auto difference=sub_uint_mod(input_q[i][j],residue,qi);
             destination[i][j]=multiply_uint_mod(difference,prod_p_inv_mod_qi_[i].operand,qi);
         }
     }
 }
 
-void RNSToolQP::RNSToolInter::initialize(const RNSBase &q, const RNSBase &p, size_t decomp_idx)
+void RNSToolQP::RNSToolInter::initialize(const RNSBase &q, const RNSBase &p, size_t begin, size_t end, bool fixed_dnum)
 {
     size_t base_q_size = q.size();
-    size_t base_p_size = p.size();
-
-    base_start_idx_ = decomp_idx * base_p_size;
-    base_end_idx_ = (decomp_idx + 1) * base_p_size;
-    base_last_idx_ = base_q_size < base_end_idx_ ? base_q_size : base_end_idx_;
-    if ((base_q_size < base_end_idx_) && (base_q_size % base_p_size == 1))
+    base_start_idx_ = begin;
+    base_end_idx_ = end;
+    base_last_idx_ = std::min(end, base_q_size);
+    // Preserve legacy converter tables used by the unchanged GPU path.
+    const bool trivial = fixed_dnum ? base_last_idx_ - begin <= 1
+        : base_q_size < end && base_q_size % p.size() == 1;
+    if (trivial)
     {
         // only need copy data,don't need basic conv
     }

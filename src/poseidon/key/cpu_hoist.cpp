@@ -1,4 +1,5 @@
 #include "keyswitch_hybrid.h"
+#include "cpu_hybrid.h"
 #include "poseidon/evaluator/evaluator_ckks_base.h"
 #include <future>
 #include <cstdlib>
@@ -27,7 +28,7 @@ void hoist_decompose_modup_ntt(const PoseidonContext &context,
   hoisted.degree = n;
   hoisted.q_count = q;
   hoisted.p_count = p;
-  hoisted.dnum = (q + p - 1) / p;
+  hoisted.dnum = rns->decomp_count();
   hoisted.digits_q_ntt.resize(mul_safe(hoisted.dnum, q, n));
   hoisted.digits_p_ntt.resize(mul_safe(hoisted.dnum, p, n));
   source_coeff_q.assign(source.data(1), source.data(1) + q * n);
@@ -39,17 +40,15 @@ void hoist_decompose_modup_ntt(const PoseidonContext &context,
   auto prepare_digit = [&](std::size_t digit, MemoryPoolHandle pool) {
     RNSIter digit_q(hoisted.digits_q_ntt.data() + digit * q * n, n);
     RNSIter digit_p(hoisted.digits_p_ntt.data() + digit * p * n, n);
-    const auto begin = digit * p;
-    const auto end = std::min(begin + p, q);
-    rns->mod_up_copy_q(ConstRNSIter(source_coeff_q.data(), n), digit, digit_q,
-                       pool);
-    if (end - begin == 1) {
-      rns->mod_up_from_one_base_q(digit_q, digit, pool);
-      rns->mod_up_from_one_base_p(digit_q, digit, digit_p, pool);
-    } else {
-      rns->mod_up_base_q(digit_q, digit, pool);
-      rns->mod_up_base_p(digit_q, digit, digit_p, pool);
+    const auto begin = rns->decomp(digit).base_start_idx();
+    const auto end = rns->decomp(digit).base_last_idx();
+    if (begin == end) {
+      set_zero_uint(q * n, hoisted.digits_q_ntt.data() + digit * q * n);
+      set_zero_uint(p * n, hoisted.digits_p_ntt.data() + digit * p * n);
+      return;
     }
+    cpu_hybrid::mod_up_digit(*rns, ConstRNSIter(source_coeff_q.data(), n),
+                              digit, digit_q, digit_p, pool);
     for (std::size_t limb = 0; limb < q; ++limb) {
       if (limb >= begin && limb < end) {
         // These residues already exist in source NTT form.
@@ -81,16 +80,15 @@ void hoist_decompose_modup_ntt(const PoseidonContext &context,
 
 void validate_direct_key(const GaloisKeys &keys, std::uint32_t elt,
                          std::size_t n, std::size_t q, std::size_t p,
-                         std::size_t key_q_count) {
-  const auto &digits = keys.key(elt);
-  const auto dnum = (q + p - 1) / p;
+                         std::size_t dnum) {
+  const auto &digits = keys.at_level(q).data(GaloisKeys::get_index(elt));
   if (digits.size() < dnum) {
     throw std::invalid_argument("hoisted rotation: too few key digits");
   }
   for (std::size_t digit = 0; digit < dnum; ++digit) {
     const auto &key = digits[digit].data();
     if (key.size() != 2 || key.poly_modulus_degree() != n ||
-        key.coeff_modulus_size() < key_q_count + p || !key.is_ntt_form()) {
+        key[0].rns_num_q() < q || key[0].rns_num_p() < p || !key.is_ntt_form()) {
       throw std::invalid_argument("hoisted rotation: incompatible key shape");
     }
   }
@@ -106,11 +104,8 @@ void keyswitch_multsum_no_moddown(const PoseidonContext &context,
   const auto data = context.crt_context()->get_context_data(hoisted.parms_id);
   const auto &moduli_q = data->parms().q();
   const auto &moduli_p = context.crt_context()->key_context_data()->parms().p();
-  // Evaluation keys retain their full Q prefix even at a lower source level.
-  const auto p_offset =
-      context.crt_context()->key_context_data()->parms().q().size();
   const auto galois = context.crt_context()->galois_tool();
-  const auto &key_digits = keys.key(elt);
+  const auto &key_digits = keys.at_level(q).data(GaloisKeys::get_index(elt));
   workspace.permuted_q.resize(q * n);
   workspace.permuted_p.resize(p * n);
   workspace.accumulator_q.resize(2 * q * n);
@@ -125,6 +120,9 @@ void keyswitch_multsum_no_moddown(const PoseidonContext &context,
   workspace.product.resize(lazy ? 4*(q+p)*n : n);
 
   for (std::size_t digit = 0; digit < hoisted.dnum; ++digit) {
+    const auto &part = data->qp_rns_tool()->decomp(digit);
+    if (part.base_start_idx() == part.base_last_idx()) continue;
+    const auto p_offset = key_digits[digit].data()[0].rns_num_q();
     galois->apply_galois_ntt(
         ConstRNSIter(hoisted.digits_q_ntt.data() + digit * q * n, n), q, elt,
         RNSIter(workspace.permuted_q.data(), n));
@@ -198,23 +196,20 @@ void moddown_qp_ciphertext_to_q(const PoseidonContext &context,
   for (std::size_t component = 0; component < 2; ++component) {
     auto *acc_q = workspace.accumulator_q.data() + component * q * n;
     auto *acc_p = workspace.accumulator_p.data() + component * p * n;
-    for (std::size_t limb = 0; limb < q; ++limb) {
-      inverse_ntt_negacyclic_harvey(acc_q + limb * n, tables[limb]);
-    }
     for (std::size_t limb = 0; limb < p; ++limb) {
       inverse_ntt_negacyclic_harvey(acc_p + limb * n, tables[p_offset + limb]);
     }
-    if (context.parameters_literal()->scheme() == CKKS)
-      data->qp_rns_tool()->mod_down_centered(
-          ConstRNSIter(acc_q, n), ConstRNSIter(acc_p, n),
-          RNSIter(destination.data(component), n), pool);
-    else
-      data->qp_rns_tool()->mod_down(
-          ConstRNSIter(acc_q, n), ConstRNSIter(acc_p, n),
-          RNSIter(destination.data(component), n), pool);
-    for (std::size_t limb = 0; limb < q; ++limb) {
-      ntt_negacyclic_harvey(destination.data(component) + limb * n,
-                            tables[limb]);
+    if (context.parameters_literal()->scheme() == CKKS) {
+      cpu_hybrid::mod_down_ntt(*data->qp_rns_tool(), ConstRNSIter(acc_q, n),
+          ConstRNSIter(acc_p, n), RNSIter(destination.data(component), n), tables,
+          RNSIter(workspace.permuted_q.data(), n), pool);
+    } else {
+      for (std::size_t limb = 0; limb < q; ++limb)
+        inverse_ntt_negacyclic_harvey(acc_q + limb * n, tables[limb]);
+      data->qp_rns_tool()->mod_down(ConstRNSIter(acc_q, n), ConstRNSIter(acc_p, n),
+                                   RNSIter(destination.data(component), n), pool);
+      for (std::size_t limb = 0; limb < q; ++limb)
+        ntt_negacyclic_harvey(destination.data(component) + limb * n, tables[limb]);
     }
   }
   destination.is_ntt_form() = true;
@@ -279,7 +274,7 @@ void KSwitchHybrid::rotate_many_hoisted(
     }
     const auto elt = galois->get_elt_from_step(steps[i]);
     if (galois_keys.has_key(elt)) {
-      validate_direct_key(galois_keys, elt, n, q, p, key_q_count);
+      validate_direct_key(galois_keys, elt, n, q, p, data->qp_rns_tool()->decomp_count());
       direct_elts[i] = elt;
       need_hoist = true;
     }
@@ -375,7 +370,7 @@ void EvaluatorCkksBase::rotate_many_prepared(
       throw std::invalid_argument("prepared rotation step/key mismatch");
     auto elt = galois->get_elt_from_step(steps[i]);
     if (keys.has_key(elt)) {
-      validate_direct_key(keys, elt, n, q, p, key_q);
+      validate_direct_key(keys, elt, n, q, p, hoisted.dnum);
       elements[i] = elt;
     }
   }

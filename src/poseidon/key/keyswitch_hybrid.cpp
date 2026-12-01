@@ -1,4 +1,5 @@
 #include "keyswitch_hybrid.h"
+#include "cpu_hybrid.h"
 #include "poseidon/util/debug.h"
 
 using namespace poseidon::util;
@@ -18,7 +19,7 @@ void KSwitchGenHybrid::generate_one_kswitch_key(const SecretKey &prev_secret_key
     auto base_q_size = key_rns_qp->base_q()->size();
     auto base_p_size = key_rns_qp->base_p()->size();
     auto p_mod_qi = key_context_data.qp_rns_tool()->p_mod_qi();
-    auto decomp_count = ceil(static_cast<double>(base_q_size) / static_cast<double>(base_p_size));
+    auto decomp_count = key_rns_qp->decomp_count();
 
     // KSwitchKeys data allocated from pool given by MemoryManager::GetPool.
     destination.resize(decomp_count);
@@ -41,6 +42,44 @@ void KSwitchGenHybrid::generate_one_kswitch_key(const SecretKey &prev_secret_key
                               ct[0][idx].begin());
         }
     }
+}
+
+void KSwitchGenHybrid::generate_one_level_key(const SecretKey &secret, ConstRNSIter source,
+    const CrtContext::ContextData &level, vector<PublicKey> &destination) const
+{
+    const auto *rns = level.qp_rns_tool();
+    const auto n = level.parms().degree();
+    destination.resize(rns->decomp_count());
+    auto temp = allocate_uint(n, pool_);
+    for (std::size_t digit = 0; digit < destination.size(); ++digit) {
+        auto &ct = destination[digit].data();
+        const auto &part = rns->decomp(digit);
+        const auto key_id = context_.crt_context()->key_context_data(level.parms().q().size())
+                                ->parms().parms_id();
+        if (part.base_start_idx() == part.base_last_idx())
+        {
+            ct.resize(context_, key_id, 2);
+            std::fill_n(ct.data(), 2 * ct.coeff_modulus_size() * n, std::uint64_t{0});
+            ct.is_ntt_form() = true;
+            continue;
+        }
+        encrypt_zero_symmetric(secret, context_, key_id, true, false, ct);
+        for (auto limb = part.base_start_idx(); limb < part.base_last_idx(); ++limb) {
+            const auto &qi = rns->base_q()->base()[limb];
+            multiply_poly_scalar_coeffmod(source[limb], n, rns->p_mod_qi()[limb].operand, qi, temp.get());
+            add_poly_coeffmod(ct[0][limb].begin(), temp.get(), n, qi, ct[0][limb].begin());
+        }
+    }
+}
+
+void KSwitchHybrid::switch_key(const Ciphertext &encrypted, const KSwitchKeys &switch_keys,
+                              Ciphertext &destination) const
+{
+    validate_switch_key(encrypted, switch_keys);
+    // Decompose c1 before overwriting it. Evaluation keys remain borrowed,
+    // including at the root where the bank owns all lower-level banks.
+    destination = encrypted;
+    switch_key_inplace(destination, destination[1], switch_keys, 0, pool_);
 }
 
 void KSwitchHybrid::apply_galois_inplace(Ciphertext &encrypted, uint32_t galois_elt,
@@ -221,23 +260,19 @@ void KSwitchHybrid::switch_key_inplace(Ciphertext &encrypted, RNSPoly &poly,
     auto base_q_size = base_q->size();
     auto base_p_size = base_p->size();
     auto rns_p_offset = key_context_data.parms().q().size();
-    auto decomp_count = ceil(static_cast<double>(base_q_size) / static_cast<double>(base_p_size));
+    auto decomp_count = rns_qp->decomp_count();
     auto &modulus_p = key_parms.p();
 
     RNSPoly c2_intt(context_, parms_id);
-    RNSPoly c2_ntt(context_, parms_id);
 
     if (scheme == CKKS || scheme == BGV)
     {
-        c2_ntt.copy(poly);
         c2_intt.copy(poly);
         c2_intt.dot_to_coeff();
     }
     else if (scheme == BFV)
     {
-        c2_ntt.copy(poly);
         c2_intt.copy(poly);
-        c2_ntt.coeff_to_dot();
     }
 
     POSEIDON_ALLOCATE_GET_RNS_ITER(tmp1, coeff_count, base_p_size, pool);
@@ -250,24 +285,13 @@ void KSwitchHybrid::switch_key_inplace(Ciphertext &encrypted, RNSPoly &poly,
     PolyIter t_poly_prod_iter(t_poly_prod.get(), coeff_count, base_q_size);
     PolyIter t_poly_prod_p_iter(t_poly_prod_p.get(), coeff_count, base_p_size);
 
-    vector<Ciphertext> ciph(decomp_count);
     for (size_t i = 0; i < decomp_count; ++i)
     {
-        ciph[i].resize(context_, parms_id, 2);
-        auto decomp_state =
-            base_q_size > (base_p_size * (i + 1)) ? base_p_size : base_q_size % base_p_size;
-        if (decomp_state == 1)
-        {  // only one rns in Qi, copy to other rns
-            rns_qp->mod_up_copy_q(c2_intt.const_poly_iter()[0], i, t_poly_prod_iter[i], pool);
-            rns_qp->mod_up_from_one_base_q(t_poly_prod_iter[i], i, pool);
-            rns_qp->mod_up_from_one_base_p(t_poly_prod_iter[i], i, t_poly_prod_p_iter[i], pool);
-        }
-        else
-        {
-            rns_qp->mod_up_copy_q(c2_intt.const_poly_iter()[0], i, t_poly_prod_iter[i], pool);
-            rns_qp->mod_up_base_q(t_poly_prod_iter[i], i, pool);
-            rns_qp->mod_up_base_p(t_poly_prod_iter[i], i, t_poly_prod_p_iter[i], pool);
-        }
+        const auto &part = rns_qp->decomp(i);
+        const auto size = part.base_last_idx() - part.base_start_idx();
+        if (size == 0) continue;
+        cpu_hybrid::mod_up_digit(*rns_qp, c2_intt.const_poly_iter()[0], i,
+                                  t_poly_prod_iter[i], t_poly_prod_p_iter[i], pool);
     }
 
     Ciphertext ciph_tmp, ciph_tmp2;
@@ -275,22 +299,31 @@ void KSwitchHybrid::switch_key_inplace(Ciphertext &encrypted, RNSPoly &poly,
     ciph_tmp2.resize(context_, parms_id, 2);
     for (auto i = 0; i < decomp_count; ++i)
     {
-        auto &keys = kswitch_keys.data()[key_index][i];
-        RNSPoly poly_tmp(context_, *t_poly_prod_iter[i], parms_id);
-
-        poly_tmp.coeff_to_dot();
-        if (i == 0)
+        const auto &part = rns_qp->decomp(i);
+        if (part.base_start_idx() == part.base_last_idx()) continue;
+        const auto &keys = kswitch_keys.at_level(base_q_size).data(key_index)[i];
+        const auto key_p_offset = keys[0].rns_num_q();
+        for (size_t limb = 0; limb < base_q_size; ++limb)
         {
-            poly_tmp.multiply(keys[0], ciph_tmp[0]);
-            poly_tmp.multiply(keys[1], ciph_tmp[1]);
-        }
-        else
-        {
-            // rns_q
-            poly_tmp.multiply(keys[0], ciph_tmp2[0]);
-            poly_tmp.multiply(keys[1], ciph_tmp2[1]);
-            ciph_tmp[0].add(ciph_tmp2[0], ciph_tmp[0]);
-            ciph_tmp[1].add(ciph_tmp2[1], ciph_tmp[1]);
+            // The digit's own Q residues are already present in source NTT form.
+            if (scheme != BFV && limb >= part.base_start_idx() && limb < part.base_last_idx())
+                std::copy_n(poly.data() + limb * coeff_count, coeff_count,
+                            &t_poly_prod_iter[i][limb][0]);
+            else
+                ntt_negacyclic_harvey(t_poly_prod_iter[i][limb], ntt_table[limb]);
+            for (size_t component = 0; component < 2; ++component)
+            {
+                auto *output = i == 0 ? ciph_tmp.data(component) + limb * coeff_count
+                                     : ciph_tmp2.data(component) + limb * coeff_count;
+                dyadic_product_coeffmod(t_poly_prod_iter[i][limb],
+                    keys[component].const_poly_iter()[0][limb], coeff_count,
+                    base_q->base()[limb], output);
+                if (i != 0)
+                {
+                    auto *acc = ciph_tmp.data(component) + limb * coeff_count;
+                    add_poly_coeffmod(acc, output, coeff_count, base_q->base()[limb], acc);
+                }
+            }
         }
 
         // rns_p
@@ -303,10 +336,10 @@ void KSwitchHybrid::switch_key_inplace(Ciphertext &encrypted, RNSPoly &poly,
             for (auto j = 0; j < base_p_size; j++)
             {
                 dyadic_product_coeffmod(t_poly_prod_p_iter[i][j],
-                                        keys[0].const_poly_iter()[0][j + rns_p_offset], coeff_count,
+                                        keys[0].const_poly_iter()[0][j + key_p_offset], coeff_count,
                                         modulus_p[j], tmp1[j]);
                 dyadic_product_coeffmod(t_poly_prod_p_iter[i][j],
-                                        keys[1].const_poly_iter()[0][j + rns_p_offset], coeff_count,
+                                        keys[1].const_poly_iter()[0][j + key_p_offset], coeff_count,
                                         modulus_p[j], tmp2[j]);
             }
         }
@@ -315,10 +348,10 @@ void KSwitchHybrid::switch_key_inplace(Ciphertext &encrypted, RNSPoly &poly,
             for (auto j = 0; j < base_p_size; j++)
             {
                 dyadic_product_coeffmod(t_poly_prod_p_iter[i][j],
-                                        keys[0].const_poly_iter()[0][j + rns_p_offset], coeff_count,
+                                        keys[0].const_poly_iter()[0][j + key_p_offset], coeff_count,
                                         modulus_p[j], tmp3[j]);
                 dyadic_product_coeffmod(t_poly_prod_p_iter[i][j],
-                                        keys[1].const_poly_iter()[0][j + rns_p_offset], coeff_count,
+                                        keys[1].const_poly_iter()[0][j + key_p_offset], coeff_count,
                                         modulus_p[j], tmp4[j]);
                 add_poly_coeffmod(tmp1[j], tmp3[j], coeff_count, modulus_p[j], tmp1[j]);
                 add_poly_coeffmod(tmp2[j], tmp4[j], coeff_count, modulus_p[j], tmp2[j]);
@@ -326,29 +359,32 @@ void KSwitchHybrid::switch_key_inplace(Ciphertext &encrypted, RNSPoly &poly,
         }
     }
 
-    ciph_tmp[0].dot_to_coeff();
-    ciph_tmp[1].dot_to_coeff();
-    for (auto i = 0; i < base_p_size; i++)
+    for (size_t i = 0; i < base_p_size; ++i)
     {
         inverse_ntt_negacyclic_harvey(tmp1[i], ntt_table[i + rns_p_offset]);
         inverse_ntt_negacyclic_harvey(tmp2[i], ntt_table[i + rns_p_offset]);
     }
 
-    if(scheme==CKKS)
+    if (scheme == CKKS || (scheme == BGV && context_.parameters_literal()->dnum()))
     {
-        rns_qp->mod_down_centered(ciph_tmp[0][0],tmp1,ciph_tmp[0][0],pool);
-        rns_qp->mod_down_centered(ciph_tmp[1][0],tmp2,ciph_tmp[1][0],pool);
+        const auto t = scheme == BGV ? parms.plain_modulus().value() : std::uint64_t{1};
+        // Digit storage is no longer live after the product sum; reuse its Q scratch.
+        cpu_hybrid::mod_down_ntt(*rns_qp, ciph_tmp[0].const_poly_iter()[0], tmp1,
+            ciph_tmp[0].poly_iter()[0], ntt_table, t_poly_prod_iter[0], pool, t);
+        cpu_hybrid::mod_down_ntt(*rns_qp, ciph_tmp[1].const_poly_iter()[0], tmp2,
+            ciph_tmp[1].poly_iter()[0], ntt_table, t_poly_prod_iter[0], pool, t);
     }
     else
     {
-        rns_qp->mod_down(ciph_tmp[0][0],tmp1,ciph_tmp[0][0],pool);
-        rns_qp->mod_down(ciph_tmp[1][0],tmp2,ciph_tmp[1][0],pool);
-    }
-
-    if (scheme == CKKS || scheme == BGV)
-    {
-        ciph_tmp[0].coeff_to_dot();
-        ciph_tmp[1].coeff_to_dot();
+        ciph_tmp[0].dot_to_coeff();
+        ciph_tmp[1].dot_to_coeff();
+        rns_qp->mod_down(ciph_tmp[0][0], tmp1, ciph_tmp[0][0], pool);
+        rns_qp->mod_down(ciph_tmp[1][0], tmp2, ciph_tmp[1][0], pool);
+        if (scheme == BGV)
+        {
+            ciph_tmp[0].coeff_to_dot();
+            ciph_tmp[1].coeff_to_dot();
+        }
     }
 
     encrypted[0].add(ciph_tmp[0], encrypted[0]);
