@@ -1,5 +1,62 @@
 See [Poseidon Doc](https://poseidon-hpu.readthedocs.io/en/latest/) for details.
 
+## Fixed HYBRID decomposition count
+
+Set `dnum` before constructing the context to keep the same number of digit
+slots while Q and P shrink:
+
+```cpp
+parameters.set_log_modulus(q_bits, p_bits); // P is the available maximum chain
+parameters.set_dnum(3);
+poseidon::PoseidonContext context(parameters, false);
+```
+
+A positive `dnum` explicitly selects HYBRID, including when P has one prime
+or its initial count equals Q. Q is divided into balanced contiguous groups
+at every level (10 primes and dnum=3 gives 4+3+3). When Q has fewer primes than
+dnum, trailing groups are empty zero digits. The initial Q count must be at
+least dnum. Zero, the default, retains the previous fixed-P BV/GHS/HYBRID
+selection and decomposition behavior.
+
+Each level uses a prefix of the supplied P chain. Its length covers both the
+largest group limb count and the exact product of every group at that and
+lower levels, so mixed prime widths cannot force P to grow during descent.
+An insufficient maximum P chain is rejected when the context is constructed.
+Inspect `level->qp_rns_tool()->decomp_count()` and `base_p()->size()` for the
+actual per-level shapes.
+
+Changing group boundaries and P products requires matching evaluation keys.
+Key generation therefore prepares independent level banks up front; CPU
+switching and ordinary/hoisted/prepared CKKS rotations select the matching
+bank. Each CPU bank stores only its level's Q and active P primes. Secret
+switching borrows the bank without copying it, and empty digits are skipped.
+CPU ModUp shares each digit's CRT preweights across Q/P targets. CKKS
+ModDown retains Q in NTT form and transforms only the exact centered P
+correction, avoiding a Q-side inverse/forward NTT round trip while preserving
+rounding results.
+Parameters and evaluation keys preserve the setting through serialization;
+zero-dnum streams retain their existing format. Per-level banks still require
+more setup and key memory than legacy shared keys.
+
+This fixed-dnum implementation is CPU-only. GPU code retains its original
+behavior. Enable `POSEIDON_BUILD_CPU_TESTS` for `poseidon_fixed_dnum_tests`.
+
+For level-dependent decomposition, call `parameters.set_adaptive_dnum()` after
+setting Q/P and before constructing the context. It selects the smallest
+feasible dnum at each Q count within the supplied P pool, using exact integer
+product bounds and at least one P prime per digit limb. Each level then uses
+its shortest sufficient P prefix. P can increase at a dnum transition; it
+always remains a subset of the configured pool. This is a feasibility policy,
+not a measured CPU latency optimum. It does not borrow retired Q primes.
+
+`set_dnum_schedule(vector<uint32_t>)` accepts an explicit feasible plan indexed
+by Q count minus one. `dnum_at(q_count)` returns the per-level setting, while
+`dnum()` records the initial setting. The full plan participates in parameter
+IDs and serialization, and ordinary switching, relinearization, and all CPU
+hoisting paths use matching level keys. `set_dnum(n)` clears an adaptive plan.
+The Trident precision ResNet20 defaults to this adaptive mode; set
+`RESNET20_FIXED_DNUM=4` to reproduce the fixed-dnum baseline.
+
 ## CPU hoisted rotations
 
 The CPU CKKS evaluator supports sharing one HYBRID decomposition across several
