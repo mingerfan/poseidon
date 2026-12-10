@@ -42,8 +42,8 @@ profiles/
 /DSL/DSL_agent/docs/whole_models/
 /DSL/DSL_agent/docs/coordination/
 
-# pt_agent: run outputs live in $PT_RESULTS outside the repo; server job outputs stay local.
-/DSL/DSL_agent/scripts/pt_agent/server_jobs/*/out/
+# arranger: run outputs live in $PT_RESULTS outside the repo; server job outputs stay local.
+/DSL/DSL_agent/scripts/arranger/server_jobs/*/out/
 
 # Paper sources are maintained on Overleaf, not in this repo.
 *.aux

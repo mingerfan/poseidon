@@ -1,12 +1,12 @@
 # Poseidon / DSL Agent development
 
-## 当前主线：pt_agent（自 2026-10-20 起，优先于下文旧流程）
+## 当前主线：arranger（原 pt_agent，自 2026-10-20 起，优先于下文旧流程）
 
-2026-10-20 起只有一个工作目录：/home/lhohy/Code/Poseidon（分支 lhy-agent-dsl）。原 Poseidon-generalization 和
-Poseidon-resnet20 的内容已合并到这里，下文关于 lhy-generalization / lhy-resnet20 独立工作目录的规定不再适用。
+2026-11-20 起，开发目录为 Mac 上的 `/Users/lhohy/Projects/Poseidon`，分支为 `lhy-agent-dsl`。
+原 Poseidon-generalization 和 Poseidon-resnet20 的内容已合入该分支。Ubuntu ARM 工作区保留历史记录。
 
 开发 DSL Agent 时，只读两样东西：用户在对话中指定的那一份
-DSL/DSL_agent/docs/pt_agent/specs/Rn-*.md，以及 DSL/DSL_agent/docs/pt_agent/STATUS.md。
+DSL/DSL_agent/docs/arranger/specs/Rn-*.md，以及 DSL/DSL_agent/docs/arranger/STATUS.md。
 不读 TASK_STATE.md、PARALLEL_DEVELOPMENT.md、DELIVERY_CONTRACT_CURRENT.json 和 docs/generic/r*.md，
 这些文件保持原样，不改也不续写。PLAN.md 是路线图，不按它直接实现。
 
@@ -21,19 +21,19 @@ spec 本身有矛盾；期望值与实测不符；需要做设计选择；修正
 做了就在汇报的"与 spec 不一致之处"中逐条列出（文件:行号、改了什么）。改变断言含义、期望数值或算法的修改，仍然必须停下。
 
 范围：
-- 新代码只放 DSL/DSL_agent/scripts/pt_agent/，测试放 pt_agent/tests/；文档只写 STATUS.md。
+- 新代码只放 DSL/DSL_agent/scripts/arranger/，测试放 arranger/tests/；文档只写 STATUS.md。
 - scripts/baseline/ 下的现有模块只 import 复用，不修改；不往 baseline/benchmarks/ 复制快照。
 - third_party/、src/、ckks-runtime、Dacapo 一律不改。B 线的 Dacapo 13 文件补丁只以
   DSL/DSL_agent/validation/dacapo-13file.patch 保存，未经批准不应用到子模块。
 
-对 pt_agent 生效的新规则（替换下文对应的旧规则）：
+对 arranger 生效的新规则（替换下文对应的旧规则）：
 - Agent 冻结前可以使用内部工具循环（parse/typecheck、MockExpr 明文仿真、CountExpr 代价）。
   真实编译、CKKS 和测试集结果永不回传给 Agent。
-- 工具链与路径（2026-10-23 解耦）：pt_agent 的 trace 和编译不再导入 baseline 的 SDK 模块（poseidon_runtime_paths、
-  poseidon_runtime_compile、compiler_configuration），编译命令由 toolchain.hecate_command 生成，参数文件在 pt_agent/compiler_profiles/。
-  所有位置统一由 pt_agent/paths.py 提供，可用环境变量 POSEIDON_WORK_ROOT、PT_AGENT_RESULTS_ROOT、PT_HECATE_BUILD、
-  PT_DACAPO_ROOT 覆盖；新代码不得写死绝对路径，也不得重新引入对 SDK 选择文件的依赖（只有 execute_cpu 等旧路径保留）。
-  依赖本机产物（历史运行目录、CIFAR 数据、编译器构建）的测试类，必须用 pt_agent/tests/_artifacts.py 的 require(...) 标记。
+- 工具链与路径（2026-10-23 解耦）：arranger 的 trace 和编译不再导入 baseline 的 SDK 模块（poseidon_runtime_paths、
+  poseidon_runtime_compile、compiler_configuration），编译命令由 toolchain.hecate_command 生成，参数文件在 arranger/compiler_profiles/。
+  所有位置统一由 arranger/paths.py 提供，可用环境变量 POSEIDON_WORK_ROOT、ARRANGER_RESULTS_ROOT（兼容回退 PT_AGENT_RESULTS_ROOT）、
+  ARRANGER_HECATE_BUILD（兼容回退 PT_HECATE_BUILD）、ARRANGER_DACAPO_ROOT（兼容回退 PT_DACAPO_ROOT） 覆盖；新代码不得写死绝对路径，也不得重新引入对 SDK 选择文件的依赖（只有 execute_cpu 等旧路径保留）。
+  依赖本机产物（历史运行目录、CIFAR 数据、编译器构建）的测试类，必须用 arranger/tests/_artifacts.py 的 require(...) 标记。
   模型输入（用户 2026-10-24 确认，详见 PLAN "设计原则：模型输入"）：明文模型和输入样本是唯一且必需的入口，由用户原样提供（HF 目录或 Hub 名、.onnx、PyTorch callable；输入样本与明文运行时的形式相同，标签可选），Agent 和代码不得指定或修改模型；不得新增任何要求用户填写的模型描述文件或描述参数（形状、归一化、任务、序列长度等），能推断的一律从模型文件和样本推断，推断不出就报错；精度容差等部署策略由系统默认值给出；校准和验证不得使用随机输入；内置开发模型只作为测试样例，必须走同一入口。
   数据划分（用户 2026-10-22 决定，同日修订）：CIFAR 测试集第 9000–9999 张为"留出验证集"，供 Agent 和精调在循环中使用；
   第 8000–8999 张为"确认集"，只在冻结时对候选做一次确认，其结果不回传给 Agent；
@@ -48,11 +48,12 @@ spec 本身有矛盾；期望值与实测不符；需要做设计选择；修正
 - 可信 lowering 生成的 Hecate 代码可以在 hecate 前端里 trace；LLM 输出只解析，永不执行。
 - 不写 rNNNN 文档、handoff 文件、批次冻结台账和 SHA 绑定。结果只写 $PT_RESULTS/registry.jsonl
   （字段：run_id, round, model, mode, git_rev, metrics, artifacts_dir, ts）和各次运行的目录。
-  PT_RESULTS=/home/lhohy/pt_agent_results，在仓库之外。
+  执行端在仓库外配置 `ARRANGER_RESULTS_ROOT`（兼容回退 `PT_AGENT_RESULTS_ROOT`），单次运行使用独立的 `PT_RESULTS`。
 - 过程记录不进 git：baseline/benchmarks/、docs/whole_models/、docs/coordination/ 已写入 .gitignore。
-- 测试只跑本轮的：cd DSL/DSL_agent/scripts && python3 -m unittest discover -s pt_agent/tests -p 'test_r<n>_*.py'
+- CLI 入口为 `DSL/DSL_agent/scripts/arranger-cli`。
+- 测试只跑本轮的：cd DSL/DSL_agent/scripts && python3 -m unittest discover -s arranger/tests -p 'test_r<n>_*.py'
 - 本机内存只有 7 GB：单进程 ≤4 GiB，编译 1 个并发。超出就打包成 server_jobs/<name>/run.sh，不在本机硬跑。
-  例外（用户 2026-10-20 批准）：pt_agent 的 EmitBackend 产出的程序可以用 toolchain 的可信运行器（R5d），
+  例外（用户 2026-10-20 批准）：arranger 的 EmitBackend 产出的程序可以用 toolchain 的可信运行器（R5d），
   不进沙箱，限制为内存 6 GiB、单文件 8 GiB、墙钟 1 小时、磁盘剩余 ≥10 GiB；LLM 输出照旧永不执行。
 - 封存集模型只能在 tag pt-agent-freeze-v1 之后运行。
 - 外层（系统 python3）负责读写 $PT_RESULTS 和 registry；内层（Nix --pure 环境）不读取 PT_RESULTS、registry 和 config.load，
@@ -66,12 +67,14 @@ spec 本身有矛盾；期望值与实测不符；需要做设计选择；修正
 
 ## Checkout and branch routing
 
-The integration checkout is /home/lhohy/Code/Poseidon in ARM Ubuntu, on lhy-agent-dsl.
-The retained Mac copy is historical and must not be developed or synchronized over Ubuntu.
-Codex SSH project tasks execute in Ubuntu directly; verify pwd, uname, Git branch and running jobs first.
+The active development checkout is `/Users/lhohy/Projects/Poseidon` on macOS, on `lhy-agent-dsl`.
+Use the Mac for editing and local checks. Run CUDA builds and GPU validation on a Linux
+compute node allocated by Slurm on A800. The login node is used for environment and scheduler
+queries and file transfer. Verify the toolchain, branch, and allocation before execution.
+The ARM Ubuntu checkout and earlier results are historical. Its archives are under `vm-archive/`.
 
 poseidon is upstream main. DSL is the future shared team branch and must not be created by this task.
-Confirmed feature branch names: lhy-generalization and lhy-resnet20. They require separate Ubuntu working directories and the same committed integration baseline before concurrent development. Do not switch branches in an active shared checkout.
+Keep the active checkout on `lhy-agent-dsl`. Separate concurrent development requires its own approved working directory.
 
 Agent source and tests: DSL/DSL_agent/scripts.
 Agent documentation and handoff: DSL/DSL_agent/docs.
