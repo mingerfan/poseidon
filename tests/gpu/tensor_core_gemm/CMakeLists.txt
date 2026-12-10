@@ -22,16 +22,16 @@ endif()
 
 find_package(CUDAToolkit REQUIRED)
 
-set(POSEIDON_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../../.." CACHE PATH
+set(POSEIDON_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." CACHE PATH
     "Path to the Poseidon source tree")
 
 add_library(poseidon_gpu_tensor_core_gemm STATIC
-    "${POSEIDON_ROOT}/src/poseidon/gpu/gpu_tensor_core_gemm.cu"
+    "${POSEIDON_ROOT}/gpu/src/poseidon/gpu/gpu_tensor_core_gemm.cu"
 )
 
 target_include_directories(poseidon_gpu_tensor_core_gemm
     PUBLIC
-        "${POSEIDON_ROOT}/src"
+        "${POSEIDON_ROOT}/gpu/src"
 )
 
 target_compile_options(poseidon_gpu_tensor_core_gemm

@@ -28,7 +28,7 @@ add_test(NAME resnet20_s2c_first_metadata
     "${POSEIDON_INCLUDES_DIR}/Doc/analysis/resnet20_joint_chain_20260911/relu_precision_fixture.txt" 0)
 
 add_executable(test_homomorphic_dft_repack
-    "${POSEIDON_INCLUDES_DIR}/src/poseidon/tests/bootstrapping/test_homomorphic_dft_repack.cpp")
+    "${POSEIDON_INCLUDES_DIR}/tests/gpu/bootstrapping/test_homomorphic_dft_repack.cpp")
 target_link_libraries(test_homomorphic_dft_repack PRIVATE poseidon_shared)
 add_test(NAME test_homomorphic_dft_repack COMMAND test_homomorphic_dft_repack)
 

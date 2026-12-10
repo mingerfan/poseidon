@@ -18,7 +18,7 @@ PROFILE_GENERATOR = (
 )
 DEFAULT_HECATE_OPT = DACAPO / "build" / "nix" / "bin" / "hecate-opt"
 SOURCE = (
-    ROOT / "src" / "poseidon" / "tests" / "runtime_api" / "fixtures" /
+    ROOT / "tests" / "runtime" / "fixtures" /
     "mpi_gpu_fanout.mlir"
 )
 

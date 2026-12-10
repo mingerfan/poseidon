@@ -15,7 +15,7 @@ if [[ -z "$cmake_bin" ]]; then
   fi
 fi
 
-"$cmake_bin" -S "$repo_dir/src/poseidon/tests/bootstrapping" -B "$build_dir" \
+"$cmake_bin" -S "$repo_dir/tests/gpu/bootstrapping" -B "$build_dir" \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=70 \
   -DPOSEIDON_BUILD_RESNET20_S2C_FIRST=ON
 "$cmake_bin" --build "$build_dir" --target poseidon_resnet20_s2c_first \

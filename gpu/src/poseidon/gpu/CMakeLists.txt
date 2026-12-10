@@ -61,7 +61,7 @@ add_library(poseidon::gpu ALIAS poseidon_gpu)
 
 target_include_directories(poseidon_gpu
     PUBLIC
-        ${POSEIDON_INCLUDES_DIR}/src
+        ${POSEIDON_INCLUDES_DIR}/gpu/src
 )
 target_link_libraries(poseidon_gpu
     PUBLIC
@@ -79,15 +79,15 @@ target_compile_options(poseidon_gpu
 option(POSEIDON_BUILD_GPU_ENCODE_BENCH "Build experimental CUDA/Tensor CKKS encoding benchmark" OFF)
 if(POSEIDON_BUILD_GPU_ENCODE_BENCH)
     add_executable(poseidon_gpu_encode_bench
-        ../tests/gpu_encode/gpu_encode_bench.cpp
-        ../tests/gpu_encode/gpu_encode_experiment.cu)
+        ${POSEIDON_INCLUDES_DIR}/tests/gpu/gpu_encode/gpu_encode_bench.cpp
+        ${POSEIDON_INCLUDES_DIR}/tests/gpu/gpu_encode/gpu_encode_experiment.cu)
     add_executable(poseidon_gpu_encode_contention_bench
-        ../tests/gpu_encode/gpu_encode_contention_bench.cpp
-        ../tests/gpu_encode/gpu_encode_experiment.cu)
+        ${POSEIDON_INCLUDES_DIR}/tests/gpu/gpu_encode/gpu_encode_contention_bench.cpp
+        ${POSEIDON_INCLUDES_DIR}/tests/gpu/gpu_encode/gpu_encode_experiment.cu)
     add_executable(poseidon_gpu_plaintext_compression_bench
-        ../tests/gpu_encode/gpu_plaintext_compression_bench.cpp
-        ../tests/gpu_encode/gpu_plaintext_compression_kernels.cu
-        ../tests/gpu_encode/gpu_encode_experiment.cu)
+        ${POSEIDON_INCLUDES_DIR}/tests/gpu/gpu_encode/gpu_plaintext_compression_bench.cpp
+        ${POSEIDON_INCLUDES_DIR}/tests/gpu/gpu_encode/gpu_plaintext_compression_kernels.cu
+        ${POSEIDON_INCLUDES_DIR}/tests/gpu/gpu_encode/gpu_encode_experiment.cu)
     find_package(Threads REQUIRED)
     foreach(_encode_target IN ITEMS poseidon_gpu_encode_bench poseidon_gpu_encode_contention_bench poseidon_gpu_plaintext_compression_bench)
         target_include_directories(${_encode_target} PRIVATE
@@ -112,7 +112,7 @@ if(POSEIDON_BUILD_GPU_ENCODE_BENCH)
         if(NOT _tilelang_status EQUAL 0)
             message(FATAL_ERROR "Cannot import TileLang with POSEIDON_GPU_ENCODE_TILELANG_PYTHON")
         endif()
-        set(_encode_dir "${CMAKE_CURRENT_SOURCE_DIR}/../tests/gpu_encode")
+        set(_encode_dir "${POSEIDON_INCLUDES_DIR}/tests/gpu/gpu_encode")
         set(_tilelang_generated "${CMAKE_CURRENT_BINARY_DIR}/tilelang-ntt-generated.cu")
         add_custom_command(OUTPUT "${_tilelang_generated}"
             COMMAND "${POSEIDON_GPU_ENCODE_TILELANG_PYTHON}"

@@ -12,7 +12,7 @@ ACTIVITY_TIMING = ROOT / "bench/resnet20_s2c_first/gpu_activity_timing.cpp"
 NETWORK = ROOT / "Doc/analysis/resnet20_joint_chain_20260911/bootstrap_network_precision.cpp"
 BASELINE = ROOT / "Doc/analysis/resnet20_joint_chain_20260911/bootstrap_baseline_precision.cpp"
 RELU = ROOT / "Doc/analysis/resnet20_joint_chain_20260911/relu_precision.cpp"
-GPU_EVALUATOR = ROOT / "src/poseidon/gpu/gpu_evaluator.cpp"
+GPU_EVALUATOR = ROOT / "gpu/src/poseidon/gpu/gpu_evaluator.cpp"
 
 
 class DedicatedApplicationIsolationTest(unittest.TestCase):

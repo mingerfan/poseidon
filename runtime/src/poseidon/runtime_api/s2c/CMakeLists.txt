@@ -17,7 +17,7 @@ endif()
 set(src "${generated}/poseidon/s2c_gpu")
 file(GLOB kernels "${src}/*.cpp" "${src}/*.cu" "${src}/kernels/*.cu")
 add_library(poseidon_s2c_boot STATIC ${kernels} native_boot.cpp)
-target_include_directories(poseidon_s2c_boot PRIVATE "${generated}" "${bench}" "${bench}/../resnet20_s2c_first" "${POSEIDON_INCLUDES_DIR}/src")
+target_include_directories(poseidon_s2c_boot PRIVATE "${generated}" "${bench}" "${bench}/../resnet20_s2c_first" "${POSEIDON_INCLUDES_DIR}/cpu/src")
 target_compile_features(poseidon_s2c_boot PUBLIC cxx_std_17)
 target_compile_options(poseidon_s2c_boot PRIVATE
     $<$<COMPILE_LANGUAGE:CUDA>:--default-stream=per-thread>

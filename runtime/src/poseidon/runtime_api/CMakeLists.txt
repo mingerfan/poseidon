@@ -6,7 +6,7 @@ add_library(poseidon::runtime_cpu_api ALIAS poseidon_runtime_cpu_api)
 
 target_include_directories(poseidon_runtime_cpu_api
     PUBLIC
-        ${POSEIDON_INCLUDES_DIR}/src
+        ${POSEIDON_INCLUDES_DIR}/cpu/src
 )
 target_link_libraries(poseidon_runtime_cpu_api
     PUBLIC
@@ -32,7 +32,7 @@ add_library(poseidon::runtime_gpu_api ALIAS poseidon_runtime_gpu_api)
 
 target_include_directories(poseidon_runtime_gpu_api
     PUBLIC
-        ${POSEIDON_INCLUDES_DIR}/src
+        ${POSEIDON_INCLUDES_DIR}/cpu/src
 )
 target_link_libraries(poseidon_runtime_gpu_api
     PUBLIC
@@ -72,7 +72,7 @@ endif()
 
 if(POSEIDON_BUILD_CKKS_RUNTIME_TESTS)
     add_executable(poseidon_runtime_cpu_api_tests
-        ${POSEIDON_INCLUDES_DIR}/src/poseidon/tests/runtime_api/poseidon_cpu_api_test.cpp
+        ${POSEIDON_INCLUDES_DIR}/tests/runtime/poseidon_cpu_api_test.cpp
     )
     target_link_libraries(poseidon_runtime_cpu_api_tests
         PRIVATE
@@ -83,7 +83,7 @@ if(POSEIDON_BUILD_CKKS_RUNTIME_TESTS)
         COMMAND poseidon_runtime_cpu_api_tests
     )
     add_executable(poseidon_runtime_cpu_mlp_e2e
-        ${POSEIDON_INCLUDES_DIR}/src/poseidon/tests/runtime_api/poseidon_cpu_mlp_e2e_test.cpp
+        ${POSEIDON_INCLUDES_DIR}/tests/runtime/poseidon_cpu_mlp_e2e_test.cpp
     )
     target_link_libraries(poseidon_runtime_cpu_mlp_e2e
         PRIVATE
@@ -113,7 +113,7 @@ endif()
 if(POSEIDON_BUILD_CKKS_RUNTIME_GPU_NCCL AND
    POSEIDON_BUILD_CKKS_RUNTIME_TESTS)
     add_executable(poseidon_nccl_mpi_smoke
-        ${POSEIDON_INCLUDES_DIR}/src/poseidon/tests/runtime_api/nccl_mpi_smoke.cpp
+        ${POSEIDON_INCLUDES_DIR}/tests/runtime/nccl_mpi_smoke.cpp
     )
     target_link_libraries(poseidon_nccl_mpi_smoke PRIVATE
         poseidon_runtime_gpu_api)
@@ -125,20 +125,20 @@ if(POSEIDON_BUILD_CKKS_RUNTIME_GPU_NCCL AND
                 ${MPIEXEC_POSTFLAGS})
 
     add_executable(poseidon_gpu_mpi_transfer_test
-        ${POSEIDON_INCLUDES_DIR}/src/poseidon/tests/runtime_api/poseidon_gpu_mpi_transfer_test.cpp
+        ${POSEIDON_INCLUDES_DIR}/tests/runtime/poseidon_gpu_mpi_transfer_test.cpp
     )
     target_link_libraries(poseidon_gpu_mpi_transfer_test PRIVATE
         poseidon_runtime_gpu_api)
 
     add_executable(poseidon_gpu_mpi_plan_e2e
-        ${POSEIDON_INCLUDES_DIR}/src/poseidon/tests/runtime_api/poseidon_gpu_mpi_plan_e2e.cpp
+        ${POSEIDON_INCLUDES_DIR}/tests/runtime/poseidon_gpu_mpi_plan_e2e.cpp
     )
     target_link_libraries(poseidon_gpu_mpi_plan_e2e PRIVATE
         poseidon_runtime_gpu_api
         ckks_runtime::plan_json)
 
     add_executable(poseidon_gpu_mpi_runtime_e2e
-        ${POSEIDON_INCLUDES_DIR}/src/poseidon/tests/runtime_api/poseidon_gpu_mpi_runtime_e2e.cpp
+        ${POSEIDON_INCLUDES_DIR}/tests/runtime/poseidon_gpu_mpi_runtime_e2e.cpp
     )
     target_link_libraries(poseidon_gpu_mpi_runtime_e2e PRIVATE
         poseidon_runtime_gpu_api
@@ -152,7 +152,7 @@ if(POSEIDON_BUILD_CKKS_RUNTIME_GPU_TESTS)
             "POSEIDON_BUILD_CKKS_RUNTIME_TESTS=ON")
     endif()
     add_executable(poseidon_runtime_gpu_api_tests
-        ${POSEIDON_INCLUDES_DIR}/src/poseidon/tests/runtime_api/poseidon_gpu_api_test.cpp
+        ${POSEIDON_INCLUDES_DIR}/tests/runtime/poseidon_gpu_api_test.cpp
     )
     target_link_libraries(poseidon_runtime_gpu_api_tests
         PRIVATE
@@ -164,7 +164,7 @@ if(POSEIDON_BUILD_CKKS_RUNTIME_GPU_TESTS)
     )
 
     add_executable(poseidon_runtime_gpu_scalar_tests
-        ${POSEIDON_INCLUDES_DIR}/src/poseidon/tests/runtime_api/poseidon_gpu_scalar_test.cpp
+        ${POSEIDON_INCLUDES_DIR}/tests/runtime/poseidon_gpu_scalar_test.cpp
     )
     target_link_libraries(poseidon_runtime_gpu_scalar_tests
         PRIVATE
@@ -176,7 +176,7 @@ if(POSEIDON_BUILD_CKKS_RUNTIME_GPU_TESTS)
     )
 
     add_executable(poseidon_runtime_gpu_prepare_oom_tests
-        ${POSEIDON_INCLUDES_DIR}/src/poseidon/tests/runtime_api/poseidon_gpu_prepare_oom_test.cpp
+        ${POSEIDON_INCLUDES_DIR}/tests/runtime/poseidon_gpu_prepare_oom_test.cpp
     )
     target_link_libraries(poseidon_runtime_gpu_prepare_oom_tests
         PRIVATE
@@ -188,7 +188,7 @@ if(POSEIDON_BUILD_CKKS_RUNTIME_GPU_TESTS)
     )
 
     add_executable(poseidon_runtime_gpu_plan_e2e
-        ${POSEIDON_INCLUDES_DIR}/src/poseidon/tests/runtime_api/poseidon_gpu_plan_e2e.cpp
+        ${POSEIDON_INCLUDES_DIR}/tests/runtime/poseidon_gpu_plan_e2e.cpp
     )
     target_link_libraries(poseidon_runtime_gpu_plan_e2e
         PRIVATE
@@ -197,7 +197,7 @@ if(POSEIDON_BUILD_CKKS_RUNTIME_GPU_TESTS)
     )
 
     add_executable(poseidon_runtime_gpu_qwen_e2e
-        ${POSEIDON_INCLUDES_DIR}/src/poseidon/tests/runtime_api/poseidon_gpu_qwen_e2e.cpp
+        ${POSEIDON_INCLUDES_DIR}/tests/runtime/poseidon_gpu_qwen_e2e.cpp
     )
     target_link_libraries(poseidon_runtime_gpu_qwen_e2e
         PRIVATE
@@ -206,7 +206,7 @@ if(POSEIDON_BUILD_CKKS_RUNTIME_GPU_TESTS)
     )
 
     add_executable(poseidon_runtime_gpu_mlp_e2e
-        ${POSEIDON_INCLUDES_DIR}/src/poseidon/tests/runtime_api/poseidon_gpu_mlp_e2e_test.cpp
+        ${POSEIDON_INCLUDES_DIR}/tests/runtime/poseidon_gpu_mlp_e2e_test.cpp
     )
     target_link_libraries(poseidon_runtime_gpu_mlp_e2e
         PRIVATE
@@ -215,7 +215,7 @@ if(POSEIDON_BUILD_CKKS_RUNTIME_GPU_TESTS)
     )
 
     add_executable(poseidon_runtime_gpu_bootstrap_e2e
-        ${POSEIDON_INCLUDES_DIR}/src/poseidon/tests/runtime_api/poseidon_gpu_bootstrap_e2e.cpp
+        ${POSEIDON_INCLUDES_DIR}/tests/runtime/poseidon_gpu_bootstrap_e2e.cpp
     )
     target_link_libraries(poseidon_runtime_gpu_bootstrap_e2e
         PRIVATE

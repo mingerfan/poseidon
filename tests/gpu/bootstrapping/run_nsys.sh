@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-POSEIDON_ROOT="$(cd "${SCRIPT_DIR}/../../../.." && pwd)"
+POSEIDON_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 BUILD_DIR="${BUILD_DIR:-${SCRIPT_DIR}/build}"
 TEST_BIN="${BUILD_DIR}/test_gpu_bootstrap_modraise"
 REPORT_DIR="${NSYS_REPORT_DIR:-${SCRIPT_DIR}/profiles}"

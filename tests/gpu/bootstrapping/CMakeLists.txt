@@ -10,7 +10,7 @@ option(POSEIDON_GPU_BOOTSTRAPPING_ENABLE_GPU_TESTS
     "Build GPU bootstrapping tests that require CUDA and RMM"
     ON)
 
-set(POSEIDON_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../../.." CACHE PATH
+set(POSEIDON_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." CACHE PATH
     "Path to the Poseidon source tree")
 
 set(POSEIDON_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)

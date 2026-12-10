@@ -16,7 +16,7 @@ option(POSEIDON_GPU_DATA_STRUCT_BUILD_GPU_STORAGE_TEST
     "Build the auxiliary GPU data-structure generation test"
     OFF)
 
-set(POSEIDON_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../../.." CACHE PATH
+set(POSEIDON_ROOT "${CMAKE_CURRENT_LIST_DIR}/../../.." CACHE PATH
     "Path to the Poseidon source tree")
 
 set(POSEIDON_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -85,25 +85,25 @@ if(POSEIDON_GPU_DATA_STRUCT_ENABLE_GPU_TESTS)
     endif()
 
     set(POSEIDON_GPU_DATA_STRUCT_SOURCES
-        "${POSEIDON_ROOT}/src/poseidon/gpu/gpu_ciphertext.cpp"
-        "${POSEIDON_ROOT}/src/poseidon/gpu/gpu_key.cpp"
-        "${POSEIDON_ROOT}/src/poseidon/gpu/gpu_memory.cpp"
-        "${POSEIDON_ROOT}/src/poseidon/gpu/gpu_parameter.cpp"
-        "${POSEIDON_ROOT}/src/poseidon/gpu/gpu_plaintext.cpp"
-        "${POSEIDON_ROOT}/src/poseidon/gpu/gpu_uploader.cpp"
+        "${POSEIDON_ROOT}/gpu/src/poseidon/gpu/gpu_ciphertext.cpp"
+        "${POSEIDON_ROOT}/gpu/src/poseidon/gpu/gpu_key.cpp"
+        "${POSEIDON_ROOT}/gpu/src/poseidon/gpu/gpu_memory.cpp"
+        "${POSEIDON_ROOT}/gpu/src/poseidon/gpu/gpu_parameter.cpp"
+        "${POSEIDON_ROOT}/gpu/src/poseidon/gpu/gpu_plaintext.cpp"
+        "${POSEIDON_ROOT}/gpu/src/poseidon/gpu/gpu_uploader.cpp"
     )
 
     set(POSEIDON_GPU_ELEMENTWISE_SOURCES
-        "${POSEIDON_ROOT}/src/poseidon/gpu/gpu_evaluator.cpp"
-        "${POSEIDON_ROOT}/src/poseidon/gpu/gpu_elementwise_handler.cpp"
-        "${POSEIDON_ROOT}/src/poseidon/gpu/gpu_keyswitch_handler.cpp"
-        "${POSEIDON_ROOT}/src/poseidon/gpu/gpu_modswitch_handler.cpp"
-        "${POSEIDON_ROOT}/src/poseidon/gpu/gpu_ntt_handler.cpp"
-        "${POSEIDON_ROOT}/src/poseidon/gpu/gpu_tensor_core_gemm.cu"
-        "${POSEIDON_ROOT}/src/poseidon/gpu/kernels/gpu_elementwise_kernels.cu"
-        "${POSEIDON_ROOT}/src/poseidon/gpu/kernels/gpu_keyswitch_kernels.cu"
-        "${POSEIDON_ROOT}/src/poseidon/gpu/kernels/gpu_ntt_kernels.cu"
-        "${POSEIDON_ROOT}/src/poseidon/gpu/kernels/gpu_rescale_kernels.cu"
+        "${POSEIDON_ROOT}/gpu/src/poseidon/gpu/gpu_evaluator.cpp"
+        "${POSEIDON_ROOT}/gpu/src/poseidon/gpu/gpu_elementwise_handler.cpp"
+        "${POSEIDON_ROOT}/gpu/src/poseidon/gpu/gpu_keyswitch_handler.cpp"
+        "${POSEIDON_ROOT}/gpu/src/poseidon/gpu/gpu_modswitch_handler.cpp"
+        "${POSEIDON_ROOT}/gpu/src/poseidon/gpu/gpu_ntt_handler.cpp"
+        "${POSEIDON_ROOT}/gpu/src/poseidon/gpu/gpu_tensor_core_gemm.cu"
+        "${POSEIDON_ROOT}/gpu/src/poseidon/gpu/kernels/gpu_elementwise_kernels.cu"
+        "${POSEIDON_ROOT}/gpu/src/poseidon/gpu/kernels/gpu_keyswitch_kernels.cu"
+        "${POSEIDON_ROOT}/gpu/src/poseidon/gpu/kernels/gpu_ntt_kernels.cu"
+        "${POSEIDON_ROOT}/gpu/src/poseidon/gpu/kernels/gpu_rescale_kernels.cu"
     )
 
     if(POSEIDON_GPU_DATA_STRUCT_BUILD_GPU_STORAGE_TEST)
@@ -117,6 +117,12 @@ if(POSEIDON_GPU_DATA_STRUCT_ENABLE_GPU_TESTS)
                 poseidon_shared
                 CUDA::cudart
                 rmm::rmm
+        )
+        # These targets compile the GPU sources directly, so the GPU include root
+        # is not inherited from poseidon::gpu.
+        target_include_directories(test_gpu_data_struct_generation
+            PRIVATE
+                "${POSEIDON_ROOT}/gpu/src"
         )
 
         add_test(
@@ -142,6 +148,7 @@ if(POSEIDON_GPU_DATA_STRUCT_ENABLE_GPU_TESTS)
     target_include_directories(demo_gpu_ciphertext_add_handler
         PRIVATE
             "${CMAKE_BINARY_DIR}/poseidon_build"
+            "${POSEIDON_ROOT}/gpu/src"
     )
     target_compile_options(demo_gpu_ciphertext_add_handler
         PRIVATE
