@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 RUNTIME = ROOT / "third_party" / "ckks-runtime"
 DACAPO = RUNTIME / "third_party" / "dacapo"
 PROFILE_GENERATOR = (
@@ -244,7 +244,7 @@ def main() -> None:
     operator_spec = json.loads(operator_spec_path.read_text(encoding="utf-8"))
     operator_spec["spec_id"] = "poseidon-ckks-gpu-mpi-smoke-v1"
     operator_spec["context"]["context_id"] = "poseidon-ckks-gpu-mpi-smoke"
-    operator_spec["provenance"]["path"] = "scripts/generate_mpi_gpu_smoke_plan.py"
+    operator_spec["provenance"]["path"] = "compiler/drivers/generate_mpi_gpu_smoke_plan.py"
     level_count = len(operator_spec["context"]["rns_moduli_log2"])
     for name in ("negate", "add_cc"):
         operator_spec["operators"][name]["latency_us_by_level"] = [
