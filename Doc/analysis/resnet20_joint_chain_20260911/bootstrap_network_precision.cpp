@@ -12,7 +12,7 @@
 #include <optional>
 #include <type_traits>
 #ifdef POSEIDON_S2C_FIRST_ENABLE_TIMING
-#include "../../../bench/resnet20_s2c_first/gpu_activity_timing.h"
+#include "../../../app/resnet20_s2c_first/gpu_activity_timing.h"
 #endif
 
 namespace network_probe {

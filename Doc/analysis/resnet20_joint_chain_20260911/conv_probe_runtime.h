@@ -325,7 +325,7 @@ public:
 #define GpuCkksRuntime DiagnosticConvRuntime
 #define GpuMultiplexedTensor DiagnosticConvTensor
 #define POSEIDON_S2C_FIRST_CONV_ADAPTER
-#include "../../../bench/resnet20_s2c_first/support/gpu_multiplexed_tensor.cpp"
+#include "../../../app/resnet20_s2c_first/support/gpu_multiplexed_tensor.cpp"
 #undef POSEIDON_S2C_FIRST_CONV_ADAPTER
 #undef GpuMultiplexedTensor
 #undef GpuCkksRuntime

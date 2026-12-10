@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 import unittest
 
-from bench.resnet20_s2c_first.summarize_performance import fields, one, summarize
+from app.resnet20_s2c_first.summarize_performance import fields, one, summarize
 
 
 ACCURACY_LOG = os.environ.get("POSEIDON_RELU_LEAF_ACCURACY_LOG")

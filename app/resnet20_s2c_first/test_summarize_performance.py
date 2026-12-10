@@ -1,6 +1,6 @@
 import unittest
 
-from bench.resnet20_s2c_first.summarize_performance import summarize
+from app.resnet20_s2c_first.summarize_performance import summarize
 
 
 GOOD = """\

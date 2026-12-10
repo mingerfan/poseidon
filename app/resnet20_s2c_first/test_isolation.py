@@ -4,11 +4,11 @@ import unittest
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-ENTRY = ROOT / "bench/resnet20_s2c_first/main.cpp"
-BUILD = ROOT / "bench/resnet20_s2c_first/build.sh"
-CMAKE = ROOT / "bench/resnet20_s2c_first/CMakeLists.txt"
-PLAIN_REFERENCE = ROOT / "bench/resnet20_s2c_first/plain_resnet20_reference.cpp"
-ACTIVITY_TIMING = ROOT / "bench/resnet20_s2c_first/gpu_activity_timing.cpp"
+ENTRY = ROOT / "app/resnet20_s2c_first/main.cpp"
+BUILD = ROOT / "app/resnet20_s2c_first/build.sh"
+CMAKE = ROOT / "app/resnet20_s2c_first/CMakeLists.txt"
+PLAIN_REFERENCE = ROOT / "app/resnet20_s2c_first/plain_resnet20_reference.cpp"
+ACTIVITY_TIMING = ROOT / "app/resnet20_s2c_first/gpu_activity_timing.cpp"
 NETWORK = ROOT / "Doc/analysis/resnet20_joint_chain_20260911/bootstrap_network_precision.cpp"
 BASELINE = ROOT / "Doc/analysis/resnet20_joint_chain_20260911/bootstrap_baseline_precision.cpp"
 RELU = ROOT / "Doc/analysis/resnet20_joint_chain_20260911/relu_precision.cpp"

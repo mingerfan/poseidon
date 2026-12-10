@@ -3,7 +3,7 @@
 add_subdirectory(src/poseidon)
 
 add_library(poseidon_shared SHARED ${POSEIDON_SOURCE_FILES})
-# The module's own src/ is the include root for "poseidon/..." headers.
+# The module's own src/ directory is the include root for the poseidon/ headers.
 target_include_directories(poseidon_shared PUBLIC ${POSEIDON_INCLUDES_DIR}/cpu/src)
 target_link_libraries(poseidon_shared PUBLIC GMP::gmpxx)
 if(POSEIDON_USE_HARDWARE)

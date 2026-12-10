@@ -3,8 +3,8 @@ import os
 from pathlib import Path
 import unittest
 
-from bench.resnet20_s2c_first.summarize_performance import fields, one, summarize
-from bench.resnet20_s2c_first.test_summarize_performance import GOOD
+from app.resnet20_s2c_first.summarize_performance import fields, one, summarize
+from app.resnet20_s2c_first.test_summarize_performance import GOOD
 
 
 def batch_log(enabled):

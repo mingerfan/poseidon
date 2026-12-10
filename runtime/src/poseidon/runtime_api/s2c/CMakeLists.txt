@@ -1,7 +1,7 @@
 # Compile the pinned kernels under a private namespace. Other GPU operators keep
 # their existing ABI and the benchmark and runtime use the same source archive.
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
-set(bench "${POSEIDON_INCLUDES_DIR}/bench/bootstrap_agent22")
+set(bench "${POSEIDON_INCLUDES_DIR}/app/bootstrap_agent22")
 set(snapshot "${bench}/vendor/upstream-be4bc9f5.tar.gz")
 set(overlay "${bench}/vendor/local.patch")
 set(inputs "${snapshot}" "${overlay}" "${CMAKE_CURRENT_SOURCE_DIR}/native.patch"
