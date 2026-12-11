@@ -1,6 +1,6 @@
 # test_ckks_bootstrap_cmp.cpp 说明文档
 
-本文档描述 [`examples/ckks/test_ckks_bootstrap_cmp.cpp`](../examples/ckks/test_ckks_bootstrap_cmp.cpp)
+本文档描述 [`app/examples/ckks/test_ckks_bootstrap_cmp.cpp`](../app/examples/ckks/test_ckks_bootstrap_cmp.cpp)
 的功能、代码结构、各函数职责，以及修改参数时的入口位置。
 
 该测试用于对比 `evaluator_ckks_base.h` 中两个 CKKS Bootstrap 实现的性能与精度：
@@ -148,7 +148,7 @@ EvalModPoly(context, CosDiscrete, /*scaling_factor*/ 2^51,
 | `output_ratio` | 32 | 补偿本路径的 message ratio，应满足 `output_ratio = 2^log_message_ratio`；`project_real=true` 时必须为偶数 |
 | `project_real` | false | 保持复数消息（纯刷新语义，与旧版对齐）；置 true 则做实数投影 |
 | `inverse_coeff` | 0.0 | 0 = 由 heap 根多项式自动推导 |
-| `cosine_heap_path` | `""` | 空 = 内嵌 59 阶 heap；也可指向 heap 文件（如 `examples/ckks/heap59.txt`、`heap22.txt`），格式见 `CKKS_BOOTSTRAP.md` |
+| `cosine_heap_path` | `""` | 空 = 内嵌 59 阶 heap；也可指向 heap 文件（如 `app/examples/ckks/heap59.txt`、`heap22.txt`），格式见 `CKKS_BOOTSTRAP.md` |
 
 ### 4.4 对比变体集合 → `make_variant_specs()` 中的 `variants` 表
 

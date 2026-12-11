@@ -31,16 +31,16 @@
 
 - [Runtime](../third_party/ckks-runtime/runtime/runtime.hpp)：`compute_output`、
   `execute_compute`、并行计算，以及 Release/提交计数。
-- [CPU 原位](../src/poseidon/runtime_api/poseidon_cpu_api.cpp)、
-  [GPU 原位与事件](../src/poseidon/runtime_api/poseidon_gpu_api.cpp)、
-  [GPU Rotate](../src/poseidon/gpu/gpu_evaluator.cpp)、
-  [密钥切换工作区](../src/poseidon/gpu/gpu_keyswitch_handler.cpp)。
+- [CPU 原位](../runtime/src/poseidon/runtime_api/poseidon_cpu_api.cpp)、
+  [GPU 原位与事件](../runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp)、
+  [GPU Rotate](../gpu/src/poseidon/gpu/gpu_evaluator.cpp)、
+  [密钥切换工作区](../gpu/src/poseidon/gpu/gpu_keyswitch_handler.cpp)。
 - [共用顺序/编号](../third_party/ckks-runtime/third_party/dacapo/lib/Dialect/CKKS/Transforms/RuntimePlanUtils.cpp)、
   [内存规划](../third_party/ckks-runtime/third_party/dacapo/lib/Dialect/CKKS/Transforms/PlanRuntimeMemory.cpp)、
   [估算器](../third_party/ckks-runtime/third_party/dacapo/lib/Dialect/CKKS/Transforms/EstimateRuntimeMemory.cpp)、
   [导出器](../third_party/ckks-runtime/third_party/dacapo/lib/Dialect/CKKS/Transforms/EmitRuntimePlan.cpp)。
 - [手算用例](../third_party/ckks-runtime/third_party/dacapo/test/runtime-plan/check-memory.py)、
-  [GPU 专项测试](../src/poseidon/tests/runtime_api/poseidon_gpu_api_test.cpp)。
+  [GPU 专项测试](../tests/runtime/poseidon_gpu_api_test.cpp)。
 
 ## 如何开启
 
@@ -79,9 +79,9 @@
 
 远端共 36 个执行检查组通过，其中 33 个输出 JSON 报告；最后补跑 CPU/GPU
 API 和 Runtime 检查也通过。原始记录和汇总位于
-[测试目录](../test-results/memory-v1-review/)；
-[汇总 JSON](../test-results/memory-v1-review/summary.json) 保存逐拓扑比较及内存数值，
-[远端执行脚本](../test-results/memory-v1-review/run-188.sh) 可复现主要测试。
+[测试目录](../evidence/memory-v1-review/)；
+[汇总 JSON](../evidence/memory-v1-review/summary.json) 保存逐拓扑比较及内存数值，
+[远端执行脚本](../evidence/memory-v1-review/run-188.sh) 可复现主要测试。
 
 2026-10-10 提交前，本地重新构建并通过 Runtime 9 项、编译器 2 项、CPU/MPI
 和单卡 GPU API 回归，以及 Python 估算器 9 项测试。GPU 原位测试改用累计

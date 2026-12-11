@@ -30,7 +30,7 @@
 
 类似地，已有架构文档中写“GPU 原生 Boot 暂不可用”属于早期背景；当前 `PoseidonGpuApi` 已有需要显式配置资源的 native Boot 分支。本文对执行行为以代码为依据，不把旧状态说明当作当前功能列表。
 
-来源：`P/README.md`；`R/README.md`；`D/README.md`；`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:1204`、`:1375`。
+来源：`P/README.md`；`R/README.md`；`D/README.md`；`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:1204`、`:1375`。
 
 ## 2. 系统结构与职责边界
 
@@ -70,7 +70,7 @@ CPU MemoryPool                  DeviceVector → RMM resource
 
 Poseidon 是更广泛的 FHE 库，包含 CKKS/BFV/BGV、编码、加解密、密钥、参数上下文和 evaluator。本次编译器集成与计划协议针对 CKKS。原有 `PoseidonFactory` 有 software/hardware 分支；Runtime GPU API 直接建立 `GpuParameterData` 和 `GpuEvaluator`，不是把 GPU 映射成 factory 的 hardware evaluator。
 
-来源：`D/README.md`；`D/tools/optimizer.cpp:304`、`:487`；`R/runtime/runtime.hpp:117`；`P/src/poseidon/factory/poseidon_factory.cpp:1`；`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:1060`。
+来源：`D/README.md`；`D/tools/optimizer.cpp:304`、`:487`；`R/runtime/runtime.hpp:117`；`P/cpu/src/poseidon/factory/poseidon_factory.cpp:1`；`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:1060`。
 
 ### 2.2 已有架构约定
 
@@ -113,7 +113,7 @@ struct Place {
 - NCCL rank 由各 MPI rank 的 device count 前缀和加本地逻辑编号得到，不直接作为 Place。
 - `rank_to_node` 是通信 profile / GPU 进程拓扑中的节点关系信息，不是 ValueDesc 的组成部分。
 
-来源：`R/runtime/plan.hpp:15`；`R/runtime/json_plan_reader.cpp:16`；`D/lib/Dialect/CKKS/Transforms/EmitRuntimePlan.cpp:57`；`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:1318`；`P/src/poseidon/runtime_api/communication/nccl_mpi_transport.h:13`。
+来源：`R/runtime/plan.hpp:15`；`R/runtime/json_plan_reader.cpp:16`；`D/lib/Dialect/CKKS/Transforms/EmitRuntimePlan.cpp:57`；`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:1318`；`P/runtime/src/poseidon/runtime_api/communication/nccl_mpi_transport.h:13`。
 
 ### 3.2 CKKS 逻辑值、物理存储和数据表示
 
@@ -131,7 +131,7 @@ struct Place {
 
 当前 GPU Runtime 验证要求普通 Device 值为完整、单设备、Q-only 对象：`p_count == 0`，一个 field，每个 component 恰好一个完整 shard，物理大小与逻辑形状一致。底层 key / Boot 工作区中的 QP 对象不属于这一普通值合同。
 
-来源：`D/include/hecate/Dialect/CKKS/IR/CKKSOps.td:19`；`R/runtime/plan.hpp:91`；`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:2570`。
+来源：`D/include/hecate/Dialect/CKKS/IR/CKKSOps.td:19`；`R/runtime/plan.hpp:91`；`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:2570`。
 
 ### 3.3 level 方向、分量数和内存大小变化
 
@@ -161,7 +161,7 @@ physical_level = OperatorSpec.upper_bound
 
 当前 GPU API 的 Runtime Rescale 分支，按目标 level 逐次调用单层 `evaluator->rescale`，生成中间密文，最后把 scale 设成计划声明值。底层 evaluator 另有 `rescale_x2`、`rescale_many`、`rescale_dynamic`，并不等于 Runtime 的这条分派路径已经使用它们。
 
-来源：`D/lib/Conversion/CKKSCommon/PolyTypeConverter.cpp:44`；`D/lib/Dialect/CKKS/Transforms/MaterializePhysicalLevels.cpp:165`；`P/src/poseidon/crt_context.cpp:67`；`R/runtime/verifier.cpp:64`；`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:1543`。
+来源：`D/lib/Conversion/CKKSCommon/PolyTypeConverter.cpp:44`；`D/lib/Dialect/CKKS/Transforms/MaterializePhysicalLevels.cpp:165`；`P/cpu/src/poseidon/crt_context.cpp:67`；`R/runtime/verifier.cpp:64`；`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:1543`。
 
 ## 4. dacapo 已有 IR 和编译模块
 
@@ -368,7 +368,7 @@ Runtime 通过模板检测可选 `Api::posted_outputs(CommHandle&)`：它返回�
 
 即使输出已 posted，最终仍要 drain 通信 group，包括只有本地发送、没有本地接收输出的 group。异步源 buffer 还需要活到发送/拷贝结束，这一物理条件目前由 API 的保留引用及 request 生命周期承担。
 
-来源：`R/runtime/runtime.hpp:36`、`:289`、`:366`、`:404`、`:438`；`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:2207`。
+来源：`R/runtime/runtime.hpp:36`、`:289`、`:366`、`:404`、`:438`；`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:2207`。
 
 ### 6.4 PerDeviceWorkers 的实际执行模型
 
@@ -385,7 +385,7 @@ Runtime 通过模板检测可选 `Api::posted_outputs(CommHandle&)`：它返回�
 
 `parallel_values_` 与 `parallel_groups_` 也不会按最后一次使用删除，在后续 run/reset 或 Runtime 析构时销毁。并行模式复制了句柄，并没有把值所有权转移成一次消费。
 
-来源：`R/runtime/runtime.hpp:490`、`:595`、`:766`、`:831`、`:894`；`P/src/poseidon/runtime_api/communication/README.md`。
+来源：`R/runtime/runtime.hpp:490`、`:595`、`:766`、`:831`、`:894`；`P/runtime/src/poseidon/runtime_api/communication/README.md`。
 
 ## 7. Host 内存、CPU 数据对象和常量
 
@@ -409,7 +409,7 @@ CPU 已有 `MemoryPoolHandle`、`MemoryManager`、`MemoryPoolST/MT` 和 pooled `
 
 直接复制一个 `Ciphertext` 会复制数据；复制 Runtime `PoseidonCpuValue` / `PoseidonGpuValue` 则主要复制共享句柄。两者不能混为同一种“copy”。
 
-来源：`P/src/poseidon/basics/memorymanager.h:24`；`P/src/poseidon/basics/util/pointer.h:73`；`P/src/poseidon/basics/dynarray.h:352`；`P/src/poseidon/ciphertext.h:277`；`P/src/poseidon/ciphertext.cpp:13`；`P/src/poseidon/plaintext.h:221`。
+来源：`P/cpu/src/poseidon/basics/memorymanager.h:24`；`P/cpu/src/poseidon/basics/util/pointer.h:73`；`P/cpu/src/poseidon/basics/dynarray.h:352`；`P/cpu/src/poseidon/ciphertext.h:277`；`P/cpu/src/poseidon/ciphertext.cpp:13`；`P/cpu/src/poseidon/plaintext.h:221`。
 
 ### 7.2 CPU Runtime API
 
@@ -419,7 +419,7 @@ CPU evaluator 有一些明确的 inplace 接口，例如 `square_inplace`、`mul
 
 CPU API 的计算是 Host 路径，`synchronize(Value&)` 为空。开启 CPU MPI 时通信把值 serialize 成 byte buffer，再用 MPI 请求发送/接收并 deserialize，不通过 GPU uint32 payload 路径。
 
-来源：`P/src/poseidon/runtime_api/poseidon_cpu_api.h:33`；`P/src/poseidon/runtime_api/poseidon_cpu_api.cpp:296`、`:498`、`:609`、`:834`；`P/src/poseidon/evaluator/evaluator_ckks_base.h:98`、`:267`。
+来源：`P/runtime/src/poseidon/runtime_api/poseidon_cpu_api.h:33`；`P/runtime/src/poseidon/runtime_api/poseidon_cpu_api.cpp:296`、`:498`、`:609`、`:834`；`P/cpu/src/poseidon/evaluator/evaluator_ckks_base.h:98`、`:267`。
 
 ### 7.3 Encode 和 bundle 的 Host 生命周期
 
@@ -431,7 +431,7 @@ Runtime 初始化前扫描本 rank 的 bundle Encode，加载需要的内容到 
 
 同一段内容可能同时存在：bundle 文件、Host float64 slots、编码后的 Host uint64 RNS plaintext、上传用的 pinned uint32 staging、Device uint32 plaintext。各表示由不同对象/容器管理。
 
-来源：`D/lib/Dialect/CKKS/Transforms/EmitRuntimePlan.cpp:81`、`:160`；`R/runtime/plaintext_bundle.cpp:48`、`:66`；`R/runtime/runtime.hpp:305`、`:350`；`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:1357`。
+来源：`D/lib/Dialect/CKKS/Transforms/EmitRuntimePlan.cpp:81`、`:160`；`R/runtime/plaintext_bundle.cpp:48`、`:66`；`R/runtime/runtime.hpp:305`、`:350`；`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:1357`。
 
 ## 8. GPU 对象、RMM 分配和实际释放
 
@@ -456,7 +456,7 @@ PoseidonGpuValue.ready_：另一个 shared_ptr，保留完成 event / request
 
 默认单设备密文一个 field，各 component 连续排列，每个 component 一个 full shard；shard 内 limb-major：`local_limb × coeff_count + local_coeff`。Plaintext 是一个 polynomial。数据结构可以描述更多分片，但普通 Runtime value 验证/搬运只接受完整单设备布局。
 
-来源：`P/src/poseidon/gpu/gpu_memory.h:27`、`:283`；`P/src/poseidon/gpu/gpu_rns_poly.h`；`P/src/poseidon/gpu/gpu_ciphertext.h:46`；`P/src/poseidon/gpu/gpu_ciphertext.cpp:165`；`P/src/poseidon/gpu/gpu_plaintext.h:48`。
+来源：`P/gpu/src/poseidon/gpu/gpu_memory.h:27`、`:283`；`P/gpu/src/poseidon/gpu/gpu_rns_poly.h`；`P/gpu/src/poseidon/gpu/gpu_ciphertext.h:46`；`P/gpu/src/poseidon/gpu/gpu_ciphertext.cpp:165`；`P/gpu/src/poseidon/gpu/gpu_plaintext.h:48`。
 
 ### 8.2 DeviceVector 的分配合同
 
@@ -471,7 +471,7 @@ DeviceVector 不可复制、可移动，持有 pointer、size、bytes、device i
 
 DeviceVector 的 resource owner 保留分配使用的内部 pool 的寿命；registry 是 resource→weak_ptr owner，并有线程本地 weak cache。外部自行安装的 resource 不会自动获得所有权，除非相应 owner 已注册。
 
-来源：`P/src/poseidon/gpu/gpu_memory.h:80`、`:116`、`:143`、`:203`；`P/src/poseidon/gpu/gpu_memory.cpp:10`。
+来源：`P/gpu/src/poseidon/gpu/gpu_memory.h:80`、`:116`、`:143`、`:203`；`P/gpu/src/poseidon/gpu/gpu_memory.cpp:10`。
 
 ### 8.3 GPU Runtime 内部内存池
 
@@ -483,7 +483,7 @@ DeviceVector 的 resource owner 保留分配使用的内部 pool 的寿命；reg
 
 API DeviceState 持有 pool；DeviceVector 也持有 owner。API 析构先对各 device 做 cudaDeviceSynchronize。存在外部输出对象时，内部 pool 可以比 API 活得更久；最后 owner 消失后 pool 析构并恢复旧 current resource。现有测试明确覆盖这一寿命关系。
 
-来源：`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:80`、`:183`、`:228`、`:1204`；`P/third_party/rmm/include/rmm/mr/device/pool_memory_resource.hpp:95`、`:197`、`:420`；`P/src/poseidon/tests/runtime_api/poseidon_gpu_api_test.cpp:201`。
+来源：`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:80`、`:183`、`:228`、`:1204`；`P/third_party/rmm/include/rmm/mr/device/pool_memory_resource.hpp:95`、`:197`、`:420`；`P/tests/runtime/poseidon_gpu_api_test.cpp:201`。
 
 ### 8.4 GPU API 的额外保留引用
 
@@ -497,7 +497,7 @@ API DeviceState 持有 pool；DeviceVector 也持有 owner。API 析构先对各
 
 通用 GPU MPI runner 在 warmups/iterations 中复用同一个 API 和 Runtime；Runtime 会重置其每轮 store，API 的保留集合仍跨轮存活。这是源码可确认的持有行为，不是实测内存增长数字。
 
-来源：`P/src/poseidon/runtime_api/poseidon_gpu_api.h:68`、`:93`、`:260`；`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:951`、`:1450`、`:1605`、`:2351`、`:2720`；`P/src/poseidon/tests/runtime_api/poseidon_gpu_mpi_runtime_e2e.cpp:421`、`:481`；测试 `poseidon_gpu_api_test.cpp:1057` 明确检查 synchronize 不释放输入存储。
+来源：`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.h:68`、`:93`、`:260`；`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:951`、`:1450`、`:1605`、`:2351`、`:2720`；`P/tests/runtime/poseidon_gpu_mpi_runtime_e2e.cpp:421`、`:481`；测试 `poseidon_gpu_api_test.cpp:1057` 明确检查 synchronize 不释放输入存储。
 
 ## 9. 现有输出存储复用和局部原位处理
 
@@ -513,7 +513,7 @@ GPU API 每次普通 compute 先声明空 `GpuCiphertextData output`，调用 ev
 
 这与 evaluator 的 `operation(const source&, destination&)` 接口不同。后者能操作预分配对象，但当前 Runtime 调用路径的 destination 是新建空对象。
 
-来源：`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:1477`、`:1605`；`P/src/poseidon/gpu/gpu_evaluator.h:352`。
+来源：`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:1477`、`:1605`；`P/gpu/src/poseidon/gpu/gpu_evaluator.h:352`。
 
 ### 9.2 evaluator 的预分配输出与同对象输入/输出
 
@@ -525,7 +525,7 @@ Multiply、Square、Rescale、Relinearize 等分支显式识别 source/destinati
 
 `multiply_plain`、一般 `drop_modulus`、NTT 等路径还有直接分配新 result 再 move 的实现。可预分配复用的算子和始终 materialize 新结果的算子并不一致；当前也没有把各算子的这种信息统一暴露给编译器的 capability 描述。
 
-来源：`P/src/poseidon/gpu/gpu_evaluator.cpp:556`、`:587`、`:968`、`:1350`、`:1644`、`:1860`、`:2211`、`:2600`。
+来源：`P/gpu/src/poseidon/gpu/gpu_evaluator.cpp:556`、`:587`、`:968`、`:1350`、`:1644`、`:1860`、`:2211`、`:2600`。
 
 ### 9.3 已有的明确局部原位操作
 
@@ -541,7 +541,7 @@ Multiply、Square、Rescale、Relinearize 等分支显式识别 source/destinati
 
 这些是单次 Boot / EvalMod 内部 schedule 的实现细节，节点不是 RuntimePlan ValueId。它们不是 dacapo 的通用 liveness pass，也不生成 Runtime memory 指令。普通 Runtime Device value 的紧凑布局校验与这里允许保留 padding 的内部 view 合同不同。
 
-来源：`P/src/poseidon/gpu/gpu_elementwise_handler.cpp:519`、`:556`；`P/src/poseidon/gpu/gpu_evaluator.cpp:1443`、`:4584`、`:6284`、`:6464`、`:6597`。
+来源：`P/gpu/src/poseidon/gpu/gpu_elementwise_handler.cpp:519`、`:556`；`P/gpu/src/poseidon/gpu/gpu_evaluator.cpp:1443`、`:4584`、`:6284`、`:6464`、`:6597`。
 
 ## 10. Host↔GPU、GPU↔GPU 的现有传输
 
@@ -554,7 +554,7 @@ Multiply、Square、Rescale、Relinearize 等分支显式识别 source/destinati
 
 两条路径都进行 CPU uint64 residues ↔ GPU uint32 residues 转换，但 `GpuUploader::upload_*` 本身不解释 ValueId 和计划，不是 Runtime 的显式通信指令。
 
-来源：`P/src/poseidon/gpu/gpu_uploader.h:45`；`P/src/poseidon/gpu/gpu_uploader.cpp`；`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:1612`。
+来源：`P/gpu/src/poseidon/gpu/gpu_uploader.h:45`；`P/gpu/src/poseidon/gpu/gpu_uploader.cpp`；`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:1612`。
 
 ### 10.2 本 rank Host → Device
 
@@ -572,7 +572,7 @@ Multiply、Square、Rescale、Relinearize 等分支显式识别 source/destinati
 
 传输源不失效，也不从 Runtime store 中消失；目标拥有新 allocation。H2D request 持有 staging，输出 ready event 持有 request，Runtime/API 还各自持有输出引用。
 
-来源：`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:439`、`:484`、`:1741`；`P/src/poseidon/runtime_api/communication/cuda_local_transfer.cpp:103`、`:566`。
+来源：`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:439`、`:484`、`:1741`；`P/runtime/src/poseidon/runtime_api/communication/cuda_local_transfer.cpp:103`、`:566`。
 
 ### 10.3 本 rank Device → Host
 
@@ -584,7 +584,7 @@ GPU API 建立 pinned uint32 staging，提交 D2H，并在 CommHandle 中保存 
 
 D2H 是 copy，不等同于迁移后释放 GPU 源。
 
-来源：`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:1779`、`:2262`、`:2340`；`P/src/poseidon/runtime_api/communication/cuda_local_transfer.cpp:595`。
+来源：`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:1779`、`:2262`、`:2340`；`P/runtime/src/poseidon/runtime_api/communication/cuda_local_transfer.cpp:595`。
 
 ### 10.4 本 rank Device → Device
 
@@ -603,7 +603,7 @@ API 构造时为可访问的设备对 enable peer access。HostStaged hint 明�
 
 底层路由改变不引入额外 RuntimePlan ValueId；HostStaged 的 pinned buffer 是实现内临时空间，不是 Host ValueDesc。
 
-来源：`P/src/poseidon/runtime_api/communication/gpu_object_copy.cpp:30`、`:142`；`P/src/poseidon/runtime_api/communication/cuda_local_transfer.cpp:382`、`:472`；`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:374`、`:1822`。
+来源：`P/runtime/src/poseidon/runtime_api/communication/gpu_object_copy.cpp:30`、`:142`；`P/runtime/src/poseidon/runtime_api/communication/cuda_local_transfer.cpp:382`、`:472`；`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:374`、`:1822`。
 
 ### 10.5 传输流、allocation dependency 和 request 生命周期
 
@@ -615,7 +615,7 @@ copy 前会记录 execution-ready event，使 copy stream 等目标分配等前�
 
 `PoseidonGpuValue::ReadyEvent` 可包裹普通 compute event、CudaTransferRequest 或 NCCL Request。compute 消费者通常使用 `cudaStreamWaitEvent`，同一线程同设备的普通 compute producer/consumer 可以依靠同一 stream 顺序跳过额外 wait；CPU 显式 synchronize 使用 event/request wait。
 
-来源：`P/src/poseidon/runtime_api/communication/cuda_local_transfer.cpp:134`、`:203`、`:472`；`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:736`、`:840`。
+来源：`P/runtime/src/poseidon/runtime_api/communication/cuda_local_transfer.cpp:134`、`:203`、`:472`；`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:736`、`:840`。
 
 ### 10.6 跨 MPI rank 的 GPU 通信
 
@@ -629,7 +629,7 @@ NCCL transport 由 MPI control communicator bootstrap 全局 GPU clique；每个
 
 NCCL Request 保留 event 和通信状态，析构/显式 wait 等待完成；原始源 payload 的寿命由 API 的 in-flight storage 引用等维持。Host-source 的 source_staging 与 source_staging_request 由 CommHandle 持有，在 wait 收尾时清理。
 
-来源：`P/src/poseidon/runtime_api/communication/nccl_mpi_transport.h:13`、`:35`；`P/src/poseidon/runtime_api/communication/nccl_mpi_transport.cpp:42`、`:398`、`:450`；`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:632`、`:1869`、`:1976`。
+来源：`P/runtime/src/poseidon/runtime_api/communication/nccl_mpi_transport.h:13`、`:35`；`P/runtime/src/poseidon/runtime_api/communication/nccl_mpi_transport.cpp:42`、`:398`、`:450`；`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:632`、`:1869`、`:1976`。
 
 ## 11. 普通 SSA 值之外的 GPU 内存
 
@@ -639,7 +639,7 @@ API 为每个配置设备建立 `GpuParameterData(context, device)`。它维护�
 
 这些资源由 DeviceState 持有，普通 RuntimePlan `values` 没有对应 ID。它们不是 Encode/Transfer 动作产生的用户常量。
 
-来源：`P/src/poseidon/gpu/gpu_parameter.h:28`、`:235`；`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:719`、`:1139`。
+来源：`P/gpu/src/poseidon/gpu/gpu_parameter.h:28`、`:235`；`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:719`、`:1139`。
 
 ### 11.2 求值密钥的预加载与缓存
 
@@ -661,7 +661,7 @@ Galois upload 只选需要的 elements；后续 preflight 增加新需求时合�
 
 Key 不属于 Runtime `ValueKind`，也不通过 Runtime Transfer/Replicate 管理；本地 cache 生命周期与 API/DeviceState 相连，没有通用逐最后使用驱逐逻辑。
 
-来源：`R/runtime/verifier.cpp:252`；`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:2503`、`:2762`、`:2789`、`:2824`；`P/src/poseidon/gpu/gpu_key.h:49`、`:95`；`P/src/poseidon/gpu/gpu_uploader.h:180`。
+来源：`R/runtime/verifier.cpp:252`；`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:2503`、`:2762`、`:2789`、`:2824`；`P/gpu/src/poseidon/gpu/gpu_key.h:49`、`:95`；`P/gpu/src/poseidon/gpu/gpu_uploader.h:180`。
 
 ### 11.3 Handler 的持久 scratch
 
@@ -674,7 +674,7 @@ Key 不属于 Runtime `ValueKind`，也不通过 Runtime Transfer/Replicate 管�
 
 这些容量复用机制存在于特定 GPU 算法内部，不是 Runtime 的 ValueStore buffer pool，也没有统一写入 OperatorSpec/RuntimePlan。逻辑 shape 下降可能保留更大 allocation。
 
-来源：`P/src/poseidon/gpu/gpu_modswitch_handler.h:95`；`P/src/poseidon/gpu/gpu_modswitch_handler.cpp:458`、`:555`；`P/src/poseidon/gpu/gpu_keyswitch_handler.cpp:933`、`:2200`；`P/src/poseidon/gpu/gpu_double_hoist.cpp:27`；`P/src/poseidon/gpu/gpu_double_hoist.h:214`。
+来源：`P/gpu/src/poseidon/gpu/gpu_modswitch_handler.h:95`；`P/gpu/src/poseidon/gpu/gpu_modswitch_handler.cpp:458`、`:555`；`P/gpu/src/poseidon/gpu/gpu_keyswitch_handler.cpp:933`、`:2200`；`P/gpu/src/poseidon/gpu/gpu_double_hoist.cpp:27`；`P/gpu/src/poseidon/gpu/gpu_double_hoist.h:214`。
 
 ### 11.4 native Boot 的常驻资源和工作区
 
@@ -688,7 +688,7 @@ native Boot 在 RuntimePlan 中仍是一条 Compute；内部中间节点、密�
 
 另一方面，decrypt_reencrypt Boot 在 Host 解密/解码/重新编码/加密；数据进出 GPU 由显式 Transfer 描述。不能把 native Boot 与 Host 模拟 Boot 的临时量、密钥和传输需求视为同一路径。
 
-来源：`P/src/poseidon/gpu/gpu_bootstrap_profile.h:19`、`:51`、`:72`；`P/src/poseidon/gpu/gpu_evaluator.h:127`、`:265`；`P/src/poseidon/gpu/gpu_plaintext.h:106`；`P/src/poseidon/runtime_api/poseidon_gpu_api.cpp:704`、`:1213`、`:1375`。
+来源：`P/gpu/src/poseidon/gpu/gpu_bootstrap_profile.h:19`、`:51`、`:72`；`P/gpu/src/poseidon/gpu/gpu_evaluator.h:127`、`:265`；`P/gpu/src/poseidon/gpu/gpu_plaintext.h:106`；`P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp:704`、`:1213`、`:1375`。
 
 ## 12. 现有“预取/释放”描述与实际落地状态
 
@@ -719,7 +719,7 @@ native Boot 在 RuntimePlan 中仍是一条 Compute；内部中间节点、密�
 
 ### 13.1 已提交 MLP 计划的一段真实数据流
 
-`P/runtime-artifacts/65536/plans/gpu/mlp-4gpu.runtime-plan.json` 的开头数据流可简写为：
+`P/artifacts/65536/plans/gpu/mlp-4gpu.runtime-plan.json` 的开头数据流可简写为：
 
 ```text
 initialization ordinal 0:
@@ -746,7 +746,7 @@ execution ordinal 244:
 
 以下从该目录 JSON 逐项计数，不是运行报告中的性能数字：
 
-| 计划，相对 `runtime-artifacts/65536/plans/` | ValueDesc 数 | 初始化 Encode | 初始化 Transfer | execution Compute | execution Transfer |
+| 计划，相对 `artifacts/65536/plans/` | ValueDesc 数 | 初始化 Encode | 初始化 Transfer | execution Compute | execution Transfer |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `cpu/mlp.runtime-plan.json` | 497 | 121 | 0 | 375 | 0 |
 | `gpu/mlp-1gpu.runtime-plan.json` | 619 | 121 | 122 | 375 | 0 |
@@ -786,7 +786,7 @@ N=65536 时：
 
 这些是**全部描述符逻辑 payload 的静态加和，不是实测峰值、最小工作集或显存预算**。它没有模拟生存期，也没有包含 RMM 保留/对齐、参数表、求值密钥、Boot workspace、内部 Rotate/Rescale intermediates、通信 staging、事件和 CPU slots。现有 store 保留所有值的行为与这些总量有关，但不能据此直接报告实际进程占用。
 
-来源：`P/runtime-artifacts/65536/plans/`；`P/runtime-artifacts/65536/profiles/`；`P/src/poseidon/gpu/gpu_ciphertext.cpp:219`；`P/src/poseidon/gpu/gpu_plaintext.cpp:125`。
+来源：`P/artifacts/65536/plans/`；`P/artifacts/65536/profiles/`；`P/gpu/src/poseidon/gpu/gpu_ciphertext.cpp:219`；`P/gpu/src/poseidon/gpu/gpu_plaintext.cpp:125`。
 
 ## 14. 已有测试、观察工具和构建入口
 
@@ -798,14 +798,14 @@ N=65536 时：
 | `R/tests/runtime_tests.cpp` | 算子元信息、Host Encode/compute、bundle 内容复用/本地 rank 加载、Mock 通信、Device workers、双向依赖和失败路径 |
 | `R/tests/runtime_plan_json_tests.cpp` | reader/schema 严格验证 |
 | `R/experiments/dacapo_plan_vec_diff.cpp` | 用 AllValuesAfterRun 对 Host 和分布式计划的 Encode/Compute/Transfer 谱系及值做差分 |
-| `P/src/poseidon/tests/runtime_api/poseidon_gpu_api_test.cpp:201` | pool 比 API 活得更久，最后 GPU value 消失后恢复旧 resource |
+| `P/tests/runtime/poseidon_gpu_api_test.cpp:201` | pool 比 API 活得更久，最后 GPU value 消失后恢复旧 resource |
 | 同文件 `:394` | H2D 可立即 posted，消费者提交不先等 payload；D2H 不提前发布 Host 值 |
 | 同文件 `:1014` | Rescale/metadata，synchronize 不释放已保留输入 |
 | 同文件 `:1170` | 求值密钥 preflight preload，Mul/Relin/Rescale/composite Rotate |
 | 同文件 `:1286` | 逻辑/物理双卡映射、Replicate、跨卡值及计算 |
-| `P/src/poseidon/tests/runtime_api/poseidon_gpu_mpi_transfer_test.cpp` | 跨 rank GPU 对象通信 |
-| `P/src/poseidon/tests/runtime_api/poseidon_gpu_mpi_runtime_e2e.cpp` | 任意多 rank GPU RuntimePlan，warmup/iterations、online 计时 |
-| `P/src/poseidon/tests/runtime_api/poseidon_gpu_bootstrap_e2e.cpp` | Native profile 构造/安装和 Runtime Boot 执行 |
+| `P/tests/runtime/poseidon_gpu_mpi_transfer_test.cpp` | 跨 rank GPU 对象通信 |
+| `P/tests/runtime/poseidon_gpu_mpi_runtime_e2e.cpp` | 任意多 rank GPU RuntimePlan，warmup/iterations、online 计时 |
+| `P/tests/runtime/poseidon_gpu_bootstrap_e2e.cpp` | Native profile 构造/安装和 Runtime Boot 执行 |
 
 表中记录测试源码的用途，不宣称本次已重新运行，也不把现有测试当作 Release/Evict/Prefetch 已通过验证的证据。
 
@@ -813,11 +813,11 @@ N=65536 时：
 
 RuntimeTiming 有 setup、initialization、online、compute/boot 和 communication post/wait 计时。异步 API 的 compute duration 是 CPU 调用/提交时间，不是该 kernel 的 GPU completion wall time。
 
-`POSEIDON_RUNTIME_TRACE` 输出按 rank 的 compute/comm_post/comm_wait CSV；`R/runtime/thread_trace.*` 记录线程 duration、等待与锁。Runner 还有 setup/warmup/online.iteration.N NVTX scopes；`P/scripts/analyze_nsys_kernel_gaps.py`、`analyze_nsight_online.py` 分析 GPU kernels、stream idle gaps 和 online 范围。
+`POSEIDON_RUNTIME_TRACE` 输出按 rank 的 compute/comm_post/comm_wait CSV；`R/runtime/thread_trace.*` 记录线程 duration、等待与锁。Runner 还有 setup/warmup/online.iteration.N NVTX scopes；`P/tools/analyze_nsys_kernel_gaps.py`、`analyze_nsight_online.py` 分析 GPU kernels、stream idle gaps 和 online 范围。
 
 RMM 测试 scope 使用 `limiting_resource_adaptor` 的已分配字节计数观察 allocation；这不是 RuntimePlan 已提供统一 value residency/peak-memory 报告。DoubleHoist 的 workspace bytes 字段同样只对应局部工作区。
 
-来源：`R/runtime/runtime.hpp:67`、`:201`；`R/runtime/thread_trace.hpp`；`P/src/poseidon/tests/runtime_api/poseidon_gpu_api_test.cpp:142`；`P/scripts/analyze_nsys_kernel_gaps.py`。
+来源：`R/runtime/runtime.hpp:67`、`:201`；`R/runtime/thread_trace.hpp`；`P/tests/runtime/poseidon_gpu_api_test.cpp:142`；`P/tools/analyze_nsys_kernel_gaps.py`。
 
 ### 14.3 构建关系
 
@@ -828,7 +828,7 @@ RMM 测试 scope 使用 `limiting_resource_adaptor` 的已分配字节计数观�
 - dacapo 是独立 MLIR/CMake 工程，普通 Poseidon 构建不编译它；当前推荐 LLVM/MLIR/Clang 18.1.8 环境。
 - GPU 的 RMM/CCCL 等依赖已由本仓库维护供离线构建；RMM 栈版本说明见 `P/third_party/README.md`，当前记录为 RMM v24.12.01。
 
-来源：`P/CMakeLists.txt:278`；`P/src/poseidon/runtime_api/CMakeLists.txt:1`；`P/src/poseidon/gpu/CMakeLists.txt:1`；`D/README.md`；`P/third_party/README.md`。
+来源：`P/CMakeLists.txt:278`；`P/runtime/src/poseidon/runtime_api/CMakeLists.txt:1`；`P/gpu/src/poseidon/gpu/CMakeLists.txt:1`；`D/README.md`；`P/third_party/README.md`。
 
 ## 15. 按模块查阅源码的索引
 
@@ -843,15 +843,15 @@ RMM 测试 scope 使用 `limiting_resource_adaptor` 的已分配字节计数观�
 | RuntimePlan / OperatorSpec | `R/runtime/plan.hpp`；`R/runtime/operator_spec.hpp`；相应 JSON reader；`R/runtime/verifier.cpp` |
 | Runtime 值/线程/通信管理 | `R/runtime/runtime.hpp` |
 | Bundle | `R/runtime/plaintext_bundle.*`；`D/lib/Dialect/CKKS/Transforms/EmitRuntimePlan.cpp` 的 PlaintextBundleWriter |
-| CPU 内存对象 | `P/src/poseidon/{ciphertext,plaintext,rns_poly}.*`；`P/src/poseidon/basics/{dynarray,memorymanager}.h`；`basics/util/{pointer,mempool}.*` |
-| CPU API | `P/src/poseidon/runtime_api/poseidon_cpu_api.*` |
-| GPU Value / API / 内部 pool / in-flight | `P/src/poseidon/runtime_api/poseidon_gpu_api.*` |
-| GPU allocation 与所有权 registry | `P/src/poseidon/gpu/gpu_memory.*` |
-| GPU layout | `P/src/poseidon/gpu/gpu_{rns_poly,ciphertext,plaintext,key}.*` |
-| GPU evaluator 和 scratch | `P/src/poseidon/gpu/gpu_evaluator.*`；`gpu_{modswitch,keyswitch,ntt,elementwise}_handler.*`；`gpu_double_hoist.*` |
-| Upload 与 native Boot setup | `P/src/poseidon/gpu/gpu_uploader.*`；`gpu_bootstrap_profile.*` |
-| 本地对象 copy 和流 | `P/src/poseidon/runtime_api/communication/{gpu_object_copy,cuda_local_transfer}.*`；`device_buffer.h` |
-| GPU MPI/NCCL | `P/src/poseidon/runtime_api/communication/nccl_mpi_transport.*` |
-| 已提交负载 | `P/runtime-artifacts/65536/` |
+| CPU 内存对象 | `P/cpu/src/poseidon/{ciphertext,plaintext,rns_poly}.*`；`P/cpu/src/poseidon/basics/{dynarray,memorymanager}.h`；`basics/util/{pointer,mempool}.*` |
+| CPU API | `P/runtime/src/poseidon/runtime_api/poseidon_cpu_api.*` |
+| GPU Value / API / 内部 pool / in-flight | `P/runtime/src/poseidon/runtime_api/poseidon_gpu_api.*` |
+| GPU allocation 与所有权 registry | `P/gpu/src/poseidon/gpu/gpu_memory.*` |
+| GPU layout | `P/gpu/src/poseidon/gpu/gpu_{rns_poly,ciphertext,plaintext,key}.*` |
+| GPU evaluator 和 scratch | `P/gpu/src/poseidon/gpu/gpu_evaluator.*`；`gpu_{modswitch,keyswitch,ntt,elementwise}_handler.*`；`gpu_double_hoist.*` |
+| Upload 与 native Boot setup | `P/gpu/src/poseidon/gpu/gpu_uploader.*`；`gpu_bootstrap_profile.*` |
+| 本地对象 copy 和流 | `P/runtime/src/poseidon/runtime_api/communication/{gpu_object_copy,cuda_local_transfer}.*`；`device_buffer.h` |
+| GPU MPI/NCCL | `P/runtime/src/poseidon/runtime_api/communication/nccl_mpi_transport.*` |
+| 已提交负载 | `P/artifacts/65536/` |
 
 本文件中的接口、示例、持有关系与限制均用于解释上表版本的现有系统。任何新内存 IR、协议扩展或调度方法都不属于本文内容。

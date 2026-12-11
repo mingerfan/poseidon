@@ -68,7 +68,7 @@ return b
 
 ## 3 GPU API 具体怎么改
 
-主要改 `src/poseidon/runtime_api/poseidon_gpu_api.cpp`。
+主要改 `runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp`。
 
 现在的 `retain_in_flight()` 会把数据放进一个持续保留的列表。把它改成按工作保存：
 
@@ -295,12 +295,12 @@ V1/V2 解析、打印和 Verifier 保持不变。协议、Schema 和 CPU/GPU 三
   运行。Mock 的异步计算也会等完各工作队列，并传播未被最终输出观察到的错误。
 
 审阅时可先看
-[`poseidon_gpu_api.cpp`](../src/poseidon/runtime_api/poseidon_gpu_api.cpp) 的
+[`poseidon_gpu_api.cpp`](../runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp) 的
 `ReadyEvent`、`retain_communication`、`collect_completed`、`drain` 和通信
 交付，再看 [`runtime.hpp`](../third_party/ckks-runtime/runtime/runtime.hpp) 的
 `finish_group`、`finish_parallel_group` 和 `run` 收尾。
 新增验证位于
-[`GPU API 测试`](../src/poseidon/tests/runtime_api/poseidon_gpu_api_test.cpp) 和
+[`GPU API 测试`](../tests/runtime/poseidon_gpu_api_test.cpp) 和
 [`Runtime 测试`](../third_party/ckks-runtime/tests/runtime_tests.cpp)。
 
 第 2 步验证记录：
@@ -340,7 +340,7 @@ V1/V2 解析、打印和 Verifier 保持不变。协议、Schema 和 CPU/GPU 三
 再看通信结果接收和并行任务编排。
 [`Release 专项测试`](../third_party/ckks-runtime/tests/runtime_release_tests.cpp)
 用明确的线程门控和弱引用检查 Runtime 的引用何时消失；
-[`GPU API 测试`](../src/poseidon/tests/runtime_api/poseidon_gpu_api_test.cpp)
+[`GPU API 测试`](../tests/runtime/poseidon_gpu_api_test.cpp)
 检查实际 GPU 工作和分配器活跃字节数。
 
 第 3 步验证记录：
@@ -407,10 +407,10 @@ V1/V2 解析、打印和 Verifier 保持不变。协议、Schema 和 CPU/GPU 三
 | Runtime 的 `runtime/json_plan_reader.cpp`、`verifier.cpp` | 识别新字段，检查明显误用 |
 | Runtime 的 `runtime/runtime.hpp` | 使用次数、Release、通信结果接收、运行结束清理 |
 | Runtime 的 `api/` 和 `tests/` | 同步修改测试后端和通信接口，补对应测试 |
-| Poseidon 的 `src/poseidon/runtime_api/poseidon_cpu_api.*`、`poseidon_gpu_api.*` | 原位入口和异步工作清理 |
-| Poseidon 的 `src/poseidon/runtime_api/communication/` | 传输完成后释放暂存数据 |
-| Poseidon 的 `src/poseidon/gpu/gpu_evaluator.h/.cpp` | GPU AddCP/SubCP/Rotate 原位入口 |
-| Poseidon 的 `src/poseidon/evaluator/evaluator_ckks_base.*`、`src/poseidon/key/keyswitch_base.*` | 将 CPU 已有的旋转原位实现接到 Runtime API |
+| Poseidon 的 `runtime/src/poseidon/runtime_api/poseidon_cpu_api.*`、`poseidon_gpu_api.*` | 原位入口和异步工作清理 |
+| Poseidon 的 `runtime/src/poseidon/runtime_api/communication/` | 传输完成后释放暂存数据 |
+| Poseidon 的 `gpu/src/poseidon/gpu/gpu_evaluator.h/.cpp` | GPU AddCP/SubCP/Rotate 原位入口 |
+| Poseidon 的 `cpu/src/poseidon/evaluator/evaluator_ckks_base.*`、`cpu/src/poseidon/key/keyswitch_base.*` | 将 CPU 已有的旋转原位实现接到 Runtime API |
 | 编译器的 `DistOps.td`、`DistDialect.cpp` | 定义 Release |
 | 编译器的 CKKS Transforms、`Passes.td`、`tools/optimizer.cpp` | 内存 Pass 和管线接入 |
 | 编译器的 `EmitRuntimePlan.cpp`、`test/runtime-plan/check.py` | 导出 V2 和验证插入结果 |

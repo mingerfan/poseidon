@@ -21,7 +21,7 @@
 
 ## 测试计划
 
-[生成器](../scripts/generate_runtime_release_smoke_plans.py) 直接生成手写小计划，
+[生成器](../compiler/drivers/generate_runtime_release_smoke_plans.py) 直接生成手写小计划，
 不依赖编译器。普通版是 RuntimePlan V1，Release 版是 V2，计算和传输相同。
 
 - `1x4`：单进程使用 GPU 0—3。
@@ -90,24 +90,24 @@
 
 ## 复现与证据
 
-本地保存的[测试脚本](../test-results/step3-188/run-remote-tests.sh) 在服务器上
+本地保存的[测试脚本](../evidence/step3-188/run-remote-tests.sh) 在服务器上
 设置现有 CUDA、MPI、NCCL 工具路径并依次执行各项检查，每项有 180 秒超时。
 在已完成构建的测试目录内运行：
 
 ```bash
 cd /home/xuming/poseidon-memory-step3-20261008
-python3 source/scripts/generate_runtime_release_smoke_plans.py --output-dir plans
+python3 source/compiler/drivers/generate_runtime_release_smoke_plans.py --output-dir plans
 bash run-remote-tests.sh all
 ```
 
 仅重跑数值矩阵和连续运行时，用 `plans-only` 代替 `all`。
 
-- [汇总 JSON](../test-results/step3-188/summary.json)
-- [Runtime CTest 日志](../test-results/step3-188/runtime-tests.log)
-- [GPU API 日志](../test-results/step3-188/results/gpu-api.log)
-- [2×2 NCCL 日志](../test-results/step3-188/results/nccl-2x2.log)
-- [2×2 Release 工作线程数值报告](../test-results/step3-188/results/2x2-release-per_device_workers.json)
-- [2×2 连续运行报告](../test-results/step3-188/results/2x2-release-repeat.json)
+- [汇总 JSON](../evidence/step3-188/summary.json)
+- [Runtime CTest 日志](../evidence/step3-188/runtime-tests.log)
+- [GPU API 日志](../evidence/step3-188/results/gpu-api.log)
+- [2×2 NCCL 日志](../evidence/step3-188/results/nccl-2x2.log)
+- [2×2 Release 工作线程数值报告](../evidence/step3-188/results/2x2-release-per_device_workers.json)
+- [2×2 连续运行报告](../evidence/step3-188/results/2x2-release-repeat.json)
 
 本次没有运行完整模型、native bootstrap 或编译器自动插入 Release，也没有
 测量四卡显存峰值或逐轮分配回收量。2×2 是单服务器四卡测试，尚未验证跨服务器

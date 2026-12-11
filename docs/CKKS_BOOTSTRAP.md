@@ -15,10 +15,10 @@ EvaluatorCkksBase::bootstrap(
 
 对应实现位于：
 
-- [`src/poseidon/evaluator/evaluator_ckks_base.h`](../src/poseidon/evaluator/evaluator_ckks_base.h)
-- [`src/poseidon/evaluator/evaluator_ckks_base.cpp`](../src/poseidon/evaluator/evaluator_ckks_base.cpp)
-- [`src/poseidon/advance/bootstrapper.h`](../src/poseidon/advance/bootstrapper.h)
-- [`src/poseidon/advance/bootstrapper.cpp`](../src/poseidon/advance/bootstrapper.cpp)
+- [`cpu/src/poseidon/evaluator/evaluator_ckks_base.h`](../cpu/src/poseidon/evaluator/evaluator_ckks_base.h)
+- [`cpu/src/poseidon/evaluator/evaluator_ckks_base.cpp`](../cpu/src/poseidon/evaluator/evaluator_ckks_base.cpp)
+- [`cpu/src/poseidon/advance/bootstrapper.h`](../cpu/src/poseidon/advance/bootstrapper.h)
+- [`cpu/src/poseidon/advance/bootstrapper.cpp`](../cpu/src/poseidon/advance/bootstrapper.cpp)
 
 双路自举保留 `BootstrapConfig` 和 `EvalModPoly` 两种参数接口；它们的参数体系、
 模数链配置和输出处理方式不同，不要混用。本文以下说明 `BootstrapConfig` 双路接口。
@@ -277,7 +277,7 @@ int main()
 仓库中可以直接运行的版本位于：
 
 ```text
-examples/ckks/test_ckks_bootstrap.cpp
+app/examples/ckks/test_ckks_bootstrap.cpp
 ```
 
 构建和运行：

@@ -27,8 +27,8 @@ head dim 128、vocab 151936，使用 Q/K head norm、RoPE 和 causal attention�
 尾部和小尺寸带 bias 的情形，直接调用正式 `linear`：
 
 ```bash
-OPENBLAS_NUM_THREADS=2 python test-results/waterline-20261013/dsl-linear-bsgs-proof.py \
-  --report test-results/waterline-20261013/dsl-linear-bsgs-production-report.json
+OPENBLAS_NUM_THREADS=2 python evidence/waterline-20261013/dsl-linear-bsgs-proof.py \
+  --report evidence/waterline-20261013/dsl-linear-bsgs-production-report.json
 ```
 
 此命令在仓库根目录运行，只验证槽布局与 dense 矩阵乘的一致性，使用合成 FP64
@@ -87,4 +87,4 @@ Rescale 在原生除模前先乘整数校正系数并同步中间 scale，避免
 不声称满足标准安全级别。Host decrypt/re-encrypt refresh 使用秘密密钥；不是原生 FHE Boot。
 这些限制须与实际完整模型运行结果一起披露。N 的调整只改变 CKKS packing/capacity，
 不改变模型尺寸、权重、token 或输出范围。最终结果与运行命令见
-[Waterline 验证记录](../../test-results/waterline-20261013/README.md)。
+[Waterline 验证记录](../../../evidence/waterline-20261013/README.md)。

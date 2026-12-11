@@ -21,7 +21,7 @@ format without additional correction data.
 cmake --build build-runtime-gpu-api-release --target poseidon_gpu_plaintext_compression_bench -j4
 OMP_NUM_THREADS=1 build-runtime-gpu-api-release/bin/poseidon_gpu_plaintext_compression_bench \
   8 1 40 30 20261012 report.json /tmp/poseidon-compression-corpus
-python scripts/benchmark_plaintext_compression.py --manifest report.json --output cpu-codecs.json
+python tools/benchmark_plaintext_compression.py --manifest report.json --output cpu-codecs.json
 ```
 
 Arguments are Q limbs, batch, scale_log2, repeats, seed, report, and dump
@@ -32,7 +32,7 @@ uint32, CPU storage is uint64; report both when interpreting codec ratios.
 The CPU script uses system Zstd levels 1/3/9 and LZ4 through ctypes, checking
 exact round trips. It measures CPU codec speeds, not GPU speeds.
 
-The optional `scripts/benchmark_nvcomp_plaintext.py` measures GPU LZ4/Zstd
+The optional `tools/benchmark_nvcomp_plaintext.py` measures GPU LZ4/Zstd
 decoding with nvCOMP and PyTorch. Install its dependencies in an isolated
 environment. It precomputes nvCOMP-native 64 KiB chunks on GPU, caches decode
 configuration, reuses output buffers, and separately measures device decode
@@ -56,7 +56,7 @@ buffers still occupy their original size. No concurrent operator-interference
 or full-model speedup is measured by these experiments.
 
 Local measurements and source references are in
-[`test-results/plaintext-compression-local-20261011/research.json`](../../../../test-results/plaintext-compression-local-20261011/research.json).
+[`evidence/plaintext-compression-local-20261011/research.json`](../../../evidence/plaintext-compression-local-20261011/research.json).
 For the dense real sigma=0.02, scale=2^40 corpus, the verified half-integer
 payload is about 120 KiB instead of 2 MiB/Q8 or 8 MiB/Q32. Whole-buffer Zstd
 and LZ4 do not reduce the dense uint32 NTT data. Periodic1024 slot input has
@@ -80,10 +80,10 @@ This is mathematical layout compression even though generic byte codecs did
 not compress the same dense NTT buffer. Reproduce the corpus check with:
 
 ```sh
-python test-results/plaintext-compression-local-20261011/verify-ntt-mirror.py \
-  --manifest test-results/plaintext-compression-local-20261011/q8-b1-run1.json \
-  --manifest test-results/plaintext-compression-local-20261011/q32-b1-run1.json \
-  --output test-results/plaintext-compression-local-20261011/ntt-mirror-verification.json
+python evidence/plaintext-compression-local-20261011/verify-ntt-mirror.py \
+  --manifest evidence/plaintext-compression-local-20261011/q8-b1-run1.json \
+  --manifest evidence/plaintext-compression-local-20261011/q32-b1-run1.json \
+  --output evidence/plaintext-compression-local-20261011/ntt-mirror-verification.json
 ```
 
 The check requires the original ignored binary dumps; its saved JSON includes
@@ -201,7 +201,7 @@ Before timing, both TileLang NTT backends must exactly match CUDA four-step
 on every coefficient for inputs including 0, 1, q-1, q-2 and independent random
 residues across all limbs and plaintexts. The full Encode checks then require
 both individual and batched TileLang modes to match canonical GPU Encode.
-`scripts/benchmark_gpu_encode.py` automatically summarizes the enabled backends.
+`tools/benchmark_gpu_encode.py` automatically summarizes the enabled backends.
 
 ## Compute/Encode interference
 
@@ -216,9 +216,9 @@ primes for HYBRID keys, scale=2^40. Only direct rotate-by-one keys are built.
 ```sh
 OMP_NUM_THREADS=1 build-runtime-gpu-api-release/bin/poseidon_gpu_encode_contention_bench \
   8 1 30 4 1 contention.json
-python3 scripts/benchmark_gpu_encode_contention.py \
+python3 tools/benchmark_gpu_encode_contention.py \
   --binary build-runtime-gpu-api-release/bin/poseidon_gpu_encode_contention_bench \
-  --output test-results/gpu-encode-contention-new --runs 3 --repeat 30 --burst 4
+  --output evidence/gpu-encode-contention-new --runs 3 --repeat 30 --burst 4
 ```
 
 Arguments: Q limb count, encode batch, samples, operator calls per sample,
@@ -266,9 +266,9 @@ Supply below the assumed demand indicates a potential stall in a real
 consumer; a low operator slowdown alone does not prove a viable pipeline.
 
 ```sh
-python3 scripts/benchmark_gpu_encode_contention.py \
+python3 tools/benchmark_gpu_encode_contention.py \
   --binary build-runtime-gpu-api-release/bin/poseidon_gpu_encode_contention_bench \
-  --output test-results/gpu-encode-demand-new --runs 3 --repeat 30 --burst 4 \
+  --output evidence/gpu-encode-demand-new --runs 3 --repeat 30 --burst 4 \
   --demand-only
 ```
 
@@ -310,13 +310,13 @@ they do not include runtime CPU FFT for dynamic activations or file I/O/cache
 misses. The production prefetch runtime is not changed.
 
 ```sh
-python3 scripts/benchmark_gpu_encode_contention.py \
+python3 tools/benchmark_gpu_encode_contention.py \
   --binary build-runtime-gpu-api-release/bin/poseidon_gpu_encode_contention_bench \
-  --output test-results/gpu-encode-cpu-fft-continuous-new \
+  --output evidence/gpu-encode-cpu-fft-continuous-new \
   --runs 3 --repeat 30 --burst 4 --compare-cpu-fft
-python3 scripts/benchmark_gpu_encode_contention.py \
+python3 tools/benchmark_gpu_encode_contention.py \
   --binary build-runtime-gpu-api-release/bin/poseidon_gpu_encode_contention_bench \
-  --output test-results/gpu-encode-cpu-fft-demand-new \
+  --output evidence/gpu-encode-cpu-fft-demand-new \
   --runs 3 --repeat 30 --burst 4 --compare-cpu-fft --demand-only
 ```
 

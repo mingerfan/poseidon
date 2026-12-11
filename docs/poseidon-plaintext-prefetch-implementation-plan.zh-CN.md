@@ -2,7 +2,7 @@
 
 **状态：实现与最终本地/188回归已通过；完整Qwen前向及数值验收受当前四卡显存占用阻塞，尚未完成。更新日期：2026-10-14。**
 
-当前提交、检查日志和未完成项见 [验证入口](../test-results/waterline-20261013/README.md)与 [覆盖审计](../test-results/waterline-20261013/waterline-coverage-audit.md)。同配置完整 HEFT 前后保持审计已通过，见验证入口；完整模型数值验收因当前四卡资源不足而尚未完成，见 [阻塞证据与恢复命令](../test-results/waterline-20261013/188-resource-blocker.md)。本文以下实施、清理和验收要求继续适用；运行中不能报告整阶段完成。
+当前提交、检查日志和未完成项见 [验证入口](../evidence/waterline-20261013/README.md)与 [覆盖审计](../evidence/waterline-20261013/waterline-coverage-audit.md)。同配置完整 HEFT 前后保持审计已通过，见验证入口；完整模型数值验收因当前四卡资源不足而尚未完成，见 [阻塞证据与恢复命令](../evidence/waterline-20261013/188-resource-blocker.md)。本文以下实施、清理和验收要求继续适用；运行中不能报告整阶段完成。
 
 本文是本阶段的实施与交接入口，取代此前的“静态分批、批末 Fence”实施要求。目标是完成简化后的 Waterline、清理被替代的旧机制，并在 `ssh 188Server` 上实际运行完整 Qwen-0.6B。算法、IR、资源约束和前进条件统一见 [Waterline 设计](poseidon-waterline-hybrid-encode-plan.zh-CN.md)；本文规定清理边界、提交方式、服务器操作和最终验收。两份文档共同构成本阶段任务，不再按 Git 历史中的旧计划继续叠加功能。
 
@@ -75,7 +75,7 @@
 
 先定位服务器已有 Qwen-0.6B checkpoint、配置、tokenizer、权重来源、构建目录和产物。最终验收使用完整目标模型及其预训练权重；明确版本、层数、词表、输入 token 和输出范围，建立对应的参考结果。不要把旧产物名字中的“24 层”直接视为与目标 checkpoint 配置相符，也不要缩层、缩词表或换合成权重后宣称完整模型通过。
 
-此前 Qwen24 实验使用合成权重、两个 token 位置、完整 LM head 和 KV 输出。这些产物可供结构回归、容量调查和复用，但不足以验收真实 Qwen-0.6B。旧记录见 [完整编译记录](../test-results/qwen24-dacapo-188-20261010/README.md)。已记录的服务器目录包括：
+此前 Qwen24 实验使用合成权重、两个 token 位置、完整 LM head 和 KV 输出。这些产物可供结构回归、容量调查和复用，但不足以验收真实 Qwen-0.6B。旧记录见 [完整编译记录](../evidence/qwen24-dacapo-188-20261010/README.md)。已记录的服务器目录包括：
 
 ```text
 /home/xuming/poseidon-qwen-dacapo-20261010-IUOMH1/artifacts/qwen24-native

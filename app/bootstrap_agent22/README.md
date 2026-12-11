@@ -78,20 +78,20 @@ export CMAKE=/opt/conda/envs/apollo/bin/cmake
 export CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 CUDA_ARCHITECTURES=70
 
 # 保留的两条 Q43/dnum4 路径。3 次热身后测量 18 次完整自举。
-./bench/bootstrap_agent22/run.sh 18 s2c-first-degree22-da3-q43-dnum4
-./bench/bootstrap_agent22/run.sh 18 s2c-first-degree22-da3-q43-dnum4-real-only
+./app/bootstrap_agent22/run.sh 18 s2c-first-degree22-da3-q43-dnum4
+./app/bootstrap_agent22/run.sh 18 s2c-first-degree22-da3-q43-dnum4-real-only
 
 # 用同一组密钥和同一份输入密文测量两条路径，分别校验并逐槽比较。
-./bench/bootstrap_agent22/run.sh 18 s2c-first-degree22-da3-q43-dnum4-real-only --compare
+./app/bootstrap_agent22/run.sh 18 s2c-first-degree22-da3-q43-dnum4-real-only --compare
 
 # 历史对照，上游 Q43/P22 的分层 P 默认阈值为 9。
-./bench/bootstrap_agent22/run.sh 18 9
+./app/bootstrap_agent22/run.sh 18 9
 
 # Step H 报告中的自举分层 P 阈值为 25，实际 P 仍受 P22 的上限约束。
-./bench/bootstrap_agent22/run.sh 18 25
+./app/bootstrap_agent22/run.sh 18 25
 
 # 峰值 Q43/P11，低层随 Q 下降选择 dnum。
-./bench/bootstrap_agent22/run.sh 18 dnum4
+./app/bootstrap_agent22/run.sh 18 dnum4
 ```
 
 A800 用 `CUDA_ARCHITECTURES=80`，RTX 4090 用 `89`。环境变量 `CMAKE`、`NVCC`、`BUILD_DIR` 和 `BUILD_JOBS` 可选。传 `--build-only` 只编译。`dnum4` 和旧全名 `s2c-first-degree22-da3-full-coefficients-q43-layered-dnum4` 都指向新命名的双支配置。省略第二个参数时使用 `9`。`9` 和 `25` 均使用 Q43/P22，按层选 P 的阈值不同。

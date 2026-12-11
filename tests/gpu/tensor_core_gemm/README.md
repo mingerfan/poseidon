@@ -1,7 +1,7 @@
 # Poseidon Tensor Core GEMM Tests
 
 This folder builds and verifies the reusable Tensor Core GEMM API added under
-`src/poseidon/gpu/gpu_tensor_core_gemm.h`.
+`gpu/src/poseidon/gpu/gpu_tensor_core_gemm.h`.
 
 ## API Layout
 
@@ -31,19 +31,19 @@ accumulators do not overflow.
 ## Build And Run
 
 ```bash
-cmake -S src/poseidon/tests/tensor_core_gemm -B src/poseidon/tests/tensor_core_gemm/build -DCMAKE_BUILD_TYPE=Release
-cmake --build src/poseidon/tests/tensor_core_gemm/build -j
-ctest --test-dir src/poseidon/tests/tensor_core_gemm/build --output-on-failure
+cmake -S tests/gpu/tensor_core_gemm -B tests/gpu/tensor_core_gemm/build -DCMAKE_BUILD_TYPE=Release
+cmake --build tests/gpu/tensor_core_gemm/build -j
+ctest --test-dir tests/gpu/tensor_core_gemm/build --output-on-failure
 ```
 
 Run the benchmark directly:
 
 ```bash
-./src/poseidon/tests/tensor_core_gemm/build/tensor_core_gemm_bench --size 256 --mode all --warmup 3 --repeat 10
+./tests/gpu/tensor_core_gemm/build/tensor_core_gemm_bench --size 256 --mode all --warmup 3 --repeat 10
 ```
 
 If CMake cannot infer a useful CUDA architecture, pass one explicitly:
 
 ```bash
-cmake -S src/poseidon/tests/tensor_core_gemm -B src/poseidon/tests/tensor_core_gemm/build -DCMAKE_CUDA_ARCHITECTURES=75
+cmake -S tests/gpu/tensor_core_gemm -B tests/gpu/tensor_core_gemm/build -DCMAKE_CUDA_ARCHITECTURES=75
 ```

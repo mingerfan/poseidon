@@ -2,7 +2,7 @@
 
 **状态：Waterline、CPU/GPU完整编码及动态选择已接通，最终回归通过；完整模型验收尚未完成，目前受四卡资源阻塞。** 更新日期：2026-10-14。
 
-已执行范围与限制见 [验证入口](../test-results/waterline-20261013/README.md)与 [覆盖审计](../test-results/waterline-20261013/waterline-coverage-audit.md)。同配置完整 HEFT 前后保持审计已通过，见验证入口；完整模型数值验收因当前四卡资源不足而尚未完成，见 [阻塞证据与恢复命令](../test-results/waterline-20261013/188-resource-blocker.md)；下述算法、IR与资源要求保持不变，不能以局部通过替代完整模型验收。
+已执行范围与限制见 [验证入口](../evidence/waterline-20261013/README.md)与 [覆盖审计](../evidence/waterline-20261013/waterline-coverage-audit.md)。同配置完整 HEFT 前后保持审计已通过，见验证入口；完整模型数值验收因当前四卡资源不足而尚未完成，见 [阻塞证据与恢复命令](../evidence/waterline-20261013/188-resource-blocker.md)；下述算法、IR与资源要求保持不变，不能以局部通过替代完整模型验收。
 
 本版明确首版边界：保持现有 HEFT 的 Encode 已就绪假设、设备分配和前台顺序，后期增加物理准备操作；runtime 按消费者完整依赖成组准入，超过水位就暂停新组，依据真实 Ready 事件执行并滚动回收。首版不增加 Encode 成本模拟、最晚启动点推导、后端比例搜索或 HEFT 反馈迭代。设计从开始就面向单机多 GPU，单卡只是最小验证配置；成本驱动的编译器协同作为后续研究。
 
@@ -311,9 +311,9 @@ on 前台请求、任务完成、资源回收:
 | 生命周期与内存估算 | [PlanRuntimeMemory.cpp](../third_party/ckks-runtime/third_party/dacapo/lib/Dialect/CKKS/Transforms/PlanRuntimeMemory.cpp)、[EstimateRuntimeMemory.cpp](../third_party/ckks-runtime/third_party/dacapo/lib/Dialect/CKKS/Transforms/EstimateRuntimeMemory.cpp) | 覆盖替代路径、在途准备、工作区和事件完成后的回收 |
 | 计划格式与校验 | [plan.hpp](../third_party/ckks-runtime/runtime/plan.hpp)、[json_plan_reader.cpp](../third_party/ckks-runtime/runtime/json_plan_reader.cpp)、[verifier.cpp](../third_party/ckks-runtime/runtime/verifier.cpp) | V4 已支持 Prepare、语义校验及 JSON/二进制 I/O；能力从后端查询，不复制每任务声明 |
 | 执行器与 CPU worker | [runtime.hpp](../third_party/ckks-runtime/runtime/runtime.hpp) | 已复用现有 worker，接入预算准入、有限在途提交、准备状态和完成回收；保持单一执行器 |
-| GPU 适配层 | [poseidon_gpu_api.cpp](../src/poseidon/runtime_api/poseidon_gpu_api.cpp) | 已接入 CPU/GPU 完整 Prepare、资源查询、工作区管理与 Ready 事件发布 |
-| 异步上传 | [cuda_local_transfer.cpp](../src/poseidon/runtime_api/communication/cuda_local_transfer.cpp) | 明确目标存储可写与数据就绪依赖，验证真实传输重叠 |
-| Encode 实现与测量 | [gpu_plaintext_encoder.cu](../src/poseidon/runtime_api/gpu_plaintext_encoder.cu) | 正式 GPU 完整编码实现；支持与测量范围以验证入口及覆盖审计为准，仍须补齐所需并发成本对照 |
+| GPU 适配层 | [poseidon_gpu_api.cpp](../runtime/src/poseidon/runtime_api/poseidon_gpu_api.cpp) | 已接入 CPU/GPU 完整 Prepare、资源查询、工作区管理与 Ready 事件发布 |
+| 异步上传 | [cuda_local_transfer.cpp](../runtime/src/poseidon/runtime_api/communication/cuda_local_transfer.cpp) | 明确目标存储可写与数据就绪依赖，验证真实传输重叠 |
+| Encode 实现与测量 | [gpu_plaintext_encoder.cu](../runtime/src/poseidon/runtime_api/gpu_plaintext_encoder.cu) | 正式 GPU 完整编码实现；支持与测量范围以验证入口及覆盖审计为准，仍须补齐所需并发成本对照 |
 
 生产 API 的 `encode_plaintext` 仍要求 Host 输出；目标设备上的准备由 `prepare_plaintext_async` 提供，已接通 CPU/GPU 两条完整路径。不能仅改变调度器队列就获得 GPU 编码路径，也不能将固定参数的实验 kernel 直接当成通用实现。
 

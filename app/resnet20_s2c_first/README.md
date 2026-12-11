@@ -40,7 +40,7 @@ logits；区间内没有逐阶段 `cudaDeviceSynchronize()`、H2D/D2H、中间�
 指定工具和构建目录，默认并行度为 2。应用是 opt-in，不改变默认 CPU/mGPU 构建。
 
 ```bash
-bash bench/resnet20_s2c_first/build.sh /tmp/poseidon_resnet20_s2c_first
+bash app/resnet20_s2c_first/build.sh /tmp/poseidon_resnet20_s2c_first
 
 # 默认性能路径：全材料常驻后的单次连续 9-block/18-bootstrap 推理
 CUDA_VISIBLE_DEVICES=0 /tmp/poseidon_resnet20_s2c_first \
@@ -48,7 +48,7 @@ CUDA_VISIBLE_DEVICES=0 /tmp/poseidon_resnet20_s2c_first \
   Doc/analysis/resnet20_joint_chain_20260911/relu_precision_fixture.txt 0
 
 # 严格验收性能日志
-python3 bench/resnet20_s2c_first/summarize_performance.py /path/to/performance.log
+python3 app/resnet20_s2c_first/summarize_performance.py /path/to/performance.log
 
 # 只检查参数、拓扑和数据契约，不分配 GPU
 /tmp/poseidon_resnet20_s2c_first --metadata-only \
@@ -371,7 +371,7 @@ CUDA_VISIBLE_DEVICES=1 POSEIDON_RELU_LEAF_FUSION=1 \
 POSEIDON_RELU_LEAF_ACCURACY_LOG=/tmp/poseidon_relu_leaf_fusion_accuracy.log \
 POSEIDON_RELU_LEAF_OFF_LOG=/tmp/poseidon_resnet20_leaf_fusion_off.log \
 POSEIDON_RELU_LEAF_ON_LOG=/tmp/poseidon_resnet20_leaf_fusion_on.log \
-python3 -m unittest discover -s bench/resnet20_s2c_first -p 'test_*.py'
+python3 -m unittest discover -s app/resnet20_s2c_first -p 'test_*.py'
 ```
 
 本次 26 项 bench 检查全部通过；其中精度日志检查会确认原有 stage guard 的 FAIL

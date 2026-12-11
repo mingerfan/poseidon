@@ -66,7 +66,7 @@ components. Native Boot resource bounds are not implemented and cause an
 explicit error. Host decrypt/re-encrypt Boot uses the secret key and is reported
 as a test refresh, with its actual semantics stated in each model result.
 Validation status and reproducible evidence are in
-[the Waterline results](test-results/waterline-20261013/README.md).
+[the Waterline results](evidence/waterline-20261013/README.md).
 
 ## Optional CKKS Runtime CPU/GPU Api
 
@@ -115,7 +115,7 @@ process managing one GPU on the first node and one process managing four GPUs
 on the second node:
 
 ```bash
-python3 scripts/generate_mpi_gpu_smoke_plan.py \
+python3 compiler/drivers/generate_mpi_gpu_smoke_plan.py \
   --output-dir build-runtime-nccl/mpi-gpu-smoke
 cmake --build build-runtime-nccl --target poseidon_gpu_mpi_plan_e2e
 mpiexec --host node0:1,node1:1 \
@@ -174,7 +174,7 @@ After collecting one or more Nsight Systems reports, compare actual GPU kernel
 execution, per-stream idle gaps, and end-to-end compute wall time with:
 
 ```bash
-python3 scripts/analyze_nsys_kernel_gaps.py \
+python3 tools/analyze_nsys_kernel_gaps.py \
   1GPU=/path/probe_1gpu.nsys-rep \
   4GPU=/path/probe_4gpu_4w.nsys-rep \
   8GPU=/path/8gpu-probe-strong.nsys-rep \
@@ -183,5 +183,5 @@ python3 scripts/analyze_nsys_kernel_gaps.py \
 
 The tool invokes `nsys export` as needed and writes a Markdown report, combined
 summary CSV files, and one per-kernel interval CSV for each input report. Run
-`python3 scripts/analyze_nsys_kernel_gaps.py --help` for anchor overrides, gap
+`python3 tools/analyze_nsys_kernel_gaps.py --help` for anchor overrides, gap
 filtering, SQLite input, and overwrite options.

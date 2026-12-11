@@ -40,30 +40,30 @@ cmake --build build-runtime-gpu-api-release --parallel \
 ## CPU
 
 ```bash
-runtime-artifacts/65536/run_cpu.sh mlp
-runtime-artifacts/65536/run_cpu.sh probe
+artifacts/65536/run_cpu.sh mlp
+artifacts/65536/run_cpu.sh probe
 ```
 
 CPU probe 很长，主要用于比较相同算子数量的 CPU/GPU 执行时间。默认报告写到
-`runtime-artifacts/65536/reports/`。也可以把第二个参数指定为其他报告路径。
+`artifacts/65536/reports/`。也可以把第二个参数指定为其他报告路径。
 
 ## 1 GPU、4 GPU 和 8 GPU
 
 ```bash
-runtime-artifacts/65536/run_1gpu.sh mlp
-runtime-artifacts/65536/run_1gpu.sh probe
-runtime-artifacts/65536/run_4gpu.sh mlp
-runtime-artifacts/65536/run_4gpu.sh probe
-runtime-artifacts/65536/run_8gpu.sh mlp
-runtime-artifacts/65536/run_8gpu.sh probe
+artifacts/65536/run_1gpu.sh mlp
+artifacts/65536/run_1gpu.sh probe
+artifacts/65536/run_4gpu.sh mlp
+artifacts/65536/run_4gpu.sh probe
+artifacts/65536/run_8gpu.sh mlp
+artifacts/65536/run_8gpu.sh probe
 ```
 
 也可以使用统一入口：
 
 ```bash
-runtime-artifacts/65536/run_gpu.sh 1 mlp
-runtime-artifacts/65536/run_gpu.sh 4 mlp
-runtime-artifacts/65536/run_gpu.sh 8 probe
+artifacts/65536/run_gpu.sh 1 mlp
+artifacts/65536/run_gpu.sh 4 mlp
+artifacts/65536/run_gpu.sh 8 probe
 ```
 
 脚本默认使用从 0 开始的 1 张、4 张或 8 张可见设备。需要选择其他物理 GPU 时，在命令
@@ -89,22 +89,22 @@ cmake -S . -B build-runtime-nccl \
 cmake --build build-runtime-nccl --parallel \
   --target poseidon_gpu_mpi_runtime_e2e
 
-mkdir -p runtime-artifacts/65536/reports
+mkdir -p artifacts/65536/reports
 
 mpiexec --host node0:1,node1:1 \
   build-runtime-nccl/bin/poseidon_gpu_mpi_runtime_e2e \
-  runtime-artifacts/65536/plans/gpu/mlp-4x4.runtime-plan.json \
-  runtime-artifacts/65536/profiles/gpu-operator-spec.json \
-  runtime-artifacts/65536/plaintext-bundle \
-  runtime-artifacts/65536/reports/4x4-mlp.json \
+  artifacts/65536/plans/gpu/mlp-4x4.runtime-plan.json \
+  artifacts/65536/profiles/gpu-operator-spec.json \
+  artifacts/65536/plaintext-bundle \
+  artifacts/65536/reports/4x4-mlp.json \
   --rank-to-node 0x1 --warmups 1 --iterations 3
 
 mpiexec --host node0:1,node1:1 \
   build-runtime-nccl/bin/poseidon_gpu_mpi_runtime_e2e \
-  runtime-artifacts/65536/plans/gpu/probe-4x4.runtime-plan.json \
-  runtime-artifacts/65536/profiles/gpu-operator-spec.json \
+  artifacts/65536/plans/gpu/probe-4x4.runtime-plan.json \
+  artifacts/65536/profiles/gpu-operator-spec.json \
   - \
-  runtime-artifacts/65536/reports/4x4-probe.json \
+  artifacts/65536/reports/4x4-probe.json \
   --rank-to-node 0x1 --warmups 1 --iterations 3
 ```
 
