@@ -182,6 +182,8 @@ Release 构建即失败；`POSEIDON_USE_SPDLOG=OFF` 不可用（`ckks_encoder.h`
 
 ### 未决事项
 
-- 分支尚未推送（本机到 GitHub 的网络不稳定）；GPU 主机验收通过后合入 `gpu-api`。
+- 分支 `refactor/directory-layout` 与 tag `before-directory-restructure` 已推送到 origin
+  （2026-12-11，经 SSH；本机 origin 的 HTTPS 地址无凭据，推送用的一次性 URL，remote 配置未改）。
+  GPU 主机验收通过后合入 `gpu-api`。
 - 13 个带未合入提交的远端分支按 §8 的方式合并：先在旧布局上合入搬家前的基线，再整体合入新布局。
 - `CLAUDE.md` 已随本提交入库；如维护者希望它不入库，删除即可，不影响其余内容。
