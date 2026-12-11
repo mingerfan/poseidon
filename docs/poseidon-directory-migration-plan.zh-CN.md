@@ -162,9 +162,13 @@ Release 构建即失败；`POSEIDON_USE_SPDLOG=OFF` 不可用（`ckks_encoder.h`
 
 ### 本机验证（CPU-only，无 CUDA）
 
-- 纯 CPU 库与 14 个示例程序在每一步后重新构建，`libposeidon_shared.so` 与基线相比只有
-  `__FILE__` 路径字符串不同；8 个抽样示例的退出码与基线一致
-  （`test_ckks_hybrid_decomp_count` 在未改动的 `6157b3f6` 上即失败，原因未查，搬后行为不变）。
+- 纯 CPU 库与 14 个示例程序在每一步后重新构建，最终状态全新构建的 `libposeidon_shared.so`
+  与基线同字节数、字符串表仅有 36 条 `__FILE__` 路径不同。
+- 最终状态 14 个示例程序逐个运行，与基线逐一对照：12 个通过；2 个在**未改动的
+  `6157b3f6` 基线二进制上即失败**、搬后行为不变（异常消息只有 `__FILE__` 路径随搬迁变化）：
+  `test_ckks_hybrid_decomp_count`（Release 下 BGV HYBRID 矩阵不匹配）、
+  `test_ckks_multiply_matrix_bsgs_multi_thread`（`numth.cpp:309` 抛出
+  `failed to find enough qualifying primes` 后 SIGABRT）。两者原因均未查，属既有问题，与迁移无关。
 - Python：`app/resnet20_s2c_first` 37 项单测通过（8 项按基线跳过）；`compiler/plan_analysis`
   9 项通过；三个 DSL 交付包 `verify_manifest.py` 全部通过（34/37/39 个文件）。
 - 静态核查：全仓库 CMake 引用的路径（除 agent22 快照内有意的一处）都能解析；`#include`
