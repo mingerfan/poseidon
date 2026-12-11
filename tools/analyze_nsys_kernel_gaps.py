@@ -15,14 +15,14 @@ Generated files:
 """
 
 # Usage:
-#   python3 scripts/analyze_nsys_kernel_gaps.py \
+#   python3 tools/analyze_nsys_kernel_gaps.py \
 #     1GPU=/path/probe_1gpu.nsys-rep \
 #     4GPU=/path/probe_4gpu_4w.nsys-rep \
 #     8GPU=/path/8gpu-probe-strong.nsys-rep \
 #     --output-dir nsys-kernel-analysis
 #
 # Re-running into the same output directory:
-#   python3 scripts/analyze_nsys_kernel_gaps.py ... \
+#   python3 tools/analyze_nsys_kernel_gaps.py ... \
 #     --output-dir nsys-kernel-analysis --force
 #
 # Optional controls:
@@ -959,13 +959,13 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  python3 scripts/analyze_nsys_kernel_gaps.py \\
+  python3 tools/analyze_nsys_kernel_gaps.py \\
     1GPU=/tmp/probe_1gpu.nsys-rep \\
     4GPU=/tmp/probe_4gpu_4w.nsys-rep \\
     8GPU=/tmp/8gpu-probe-strong.nsys-rep \\
     -o nsys-kernel-analysis
 
-  python3 scripts/analyze_nsys_kernel_gaps.py report.sqlite \\
+  python3 tools/analyze_nsys_kernel_gaps.py report.sqlite \\
     --anchor report=first-kernel --max-gap-ms 10 -o analysis
 """,
     )

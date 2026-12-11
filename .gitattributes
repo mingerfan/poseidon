@@ -1,7 +1,7 @@
 # Preserve the exact bytes of the historical experiment snapshots.
 # The delivered DSL packages are covered by dsl/.gitattributes.
-test-results/qwen-dacapo-188-20261010/** -text -whitespace
-test-results/qwen24-dacapo-188-20261010/** -text -whitespace
+evidence/qwen-dacapo-188-20261010/** -text -whitespace
+evidence/qwen24-dacapo-188-20261010/** -text -whitespace
 
 # A blank context line in a unified diff starts with a required space.
 app/bootstrap_agent22/vendor/local.patch whitespace=-blank-at-eol

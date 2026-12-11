@@ -31,8 +31,8 @@ from matplotlib.colors import TwoSlopeNorm
 
 
 ROOT = Path(__file__).resolve().parents[1]
-TRACE_DIR = ROOT / "test-results" / "nsight-direct-560ebec"
-PLAN_DIR = ROOT / "test-results" / "e2e-new-profile-e63ec18" / "artifacts"
+TRACE_DIR = ROOT / "evidence" / "nsight-direct-560ebec"
+PLAN_DIR = ROOT / "evidence" / "e2e-new-profile-e63ec18" / "artifacts"
 OUT_DIR = TRACE_DIR / "online-analysis"
 
 

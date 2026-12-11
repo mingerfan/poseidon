@@ -59,21 +59,21 @@ required_source_files=(
 )
 
 required_runtime_files=(
-    "runtime-artifacts/65536/README.md"
-    "runtime-artifacts/65536/plans/cpu/mlp.runtime-plan.json"
-    "runtime-artifacts/65536/plans/cpu/probe.runtime-plan.json"
-    "runtime-artifacts/65536/plans/gpu/mlp-1gpu.runtime-plan.json"
-    "runtime-artifacts/65536/plans/gpu/mlp-4gpu.runtime-plan.json"
-    "runtime-artifacts/65536/plans/gpu/mlp-4x4.runtime-plan.json"
-    "runtime-artifacts/65536/plans/gpu/mlp-8gpu.runtime-plan.json"
-    "runtime-artifacts/65536/plans/gpu/probe-1gpu-1999.runtime-plan.json"
-    "runtime-artifacts/65536/plans/gpu/probe-4gpu.runtime-plan.json"
-    "runtime-artifacts/65536/plans/gpu/probe-4x4.runtime-plan.json"
-    "runtime-artifacts/65536/plans/gpu/probe-8gpu-strong.runtime-plan.json"
-    "runtime-artifacts/65536/plans/gpu/probe-8gpu.runtime-plan.json"
-    "runtime-artifacts/65536/plaintext-bundle/manifest.json"
-    "runtime-artifacts/65536/profiles/cpu-operator-spec.json"
-    "runtime-artifacts/65536/profiles/gpu-operator-spec.json"
+    "artifacts/65536/README.md"
+    "artifacts/65536/plans/cpu/mlp.runtime-plan.json"
+    "artifacts/65536/plans/cpu/probe.runtime-plan.json"
+    "artifacts/65536/plans/gpu/mlp-1gpu.runtime-plan.json"
+    "artifacts/65536/plans/gpu/mlp-4gpu.runtime-plan.json"
+    "artifacts/65536/plans/gpu/mlp-4x4.runtime-plan.json"
+    "artifacts/65536/plans/gpu/mlp-8gpu.runtime-plan.json"
+    "artifacts/65536/plans/gpu/probe-1gpu-1999.runtime-plan.json"
+    "artifacts/65536/plans/gpu/probe-4gpu.runtime-plan.json"
+    "artifacts/65536/plans/gpu/probe-4x4.runtime-plan.json"
+    "artifacts/65536/plans/gpu/probe-8gpu-strong.runtime-plan.json"
+    "artifacts/65536/plans/gpu/probe-8gpu.runtime-plan.json"
+    "artifacts/65536/plaintext-bundle/manifest.json"
+    "artifacts/65536/profiles/cpu-operator-spec.json"
+    "artifacts/65536/profiles/gpu-operator-spec.json"
 )
 
 for relative_path in "${required_source_files[@]}"; do
@@ -95,7 +95,7 @@ rsync -a \
     --exclude='/.venv/' \
     --exclude='/.vscode/' \
     --exclude='/build*/' \
-    --exclude='/test-results/' \
+    --exclude='/evidence/' \
     --exclude='/thirdparty/' \
     --exclude='/third_party/cpm/cccl/' \
     --exclude='/third_party/cpm/fmt/' \
@@ -154,7 +154,7 @@ done < <(
         -path './.venv' -prune -o \
         -path './.vscode' -prune -o \
         -path './build*' -prune -o \
-        -path './test-results' -prune -o \
+        -path './evidence' -prune -o \
         -path './thirdparty' -prune -o \
         -path './third_party/ckks-runtime/third_party/dacapo/.venv' -prune -o \
         -path './third_party/ckks-runtime/third_party/dacapo/build' -prune -o \
@@ -197,7 +197,7 @@ tar -C "${staging_root}" --zstd -cf "${archive_path}" "${package_name}"
 archive_listing="${staging_root}/archive-listing.txt"
 tar --zstd -tf "${archive_path}" >"${archive_listing}"
 
-if grep -Eq '(^|/)(test-results|__pycache__)(/|$)|\.nsys-rep$|\.sqlite(-shm|-wal)?$' \
+if grep -Eq '(^|/)(evidence|__pycache__)(/|$)|\.nsys-rep$|\.sqlite(-shm|-wal)?$' \
         "${archive_listing}"; then
     echo "Archive validation failed: excluded output was included" >&2
     exit 1

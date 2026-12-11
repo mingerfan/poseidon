@@ -12,7 +12,7 @@ foreach(_rmm_thirdparty_file IN ITEMS get_spdlog.cmake get_cccl.cmake get_nvtx.c
     if(NOT EXISTS "${_rmm_thirdparty_path}")
         message(FATAL_ERROR
             "Bundled RMM is incomplete: ${_rmm_thirdparty_path} is missing. "
-            "Recreate the offline bundle with scripts/package_offline_gpu_runtime.sh.")
+            "Recreate the offline bundle with tools/package_offline_gpu_runtime.sh.")
     endif()
 endforeach()
 unset(_rmm_thirdparty_file)
