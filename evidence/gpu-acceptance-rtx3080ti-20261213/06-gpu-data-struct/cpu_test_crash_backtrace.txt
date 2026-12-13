@@ -1,0 +1,18 @@
+# test_cpu_ciphertext_generation (current tree c9712ee8): crash backtrace
+Thread 1 "test_cpu_cipher" received signal SIGSEGV, Segmentation fault.
+0x000000000021d0f0 in ?? ()
+#0  0x000000000021d0f0 in ?? ()
+#1  0x0000555555562440 in poseidon::Decryptor::~Decryptor() ()
+#2  0x000055555555bafc in main[cold] ()
+#3  0x00007ffff7857d90 in __libc_start_call_main (main=main@entry=0x55555555bde0 <main>, argc=argc@entry=1, argv=argv@entry=0x7fffffffd1a8) at ../sysdeps/nptl/libc_start_call_main.h:58
+#4  0x00007ffff7857e40 in __libc_start_main_impl (main=0x55555555bde0 <main>, argc=1, argv=0x7fffffffd1a8, init=<optimized out>, fini=<optimized out>, rtld_fini=<optimized out>, stack_end=0x7fffffffd198) at ../csu/libc-start.c:392
+#5  0x000055555555cf55 in _start ()
+# first exception thrown
+Catchpoint 1 (throw)
+Thread 1 "test_cpu_cipher" hit Catchpoint 1 (exception thrown), 0x00007ffff7c0e4a1 in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#0  0x00007ffff7c0e4a1 in __cxa_throw () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#1  0x00007ffff7e3680a in poseidon::util::MemoryPoolHeadMT::MemoryPoolHeadMT(unsigned long, bool) [clone .cold] () from <W>/build-gpu-data-struct/poseidon_build/libposeidon_shared.so
+#2  0x00007ffff7f1ab06 in poseidon::util::MemoryPoolMT::get_for_byte_count(unsigned long) () from <W>/build-gpu-data-struct/poseidon_build/libposeidon_shared.so
+#3  0x00005555555791cf in void poseidon::CKKSEncoder::encode_internal<double, void>(double const*, unsigned long, std::array<unsigned long, 4ul>, double, poseidon::Plaintext&, poseidon::MemoryPoolHandle) const ()
+#4  0x000055555557b514 in void poseidon::CKKSEncoder::encode<double, void>(std::vector<double, std::allocator<double> > const&, double, poseidon::Plaintext&, poseidon::MemoryPoolHandle) const ()
+#5  0x000055555555c230 in main ()

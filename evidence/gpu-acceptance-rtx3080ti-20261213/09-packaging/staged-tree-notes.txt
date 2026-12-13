@@ -1,0 +1,7 @@
+# what the script's rule set keeps out of and lets into the staged tree on this host (checked 2026-12-13)
+staged tree size: 139M
+excluded as intended: evidence/ .git/
+would be included although untracked/ignored here: 345 files from .idea/ .claude/ cmake-build-debug/ (4.8M)
+CMake inputs found by the script's scan: 698; missing in the staged tree: 0
+required runtime files missing in the staged tree: 0
+git-ignored compiler output the script needs: third_party/ckks-runtime/third_party/dacapo/review_artifacts/mlp/65536/{1x1-current,1x4-current,1x8,profiles} (absent)

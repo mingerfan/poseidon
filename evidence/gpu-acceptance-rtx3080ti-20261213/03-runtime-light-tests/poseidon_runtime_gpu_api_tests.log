@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-runtime-gpu
+Test project /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-runtime-gpu
+    Start 4: poseidon_runtime_gpu_api_tests
+1/1 Test #4: poseidon_runtime_gpu_api_tests ...   Passed   13.48 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =  13.48 sec

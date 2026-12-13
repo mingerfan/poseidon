@@ -1,0 +1,102 @@
+patching file CMakeLists.txt
+patching file src/poseidon/gpu/gpu_bootstrap_profile.cpp
+patching file src/poseidon/basics/util/rlwe.cpp
+patching file src/poseidon/gpu/kernels/gpu_double_hoist_kernels.cu
+CMake Warning (dev) at /home/tjj/Downloads/tangjiajian_linux_backup/.cache/JetBrains/RemoteDev/dist/3d8b36b2566c3_CLion-241.14494.229/bin/cmake/linux/x64/share/cmake-3.28/Modules/GNUInstallDirs.cmake:243 (message):
+  Unable to determine default CMAKE_INSTALL_LIBDIR directory because no
+  target architecture is known.  Please enable at least one language before
+  including GNUInstallDirs.
+Call Stack (most recent call first):
+  CMakeLists.txt:8 (include)
+This warning is for project developers.  Use -Wno-dev to suppress it.
+
+-- CROSS_COMPILE_ARRCH64: OFF
+-- The CXX compiler identification is GNU 11.4.0
+-- The C compiler identification is GNU 11.4.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Found GMP: /usr/include/x86_64-linux-gnu  
+-- AddressSanitizer disabled.
+-- Build type (CMAKE_BUILD_TYPE): Release
+-- POSEIDON_USE_CXX17: ON
+-- Install Path: /usr/local
+-- POSEIDON_BUILD_DEPS: OFF
+-- POSEIDON_USE_ZLIB: OFF
+-- POSEIDON_USE_ZSTD: OFF
+-- POSEIDON_USE_MSGSL: OFF
+-- POSEIDON_USE_INTEL_HEXL: OFF
+-- POSEIDON_USE_OPENMP: ON
+-- Found OpenMP_C: -fopenmp (found version "4.5") 
+-- Found OpenMP_CXX: -fopenmp (found version "4.5") 
+-- Found OpenMP: TRUE (found version "4.5")  
+-- POSEIDON_USE_SPDLOG: ON
+-- Found Git: /usr/bin/git (found version "2.34.1") 
+-- CPM: Adding package fmt@ (/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-agent22/source-b86184a0174e6395/third_party/rmm/../fmt)
+-- {fmt} version: 11.0.2
+-- Build type: Release
+-- CPM: Adding package spdlog@ (/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-agent22/source-b86184a0174e6395/third_party/rmm/../spdlog)
+-- Build spdlog: 1.14.1
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Build type: Release
+-- Generating install
+-- POSEIDON_USE_HARDWARE: OFF
+-- POSEIDON_BUILD_EXAMPLES: OFF
+-- POSEIDON_BUILD_BENCH: OFF
+-- POSEIDON_BUILD_CKKS_RUNTIME_API: OFF
+-- The CUDA compiler identification is NVIDIA 12.2.140
+-- Detecting CUDA compiler ABI info
+-- Detecting CUDA compiler ABI info - done
+-- Check for working CUDA compiler: /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/cuda-redist/cuda-12.2/bin/nvcc - skipped
+-- Detecting CUDA compile features
+-- Detecting CUDA compile features - done
+-- Found CUDAToolkit: /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/cuda-redist/cuda-12.2/include;/usr/include (found version "12.2.140") 
+-- RMM: RMM_LOGGING_LEVEL = 'OFF'
+CMake Warning at third_party/cpm/cpm/CPM_0.40.0.cmake:317 (message):
+  CPM: Requires a newer version of fmt (11.0.2) than currently included ().
+Call Stack (most recent call first):
+  third_party/rapids-cmake/rapids-cmake/cpm/find.cmake:193 (cpm_check_if_package_already_added)
+  third_party/rapids-cmake/rapids-cmake/cpm/fmt.cmake:66 (rapids_cpm_find)
+  third_party/rapids-cmake/rapids-cmake/cpm/spdlog.cmake:123 (rapids_cpm_fmt)
+  third_party/rmm/cmake/thirdparty/get_spdlog.cmake:19 (rapids_cpm_spdlog)
+  third_party/rmm/cmake/thirdparty/get_spdlog.cmake:26 (find_and_configure_spdlog)
+  third_party/rmm/CMakeLists.txt:76 (include)
+
+
+CMake Warning at third_party/cpm/cpm/CPM_0.40.0.cmake:317 (message):
+  CPM: Requires a newer version of spdlog (1.14.1) than currently included
+  ().
+Call Stack (most recent call first):
+  third_party/rapids-cmake/rapids-cmake/cpm/find.cmake:193 (cpm_check_if_package_already_added)
+  third_party/rapids-cmake/rapids-cmake/cpm/spdlog.cmake:127 (rapids_cpm_find)
+  third_party/rmm/cmake/thirdparty/get_spdlog.cmake:19 (rapids_cpm_spdlog)
+  third_party/rmm/cmake/thirdparty/get_spdlog.cmake:26 (find_and_configure_spdlog)
+  third_party/rmm/CMakeLists.txt:76 (include)
+
+
+-- CPM: Adding package CCCL@ (/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-agent22/source-b86184a0174e6395/third_party/rmm/../cccl)
+-- Found libcudacxx: /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-agent22/source-b86184a0174e6395/third_party/cccl/libcudacxx/lib/cmake/libcudacxx/libcudacxx-config.cmake (found suitable version "2.5.0.0", minimum required is "2.5.0.0") 
+-- Found Thrust: /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-agent22/source-b86184a0174e6395/third_party/cccl/thrust/thrust/cmake/thrust-config.cmake (found suitable exact version "2.5.0.0") 
+-- Found CUB: /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-agent22/source-b86184a0174e6395/third_party/cccl/cub/cub/cmake/cub-config.cmake (found suitable version "2.5.0.0", minimum required is "2.5.0.0") 
+-- Found CCCL: /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-agent22/source-b86184a0174e6395/third_party/cccl/lib/cmake/cccl/cccl-config.cmake (found version "2.5.0.0") 
+-- CPM: Adding package nvtx3@ (/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-agent22/source-b86184a0174e6395/third_party/rmm/../nvtx)
+-- Configuring done (2.6s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-agent22/build-b86184a0174e6395
+CMake Warning:
+  Ignoring extra path from command line:
+
+   "24"
+
+
+CMake Error: Unknown argument --parallel
+CMake Error: Run 'cmake --help' for all supported options.

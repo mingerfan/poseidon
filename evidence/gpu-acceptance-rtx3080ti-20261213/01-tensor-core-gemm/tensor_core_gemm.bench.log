@@ -1,0 +1,5 @@
+device=0 name="NVIDIA GeForce RTX 3080 Ti" sm=8.6 warmup=1 repeat=3
+m,n,k,kernel,avg_ms,effective_tops,u8_gemm_count,verify
+256,256,256,tensor_core_u8_gemm,0.777899,0.043,1,pass
+256,256,256,tensor_core_u32_low32_gemm,0.788139,0.043,10,pass
+256,256,256,cuda_core_u32_gemm,0.052192,0.643,0,pass

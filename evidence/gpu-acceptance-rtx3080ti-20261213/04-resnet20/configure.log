@@ -1,0 +1,50 @@
+-- The CXX compiler identification is GNU 11.4.0
+-- The C compiler identification is GNU 11.4.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- The CUDA compiler identification is NVIDIA 12.2.140
+-- Detecting CUDA compiler ABI info
+-- Detecting CUDA compiler ABI info - done
+-- Check for working CUDA compiler: /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/cuda-redist/cuda-12.2/bin/nvcc - skipped
+-- Detecting CUDA compile features
+-- Detecting CUDA compile features - done
+-- CROSS_COMPILE_ARRCH64: OFF
+-- Found GMP: /usr/include/x86_64-linux-gnu  
+-- AddressSanitizer disabled.
+-- Build type (CMAKE_BUILD_TYPE): Release
+-- POSEIDON_USE_CXX17: ON
+-- Install Path: /usr/local
+-- POSEIDON_BUILD_DEPS: OFF
+-- POSEIDON_USE_ZLIB: OFF
+-- POSEIDON_USE_ZSTD: OFF
+-- POSEIDON_USE_MSGSL: OFF
+-- POSEIDON_USE_INTEL_HEXL: OFF
+-- POSEIDON_USE_OPENMP: OFF
+-- POSEIDON_USE_SPDLOG: ON
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- POSEIDON_USE_HARDWARE: OFF
+-- POSEIDON_BUILD_EXAMPLES: OFF
+-- POSEIDON_BUILD_BENCH: OFF
+-- POSEIDON_BUILD_CKKS_RUNTIME_API: OFF
+-- Found CUDAToolkit: /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/cuda-redist/cuda-12.2/include;/usr/include (found version "12.2.140") 
+-- RMM: RMM_LOGGING_LEVEL = 'OFF'
+-- Found Git: /usr/bin/git (found version "2.34.1") 
+-- CPM: Adding package CCCL@ (/home/tjj/GPU-poseidon/third_party/rmm/../cccl)
+-- Found libcudacxx: /home/tjj/GPU-poseidon/third_party/cccl/libcudacxx/lib/cmake/libcudacxx/libcudacxx-config.cmake (found suitable version "2.5.0.0", minimum required is "2.5.0.0") 
+-- Found Thrust: /home/tjj/GPU-poseidon/third_party/cccl/thrust/thrust/cmake/thrust-config.cmake (found suitable exact version "2.5.0.0") 
+-- Found CUB: /home/tjj/GPU-poseidon/third_party/cccl/cub/cub/cmake/cub-config.cmake (found suitable version "2.5.0.0", minimum required is "2.5.0.0") 
+-- Found CCCL: /home/tjj/GPU-poseidon/third_party/cccl/lib/cmake/cccl/cccl-config.cmake (found version "2.5.0.0") 
+-- CPM: Adding package nvtx3@ (/home/tjj/GPU-poseidon/third_party/rmm/../nvtx)
+-- Configuring done (2.5s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-resnet20

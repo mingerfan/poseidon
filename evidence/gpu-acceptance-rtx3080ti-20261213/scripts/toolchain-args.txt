@@ -1,0 +1,9 @@
+-DCUDAToolkit_ROOT=/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/cuda-redist/cuda-12.2
+-DCUDAToolkit_ROOT_DIR=/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/cuda-redist/cuda-12.2
+-DCMAKE_CUDA_COMPILER=/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/cuda-redist/cuda-12.2/bin/nvcc
+-DCMAKE_CUDA_ARCHITECTURES=86
+-DCMAKE_PREFIX_PATH=/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/prefix
+-DFETCHCONTENT_FULLY_DISCONNECTED=ON
+-DFETCHCONTENT_UPDATES_DISCONNECTED=ON
+-DCPM_LOCAL_PACKAGES_ONLY=ON
+-DCPM_DOWNLOAD_ALL=OFF

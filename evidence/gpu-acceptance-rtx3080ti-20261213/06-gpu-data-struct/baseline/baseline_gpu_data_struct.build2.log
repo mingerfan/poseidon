@@ -1,0 +1,4 @@
+[ 97%] Built target poseidon_shared
+[ 98%] Building CXX object CMakeFiles/test_cpu_ciphertext_generation.dir/test_cpu_ciphertext_generation.cpp.o
+[100%] Linking CXX executable test_cpu_ciphertext_generation
+[100%] Built target test_cpu_ciphertext_generation

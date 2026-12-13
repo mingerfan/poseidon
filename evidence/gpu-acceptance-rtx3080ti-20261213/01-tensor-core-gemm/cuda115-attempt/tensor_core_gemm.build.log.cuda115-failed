@@ -1,0 +1,12 @@
+[ 16%] Building CUDA object CMakeFiles/poseidon_gpu_tensor_core_gemm.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_tensor_core_gemm.cu.o
+/usr/include/c++/11/bits/std_function.h:435:145: error: parameter packs not expanded with ‘...’:
+  435 |         function(_Functor&& __f)
+      |                                                                                                                                                 ^ 
+/usr/include/c++/11/bits/std_function.h:435:145: note:         ‘_ArgTypes’
+/usr/include/c++/11/bits/std_function.h:530:146: error: parameter packs not expanded with ‘...’:
+  530 |         operator=(_Functor&& __f)
+      |                                                                                                                                                  ^ 
+/usr/include/c++/11/bits/std_function.h:530:146: note:         ‘_ArgTypes’
+gmake[2]: *** [CMakeFiles/poseidon_gpu_tensor_core_gemm.dir/build.make:77: CMakeFiles/poseidon_gpu_tensor_core_gemm.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_tensor_core_gemm.cu.o] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/poseidon_gpu_tensor_core_gemm.dir/all] Error 2
+gmake: *** [Makefile:101: all] Error 2

@@ -1,0 +1,32 @@
+[ 97%] Built target poseidon_shared
+[ 98%] Building CXX object CMakeFiles/test_cpu_ciphertext_generation.dir/test_cpu_ciphertext_generation.cpp.o
+[100%] Linking CXX executable test_cpu_ciphertext_generation
+[100%] Built target test_cpu_ciphertext_generation
+[ 89%] Built target poseidon_shared
+[ 90%] Building CXX object CMakeFiles/test_gpu_data_struct_generation.dir/test_gpu_data_struct_generation.cpp.o
+[ 93%] Building CXX object CMakeFiles/test_gpu_data_struct_generation.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_key.cpp.o
+[ 93%] Building CXX object CMakeFiles/test_gpu_data_struct_generation.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_ciphertext.cpp.o
+[ 94%] Building CXX object CMakeFiles/test_gpu_data_struct_generation.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_memory.cpp.o
+[ 95%] Building CXX object CMakeFiles/test_gpu_data_struct_generation.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_parameter.cpp.o
+[ 97%] Building CXX object CMakeFiles/test_gpu_data_struct_generation.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_plaintext.cpp.o
+[ 98%] Building CXX object CMakeFiles/test_gpu_data_struct_generation.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_uploader.cpp.o
+In file included from /home/tjj/GPU-poseidon/cpu/src/poseidon/advance/homomorphic_mod.h:3,
+                 from /home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_uploader.cpp:6:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[100%] Linking CXX executable test_gpu_data_struct_generation
+/usr/bin/ld: CMakeFiles/test_gpu_data_struct_generation.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_uploader.cpp.o: in function `poseidon::gpu::GpuUploader::upload_double_hoist_galois_keys(poseidon::GaloisKeys const&, int)':
+gpu_uploader.cpp:(.text+0xac95): undefined reference to `poseidon::gpu::kernel::launch_apply_galois_ntt_poly_shard(poseidon::gpu::GpuPolyShardView const&, poseidon::gpu::GpuConstPolyShardView const&, unsigned int, unsigned long)'
+/usr/bin/ld: CMakeFiles/test_gpu_data_struct_generation.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_uploader.cpp.o: in function `poseidon::gpu::GpuUploader::upload_eval_mod_high_precision(poseidon::EvalModPoly const&, poseidon::CKKSEncoder const&, std::array<unsigned long, 4ul>, int, poseidon::gpu::GpuEvaluationKeyData*, std::array<unsigned long, 4ul>, unsigned int, poseidon::Polynomial const*, bool, unsigned int, double, double, bool, double, bool, poseidon::gpu::GpuEvalModUploadOptions const&)':
+gpu_uploader.cpp:(.text+0xd20f): undefined reference to `poseidon::gpu::make_gpu_eval_mod_basis_plan(poseidon::gpu::GpuEvalModPolynomialBasis, std::vector<unsigned int, std::allocator<unsigned int> > const&, unsigned int)'
+collect2: error: ld returned 1 exit status
+gmake[3]: *** [CMakeFiles/test_gpu_data_struct_generation.dir/build.make:199: test_gpu_data_struct_generation] Error 1
+gmake[2]: *** [CMakeFiles/Makefile2:362: CMakeFiles/test_gpu_data_struct_generation.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:369: CMakeFiles/test_gpu_data_struct_generation.dir/rule] Error 2
+gmake: *** [Makefile:192: test_gpu_data_struct_generation] Error 2

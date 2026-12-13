@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# CMake's FindCUDAToolkit (3.28.1) looks for CUPTI under ${CUDAToolkit_ROOT_DIR}/extras/CUPTI
+# after unsetting that variable; supplying it as a cache entry restores the lookup.
+# '$\{CUDAToolkit_ROOT_DIR\}' must only be appended to configure invocations: 'cmake --build'
+# has to be the first argument of a build invocation.
+for arg in "$@"; do
+    [[ "$arg" == --build ]] && exec "/home/tjj/Downloads/tangjiajian_linux_backup/.cache/JetBrains/RemoteDev/dist/3d8b36b2566c3_CLion-241.14494.229/bin/cmake/linux/x64/bin/cmake" "$@"
+done
+exec "/home/tjj/Downloads/tangjiajian_linux_backup/.cache/JetBrains/RemoteDev/dist/3d8b36b2566c3_CLion-241.14494.229/bin/cmake/linux/x64/bin/cmake" "$@" "-DCUDAToolkit_ROOT_DIR=/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/cuda-redist/cuda-12.2"

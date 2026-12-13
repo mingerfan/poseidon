@@ -1,0 +1,10 @@
+Running tests...
+Test project /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-tensor-core-gemm
+    Start 1: tensor_core_gemm_test
+1/2 Test #1: tensor_core_gemm_test ............   Passed    0.65 sec
+    Start 2: tensor_core_gemm_bench_smoke
+2/2 Test #2: tensor_core_gemm_bench_smoke .....   Passed    0.24 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.89 sec

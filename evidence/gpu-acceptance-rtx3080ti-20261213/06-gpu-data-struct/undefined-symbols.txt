@@ -1,0 +1,19 @@
+# undefined symbols when linking demo_gpu_ciphertext_add_handler: baseline (6157b3f6) vs current
+identical: 15 distinct symbols on both sides
+     23 poseidon::gpu::GpuQPCiphertextBuffer::q_component
+     14 poseidon::gpu::GpuQPCiphertextBuffer::p_component
+      8 poseidon::gpu::GpuQPCiphertextBuffer::ensure_capacity
+      6 poseidon::gpu::kernel::launch_double_hoist_add_lifted_galois_c0
+      4 poseidon::gpu::GpuQCiphertextBatchBuffer::q_component
+      4 poseidon::gpu::GpuHybridKeySwitchWorkspace::ensure_capacity
+      3 poseidon::gpu::kernel::launch_double_hoist_lift_identity
+      1 poseidon::gpu::kernel::launch_double_hoist_reduce_p_groups
+      1 poseidon::gpu::kernel::launch_double_hoist_qp_plain_mul_accumulate_groups
+      1 poseidon::gpu::kernel::launch_double_hoist_pre_rotated_keymul_batch
+      1 poseidon::gpu::kernel::launch_double_hoist_pre_rotated_giant_group_reduce
+      1 poseidon::gpu::kernel::launch_double_hoist_pre_rotated_giant_group_accumulate
+      1 poseidon::gpu::kernel::launch_double_hoist_fused_baby_keyswitch_plain_accumulate
+      1 poseidon::gpu::GpuQCiphertextBatchBuffer::ensure_capacity
+      1 poseidon::gpu::gpu_linear_transform_mode_from_environment
+# GPU library sources not in the hand-copied list of tests/gpu/gpu_data_struct/CMakeLists.txt
+gpu_bootstrap_profile.cpp gpu_double_hoist.cpp kernels/gpu_double_hoist_kernels.cu

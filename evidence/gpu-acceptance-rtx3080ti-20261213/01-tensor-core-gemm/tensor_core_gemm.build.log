@@ -1,0 +1,9 @@
+[ 16%] Building CUDA object CMakeFiles/poseidon_gpu_tensor_core_gemm.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_tensor_core_gemm.cu.o
+[ 33%] Linking CUDA static library libposeidon_gpu_tensor_core_gemm.a
+[ 33%] Built target poseidon_gpu_tensor_core_gemm
+[ 66%] Building CXX object CMakeFiles/tensor_core_gemm_test.dir/tensor_core_gemm_test.cpp.o
+[ 66%] Building CXX object CMakeFiles/tensor_core_gemm_bench.dir/tensor_core_gemm_bench.cpp.o
+[ 83%] Linking CXX executable tensor_core_gemm_test
+[ 83%] Built target tensor_core_gemm_test
+[100%] Linking CXX executable tensor_core_gemm_bench
+[100%] Built target tensor_core_gemm_bench

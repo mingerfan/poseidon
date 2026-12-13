@@ -1,0 +1,24 @@
+# commits
+61c538f7c 2026-11-26 jhgddrr Add four native S2C-first GPU bootstrap profiles
+# tests that pass an explicit hamming weight
+# call sites that rely on the default 0
+        poseidon::ParametersLiteral literal(CKKS,12,11,40,0,0,poseidon::Modulus(0),{},{},
+                                            poseidon::sec_level_type::none);
+192:        poseidon::ParametersLiteral literal(CKKS, 12, 11, 40, 0, 0, poseidon::Modulus(0), {}, {},
+51:        ParametersLiteralDefault parms(CKKS, degree, sec_level_type::tc128);
+# unconditional sampler choice
+        // Generate secret key
+        RNSIter secret_key(secret_key_.data().data(), coeff_count);
+        if (scheme == CKKS)
+        {
+            sample_poly_ternary_with_hamming(context_.random_generator()->create(), context_,
+                                             param_id, secret_key);
+        }
+        else
+        {
+# the check
+    RandomToStandardAdapter engine(prng);
+    uniform_int_distribution<uint64_t> dist(0, 2);
+    if (hamming_weight == 0 || hamming_weight > coeff_count)
+        throw std::invalid_argument("fixed secret Hamming weight requires 1 <= h <= N");
+    set_zero_poly(coeff_count, coeff_modulus_size, destination);

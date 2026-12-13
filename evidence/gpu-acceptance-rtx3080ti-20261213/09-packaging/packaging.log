@@ -1,0 +1,2 @@
+rsync: [sender] change_dir "/home/tjj/GPU-poseidon/third_party/ckks-runtime/third_party/dacapo/review_artifacts/mlp/65536" failed: No such file or directory (2)
+rsync error: some files/attrs were not transferred (see previous errors) (code 23) at main.c(1381) [sender=3.2.8]

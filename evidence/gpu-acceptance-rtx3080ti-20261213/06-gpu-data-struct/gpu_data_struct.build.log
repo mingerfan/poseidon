@@ -1,0 +1,346 @@
+[  1%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/batchencoder.cpp.o
+[  2%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/ciphertext.cpp.o
+[  3%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/ckks_encoder.cpp.o
+[  4%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/crt_context.cpp.o
+[  5%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/decryptor.cpp.o
+[  7%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/encryptor.cpp.o
+[  8%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/keygenerator.cpp.o
+[  9%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/parameters_literal.cpp.o
+[ 10%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/plaintext.cpp.o
+[ 11%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/poseidon_context.cpp.o
+[ 13%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/rns_poly.cpp.o
+[ 14%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/advance/bootstrapper.cpp.o
+[ 15%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/advance/homomorphic_dft.cpp.o
+[ 16%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/advance/homomorphic_linear_transform.cpp.o
+[ 17%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/advance/homomorphic_mod.cpp.o
+[ 19%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/advance/polynomial_evaluation.cpp.o
+[ 20%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/advance/util/chebyshev_interpolation.cpp.o
+[ 21%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/advance/util/cosine_approx.cpp.o
+[ 23%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/evaluator/evaluator_bfv_base.cpp.o
+[ 25%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/evaluator/evaluator_bgv_base.cpp.o
+[ 26%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/evaluator/evaluator_ckks_base.cpp.o
+[ 27%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/evaluator/software/evaluator_bfv_software.cpp.o
+[ 28%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/evaluator/software/evaluator_bgv_software.cpp.o
+[ 30%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/factory/poseidon_factory.cpp.o
+[ 30%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/evaluator/software/evaluator_ckks_software.cpp.o
+[ 30%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/evaluator/evaluator_base.cpp.o
+[ 32%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/key/galoiskeys.cpp.o
+[ 34%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/key/keyswitch_base.cpp.o
+[ 34%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/key/keyswitch_bv.cpp.o
+[ 35%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/key/keyswitch_ghs.cpp.o
+[ 36%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/key/keyswitch_hybrid.cpp.o
+[ 38%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/key/kswitchkeys.cpp.o
+In file included from /home/tjj/GPU-poseidon/cpu/src/poseidon/advance/util/chebyshev_interpolation.h:3,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/advance/util/chebyshev_interpolation.cpp:1:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.cpp:1:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/tjj/GPU-poseidon/cpu/src/poseidon/advance/homomorphic_mod.h:3,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/advance/homomorphic_mod.cpp:1:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[ 39%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/memorymanager.cpp.o
+[ 40%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/modulus.cpp.o
+[ 41%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/randomgen.cpp.o
+In file included from /home/tjj/GPU-poseidon/cpu/src/poseidon/advance/homomorphic_mod.h:3,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/evaluator/evaluator_ckks_base.h:4,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/evaluator/evaluator_ckks_base.cpp:1:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/tjj/GPU-poseidon/cpu/src/poseidon/advance/homomorphic_mod.h:3,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/evaluator/evaluator_ckks_base.h:4,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/advance/bootstrapper.h:5,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/advance/bootstrapper.cpp:1:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/tjj/GPU-poseidon/cpu/src/poseidon/advance/homomorphic_mod.h:3,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/evaluator/evaluator_ckks_base.h:4,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/evaluator/software/evaluator_ckks_software.h:3,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/evaluator/software/evaluator_ckks_software.cpp:1:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[ 42%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/serialization.cpp.o
+In file included from /home/tjj/GPU-poseidon/cpu/src/poseidon/advance/homomorphic_mod.h:3,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/evaluator/evaluator_ckks_base.h:4,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/evaluator/software/evaluator_ckks_software.h:3,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/factory/poseidon_factory.h:5,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/key/keyswitch_base.cpp:2:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/tjj/GPU-poseidon/cpu/src/poseidon/advance/homomorphic_mod.h:3,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/evaluator/evaluator_ckks_base.h:4,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/evaluator/software/evaluator_ckks_software.h:3,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/factory/poseidon_factory.h:5,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/keygenerator.cpp:12:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/tjj/GPU-poseidon/cpu/src/poseidon/advance/homomorphic_mod.h:3,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/evaluator/evaluator_ckks_base.h:4,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/evaluator/software/evaluator_ckks_software.h:3,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/factory/poseidon_factory.h:5,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/factory/poseidon_factory.cpp:1:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[ 44%] Building C object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/blake2b.c.o
+[ 45%] Building C object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/blake2xb.c.o
+[ 46%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/clipnormal.cpp.o
+[ 47%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/common.cpp.o
+[ 48%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/croots.cpp.o
+[ 50%] Building C object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/fips202.c.o
+[ 51%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/galois.cpp.o
+[ 52%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/globals.cpp.o
+[ 53%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/hash.cpp.o
+[ 54%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/iterator.cpp.o
+[ 55%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/mempool.cpp.o
+[ 57%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/ntt.cpp.o
+[ 59%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/numth.cpp.o
+[ 59%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/polyarithsmallmod.cpp.o
+[ 60%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/rlwe.cpp.o
+[ 61%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/rns.cpp.o
+[ 63%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/scalingvariant.cpp.o
+[ 64%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/streambuf.cpp.o
+[ 65%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/uintarith.cpp.o
+[ 66%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/uintarithmod.cpp.o
+[ 67%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/uintarithsmallmod.cpp.o
+[ 69%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/uintcore.cpp.o
+[ 70%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/ztools.cpp.o
+[ 71%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/util/debug.cpp.o
+[ 72%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/util/fft.cpp.o
+[ 73%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/util/matrix_operation.cpp.o
+[ 75%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/util/precision.cpp.o
+[ 76%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/util/random_sample.cpp.o
+[ 77%] Building CXX object poseidon_build/cpu/CMakeFiles/poseidon_shared.dir/src/poseidon/util/rns_tool_qp.cpp.o
+[ 78%] Linking CXX shared library ../libposeidon_shared.so
+[ 78%] Built target poseidon_shared
+[ 79%] Building CXX object CMakeFiles/demo_gpu_ciphertext_add_handler.dir/demo_gpu_ciphertext_add_handler.cpp.o
+[ 82%] Building CXX object CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_key.cpp.o
+[ 82%] Building CXX object CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_ciphertext.cpp.o
+[ 83%] Building CXX object CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_memory.cpp.o
+[ 84%] Building CXX object CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_parameter.cpp.o
+[ 85%] Building CXX object CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_plaintext.cpp.o
+[ 86%] Building CXX object CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_uploader.cpp.o
+[ 88%] Building CXX object CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_evaluator.cpp.o
+[ 89%] Building CXX object CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_elementwise_handler.cpp.o
+[ 90%] Building CXX object CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_keyswitch_handler.cpp.o
+[ 91%] Building CXX object CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_modswitch_handler.cpp.o
+[ 92%] Building CXX object CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_ntt_handler.cpp.o
+[ 94%] Building CUDA object CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_tensor_core_gemm.cu.o
+[ 95%] Building CUDA object CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/kernels/gpu_elementwise_kernels.cu.o
+[ 96%] Building CUDA object CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/kernels/gpu_keyswitch_kernels.cu.o
+[ 97%] Building CUDA object CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/kernels/gpu_ntt_kernels.cu.o
+[ 98%] Building CUDA object CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/kernels/gpu_rescale_kernels.cu.o
+/home/tjj/GPU-poseidon/cpu/src/poseidon/util/exception.h(23): warning #815-D: type qualifier on return type is meaningless
+      const uint32_t GetLineNum() const { return line_num_; }
+      ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/home/tjj/GPU-poseidon/cpu/src/poseidon/util/exception.h(23): warning #815-D: type qualifier on return type is meaningless
+      const uint32_t GetLineNum() const { return line_num_; }
+      ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/home/tjj/GPU-poseidon/cpu/src/poseidon/util/exception.h(23): warning #815-D: type qualifier on return type is meaningless
+      const uint32_t GetLineNum() const { return line_num_; }
+      ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/home/tjj/GPU-poseidon/cpu/src/poseidon/util/exception.h(23): warning #815-D: type qualifier on return type is meaningless
+      const uint32_t GetLineNum() const { return line_num_; }
+      ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+In file included from /home/tjj/GPU-poseidon/cpu/src/poseidon/advance/homomorphic_mod.h:3,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/evaluator/evaluator_ckks_base.h:4,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/evaluator/software/evaluator_ckks_software.h:3,
+                 from /home/tjj/GPU-poseidon/cpu/src/poseidon/factory/poseidon_factory.h:5,
+                 from /home/tjj/GPU-poseidon/tests/gpu/gpu_data_struct/demo_gpu_ciphertext_add_handler.cpp:5:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /home/tjj/GPU-poseidon/cpu/src/poseidon/advance/homomorphic_mod.h:3,
+                 from /home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_uploader.cpp:6:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/home/tjj/GPU-poseidon/cpu/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/tjj/GPU-poseidon/cpu/src/poseidon/util/exception.h(23): warning #815-D: type qualifier on return type is meaningless
+      const uint32_t GetLineNum() const { return line_num_; }
+      ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/home/tjj/GPU-poseidon/cpu/src/poseidon/util/exception.h(23): warning #815-D: type qualifier on return type is meaningless
+      const uint32_t GetLineNum() const { return line_num_; }
+      ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/home/tjj/GPU-poseidon/cpu/src/poseidon/util/exception.h(23): warning #815-D: type qualifier on return type is meaningless
+      const uint32_t GetLineNum() const { return line_num_; }
+      ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+/home/tjj/GPU-poseidon/cpu/src/poseidon/util/exception.h(23): warning #815-D: type qualifier on return type is meaningless
+      const uint32_t GetLineNum() const { return line_num_; }
+      ^
+
+Remark: The warnings can be suppressed with "-diag-suppress <warning-number>"
+
+ptxas warning : Value of minnctapersm for entry _ZN8poseidon3gpu6kernel51_GLOBAL__N__8e6a0462_18_gpu_ntt_kernels_cu_e43b2fd464forward_ntt_cheddar_qp_active_phase2_mul_accumulate_65536_kernelEPjS3_S3_S3_S3_S3_PKjS5_S5_S5_S5_S5_PKmS5_mmmmb is out of range. minnctapersm will be ignored
+[100%] Linking CXX executable demo_gpu_ciphertext_add_handler
+/usr/bin/ld: CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_evaluator.cpp.o: in function `poseidon::gpu::GpuEvaluator::conjugate_pre_rotated(poseidon::gpu::GpuCiphertextData const&, poseidon::gpu::GpuEvaluationKeyData const&, poseidon::gpu::GpuDoubleHoistWorkspace&, poseidon::gpu::GpuCiphertextData&) const':
+gpu_evaluator.cpp:(.text+0x96b7): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::ensure_capacity(int, unsigned long, unsigned long, unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x97b2): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x97c9): undefined reference to `poseidon::gpu::kernel::launch_double_hoist_add_lifted_galois_c0(unsigned int*, unsigned int const*, unsigned int, poseidon::gpu::GpuParameterShard const&, unsigned long)'
+/usr/bin/ld: CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_evaluator.cpp.o: in function `poseidon::gpu::GpuEvaluator::rotate_many_hoisted(poseidon::gpu::GpuCiphertextData const&, std::vector<int, std::allocator<int> > const&, poseidon::gpu::GpuEvaluationKeyData const&, poseidon::gpu::GpuDoubleHoistWorkspace&, std::vector<poseidon::gpu::GpuCiphertextData, std::allocator<poseidon::gpu::GpuCiphertextData> >&) const':
+gpu_evaluator.cpp:(.text+0xb2c6): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::ensure_capacity(int, unsigned long, unsigned long, unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0xb3ed): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0xb409): undefined reference to `poseidon::gpu::kernel::launch_double_hoist_add_lifted_galois_c0(unsigned int*, unsigned int const*, unsigned int, poseidon::gpu::GpuParameterShard const&, unsigned long)'
+/usr/bin/ld: CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_evaluator.cpp.o: in function `poseidon::gpu::GpuEvaluator::rotate(poseidon::gpu::GpuCiphertextData const&, int, poseidon::gpu::GpuEvaluationKeyData const&, poseidon::gpu::GpuCiphertextData&) const':
+gpu_evaluator.cpp:(.text+0xc4ea): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::ensure_capacity(int, unsigned long, unsigned long, unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0xc5fa): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0xc611): undefined reference to `poseidon::gpu::kernel::launch_double_hoist_add_lifted_galois_c0(unsigned int*, unsigned int const*, unsigned int, poseidon::gpu::GpuParameterShard const&, unsigned long)'
+/usr/bin/ld: CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_evaluator.cpp.o: in function `poseidon::gpu::GpuEvaluator::rotate_inplace(poseidon::gpu::GpuCiphertextData&, int, poseidon::gpu::GpuEvaluationKeyData const&, poseidon::gpu::GpuRotateWorkspace&) const':
+gpu_evaluator.cpp:(.text+0xca65): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::ensure_capacity(int, unsigned long, unsigned long, unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0xcb6e): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0xcb8a): undefined reference to `poseidon::gpu::kernel::launch_double_hoist_add_lifted_galois_c0(unsigned int*, unsigned int const*, unsigned int, poseidon::gpu::GpuParameterShard const&, unsigned long)'
+/usr/bin/ld: CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_evaluator.cpp.o: in function `poseidon::gpu::GpuEvaluator::multiply_by_diag_matrix_bsgs_double_hoist(poseidon::gpu::GpuCiphertextData const&, poseidon::gpu::GpuMatrixPlainQP const&, poseidon::gpu::GpuEvaluationKeyData const&, unsigned int, poseidon::gpu::GpuDoubleHoistWorkspace&, poseidon::gpu::GpuCiphertextData&) const':
+gpu_evaluator.cpp:(.text+0x15fdd): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::ensure_capacity(int, unsigned long, unsigned long, unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x1656e): undefined reference to `poseidon::gpu::kernel::launch_double_hoist_fused_baby_keyswitch_plain_accumulate(unsigned int*, unsigned int*, unsigned int const*, unsigned int const*, unsigned int const*, unsigned int const*, unsigned int const*, unsigned int const*, unsigned int const*, unsigned int const* const*, unsigned int const* const*, unsigned int const* const*, unsigned int const* const*, unsigned int const* const*, unsigned int const* const*, unsigned int const*, unsigned long, unsigned long, unsigned long, unsigned long, unsigned long, poseidon::gpu::GpuParameterShard const&, unsigned long, bool, bool)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x166e6): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::ensure_capacity(int, unsigned long, unsigned long, unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x1680c): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x1682c): undefined reference to `poseidon::gpu::kernel::launch_double_hoist_add_lifted_galois_c0(unsigned int*, unsigned int const*, unsigned int, poseidon::gpu::GpuParameterShard const&, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x1693c): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::p_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x16956): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::p_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x1696c): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x16983): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x169c1): undefined reference to `poseidon::gpu::kernel::launch_double_hoist_lift_identity(unsigned int*, unsigned int*, unsigned int*, unsigned int*, unsigned int const*, unsigned int const*, poseidon::gpu::GpuParameterShard const&, unsigned long, bool)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x16a71): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::ensure_capacity(int, unsigned long, unsigned long, unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x16b99): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::p_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x16bb4): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::p_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x16bcb): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x16be3): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x16c1c): undefined reference to `poseidon::gpu::kernel::launch_double_hoist_lift_identity(unsigned int*, unsigned int*, unsigned int*, unsigned int*, unsigned int const*, unsigned int const*, poseidon::gpu::GpuParameterShard const&, unsigned long, bool)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x16c4f): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x16c6f): undefined reference to `poseidon::gpu::kernel::launch_double_hoist_add_lifted_galois_c0(unsigned int*, unsigned int const*, unsigned int, poseidon::gpu::GpuParameterShard const&, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x16d19): undefined reference to `poseidon::gpu::kernel::launch_double_hoist_qp_plain_mul_accumulate_groups(unsigned int*, unsigned int*, unsigned int const*, unsigned int const*, unsigned int const* const*, unsigned int const* const*, unsigned int const*, unsigned int const*, unsigned int const*, unsigned long, unsigned long, unsigned long, unsigned long, poseidon::gpu::GpuParameterShard const&, unsigned long, bool, bool)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x17613): undefined reference to `poseidon::gpu::GpuQCiphertextBatchBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x17869): undefined reference to `poseidon::gpu::GpuQCiphertextBatchBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x17ad0): undefined reference to `poseidon::gpu::GpuQCiphertextBatchBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x17aef): undefined reference to `poseidon::gpu::GpuQCiphertextBatchBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x17b0a): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::p_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x17b26): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::p_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x17b45): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x17b61): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x17b9a): undefined reference to `poseidon::gpu::kernel::launch_double_hoist_lift_identity(unsigned int*, unsigned int*, unsigned int*, unsigned int*, unsigned int const*, unsigned int const*, poseidon::gpu::GpuParameterShard const&, unsigned long, bool)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x17c39): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::ensure_capacity(int, unsigned long, unsigned long, unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x17ca0): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::p_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x17cb3): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::p_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x17cd0): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x17ce3): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x17d51): undefined reference to `poseidon::gpu::kernel::launch_double_hoist_pre_rotated_giant_group_accumulate(unsigned int*, unsigned int*, unsigned int*, unsigned int*, unsigned int const*, unsigned long, unsigned int const* const*, unsigned int const* const*, unsigned int const*, unsigned int const*, unsigned int const*, unsigned int const* const*, unsigned int const* const*, unsigned int const* const*, unsigned int const* const*, unsigned long, unsigned long, unsigned long, poseidon::gpu::GpuParameterShard const&, unsigned long)'
+/usr/bin/ld: gpu_evaluator.cpp:(.text+0x1805c): undefined reference to `poseidon::gpu::kernel::launch_double_hoist_pre_rotated_giant_group_reduce(unsigned int*, unsigned int*, unsigned int const*, unsigned int const* const*, unsigned int const* const*, unsigned int const*, unsigned int const*, unsigned int const*, unsigned int const* const*, unsigned int const* const*, unsigned int const* const*, unsigned int const* const*, unsigned long, unsigned long, unsigned long, poseidon::gpu::GpuParameterShard const&, unsigned long)'
+/usr/bin/ld: CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_evaluator.cpp.o: in function `poseidon::gpu::GpuEvaluator::bootstrap(poseidon::gpu::GpuCiphertextData const&, poseidon::gpu::GpuBootstrapData const&, poseidon::gpu::GpuEvaluationKeyData const&, poseidon::gpu::GpuEvaluationKeyData const&, poseidon::gpu::GpuBootstrapWorkspace&, poseidon::gpu::GpuCiphertextData&) const':
+gpu_evaluator.cpp:(.text+0x1e423): undefined reference to `poseidon::gpu::gpu_linear_transform_mode_from_environment(poseidon::gpu::GpuLinearTransformMode)'
+/usr/bin/ld: CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_keyswitch_handler.cpp.o: in function `poseidon::gpu::GpuKeySwitchHandler::keyswitch_multsum_no_moddown(poseidon::gpu::GpuHoistedDecomposition const&, unsigned int, poseidon::gpu::GpuConstEvaluationKeyView const&, poseidon::gpu::GpuEvaluationKeyData const&, unsigned long, poseidon::gpu::GpuQPCiphertextBuffer&, unsigned long, bool, poseidon::gpu::GpuLevelInfo const&, poseidon::gpu::GpuHybridKeySwitchWorkspace&, unsigned int const*) const':
+gpu_keyswitch_handler.cpp:(.text+0x180a): undefined reference to `poseidon::gpu::GpuHybridKeySwitchWorkspace::ensure_capacity(int, unsigned long, unsigned long, unsigned long)'
+/usr/bin/ld: gpu_keyswitch_handler.cpp:(.text+0x1937): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::p_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_keyswitch_handler.cpp:(.text+0x194f): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_keyswitch_handler.cpp:(.text+0x1960): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::p_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_keyswitch_handler.cpp:(.text+0x1975): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_keyswitch_handler.cpp:(.text+0x19ce): undefined reference to `poseidon::gpu::kernel::launch_double_hoist_pre_rotated_keymul_batch(unsigned int*, unsigned int*, unsigned int*, unsigned int*, unsigned int const*, unsigned int const*, unsigned int const* const*, unsigned int const* const*, unsigned int const* const*, unsigned int const* const*, unsigned long, unsigned int, bool, unsigned int const*, poseidon::gpu::GpuParameterShard const&, unsigned long)'
+/usr/bin/ld: gpu_keyswitch_handler.cpp:(.text+0x1d01): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::p_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_keyswitch_handler.cpp:(.text+0x1d19): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_keyswitch_handler.cpp:(.text+0x1d2a): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::p_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_keyswitch_handler.cpp:(.text+0x1d3f): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_keyswitch_handler.cpp.o: in function `poseidon::gpu::GpuKeySwitchHandler::moddown_qp_ciphertext_to_q(poseidon::gpu::GpuQPCiphertextBuffer&, unsigned long, poseidon::gpu::GpuCiphertextData&, poseidon::gpu::GpuCiphertextMeta const&, poseidon::gpu::GpuLevelInfo const&, poseidon::gpu::GpuHybridKeySwitchWorkspace&) const':
+gpu_keyswitch_handler.cpp:(.text+0x1fda): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_keyswitch_handler.cpp:(.text+0x204e): undefined reference to `poseidon::gpu::GpuHybridKeySwitchWorkspace::ensure_capacity(int, unsigned long, unsigned long, unsigned long)'
+/usr/bin/ld: gpu_keyswitch_handler.cpp:(.text+0x23bd): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::p_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_keyswitch_handler.cpp:(.text+0x2415): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::p_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_keyswitch_handler.cpp:(.text+0x24c6): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_keyswitch_handler.cpp:(.text+0x24da): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_keyswitch_handler.cpp.o: in function `poseidon::gpu::GpuKeySwitchHandler::hoist_decompose_modup_ntt(poseidon::gpu::GpuConstRNSPolyView const&, poseidon::gpu::GpuLevelInfo const&, poseidon::gpu::GpuHoistedDecomposition&, poseidon::gpu::GpuHybridKeySwitchWorkspace&, unsigned int const*) const':
+gpu_keyswitch_handler.cpp:(.text+0x4a8d): undefined reference to `poseidon::gpu::GpuHybridKeySwitchWorkspace::ensure_capacity(int, unsigned long, unsigned long, unsigned long)'
+/usr/bin/ld: CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_keyswitch_handler.cpp.o: in function `poseidon::gpu::GpuKeySwitchHandler::moddown_qp_ciphertext_batch_to_q(poseidon::gpu::GpuQPCiphertextBuffer&, unsigned long, poseidon::gpu::GpuQCiphertextBatchBuffer&, poseidon::gpu::GpuLevelInfo const&, poseidon::gpu::DeviceVector<unsigned int>&, poseidon::gpu::DeviceVector<unsigned int>&) const':
+gpu_keyswitch_handler.cpp:(.text+0x58a7): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_keyswitch_handler.cpp:(.text+0x5916): undefined reference to `poseidon::gpu::GpuQCiphertextBatchBuffer::ensure_capacity(int, unsigned long, unsigned long, unsigned long)'
+/usr/bin/ld: CMakeFiles/demo_gpu_ciphertext_add_handler.dir/home/tjj/GPU-poseidon/gpu/src/poseidon/gpu/gpu_keyswitch_handler.cpp.o: in function `poseidon::gpu::GpuKeySwitchHandler::moddown_qp_groups_to_q(poseidon::gpu::GpuQPCiphertextBuffer&, unsigned long, poseidon::gpu::DeviceVector<unsigned int>&, poseidon::gpu::GpuCiphertextData&, poseidon::gpu::GpuCiphertextMeta const&, poseidon::gpu::GpuLevelInfo const&, poseidon::gpu::GpuHybridKeySwitchWorkspace&) const':
+gpu_keyswitch_handler.cpp:(.text+0x5cc4): undefined reference to `poseidon::gpu::GpuQPCiphertextBuffer::q_component(unsigned long, unsigned long)'
+/usr/bin/ld: gpu_keyswitch_handler.cpp:(.text+0x5d33): undefined reference to `poseidon::gpu::GpuHybridKeySwitchWorkspace::ensure_capacity(int, unsigned long, unsigned long, unsigned long)'
+/usr/bin/ld: gpu_keyswitch_handler.cpp:(.text+0x5d82): undefined reference to `poseidon::gpu::kernel::launch_double_hoist_reduce_p_groups(unsigned int*, unsigned int*, unsigned int const*, unsigned long, poseidon::gpu::GpuParameterShard const&, unsigned long)'
+collect2: error: ld returned 1 exit status
+gmake[3]: *** [CMakeFiles/demo_gpu_ciphertext_add_handler.dir/build.make:364: demo_gpu_ciphertext_add_handler] Error 1
+gmake[2]: *** [CMakeFiles/Makefile2:388: CMakeFiles/demo_gpu_ciphertext_add_handler.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:395: CMakeFiles/demo_gpu_ciphertext_add_handler.dir/rule] Error 2
+gmake: *** [Makefile:205: demo_gpu_ciphertext_add_handler] Error 2

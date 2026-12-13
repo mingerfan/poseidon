@@ -117,6 +117,11 @@ bash tests/gpu/bootstrapping/run.sh       # DO NOT expect this to work: target t
 exists on this branch (`docs/gpu-bootstrap-migration.md:92`). Use `poseidon_runtime_gpu_bootstrap_e2e`
 instead. The bootstrapping dir is still useful as the *configure entry point* for the ResNet20 app.
 
+`tests/gpu/gpu_data_struct` compiles a hand-copied list of 16 GPU library sources into its programs, but
+the library has 19 (`gpu_bootstrap_profile.cpp`, `gpu_double_hoist.cpp`, `kernels/gpu_double_hoist_kernels.cu`
+are missing), so `demo_gpu_ciphertext_add_handler` and `test_gpu_data_struct_generation` fail to link on
+this branch (pre-existing; the fix is to link `poseidon::gpu` instead).
+
 ### Applications
 
 ```bash
@@ -127,9 +132,11 @@ CUDA_VISIBLE_DEVICES=0 /tmp/poseidon_resnet20_s2c_first --unsafe-performance-onl
   Doc/analysis/resnet20_joint_chain_20260911/relu_precision_fixture.txt 0
 python3 app/resnet20_s2c_first/summarize_performance.py /path/to/performance.log   # fail-closed log validator
 
-# agent22 S2C-first bootstrap bench (extracts vendored snapshot, builds agent22_bootstrap, execs it)
-export CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 CUDA_ARCHITECTURES=70
-./app/bootstrap_agent22/run.sh 18 s2c-first-degree22-da3-q43-dnum4     # --build-only to just compile
+# agent22 S2C-first bootstrap bench (extracts vendored snapshot, builds agent22_bootstrap, execs it).
+# The run reserves a 17,664 MiB RMM pool. It is skipped ONLY when --build-only is the FIRST argument;
+# `run.sh 18 <profile> --build-only` does NOT skip it.
+./app/bootstrap_agent22/run.sh --build-only
+./app/bootstrap_agent22/run.sh 18 s2c-first-degree22-da3-q43-dnum4
 ```
 
 ## Tests
@@ -163,6 +170,15 @@ python3 -m unittest discover -s app/resnet20_s2c_first -p 'test_*.py'   # must r
 python3 compiler/plan_analysis/test_estimate_runtime_plan_memory.py
 ```
 Some resnet20 tests only run against real GPU logs when `POSEIDON_RELU_*_LOG` / `POSEIDON_CONV_BATCH_*_LOG` env vars point at them; otherwise they skip.
+
+**Known failures that predate the directory move (reproduced on `before-directory-restructure`):**
+since commit `61c538f7c` (2026-11-26) `KeyGenerator` samples every CKKS secret with the fixed-Hamming-weight
+sampler and throws `fixed secret Hamming weight requires 1 <= h <= N` when the context's weight is the default
+0. That breaks `poseidon_runtime_gpu_scalar_tests`, `poseidon_runtime_gpu_prepare_oom_tests`, and every
+end-to-end runner whose context comes from an OperatorSpec (`poseidon_runtime_{cpu,gpu}_mlp_e2e`, the plan and
+Qwen runners), so the committed `artifacts/65536` plans cannot be run as they are. Only
+`tests/runtime/poseidon_gpu_api_test.cpp` and `poseidon_gpu_bootstrap_e2e.cpp` pass a weight (192).
+Evidence: `evidence/gpu-acceptance-rtx3080ti-20261213/`.
 
 **Fixed per-runner tolerances (do not loosen):** qwen e2e `atol=0.001, rtol=0.0001` (the fixture must declare exactly these); MLP GPU `0.1 / 6e-3`; MLP CPU `1e-4 / 1e-6`; plan e2e `5e-3`; MPI plan e2e `1e-4`; bootstrap e2e `3e-3` (migration-doc regression gate maxabs ≤ `1e-3` over all 32768 slots).
 
@@ -306,8 +322,14 @@ recorded in reports. GPU tests set their own small pool caps.
 
 - `third_party/ckks-runtime` must be initialized (`git submodule update --init --recursive third_party/ckks-runtime`)
   before anything under `runtime/` can build.
-- Local dev box is CPU-only (no `nvcc`, driver, MPI, nsys, or pytest); CLion syncs it to a remote GPU host.
-  Check `nvcc --version` / `nvidia-smi` before attempting any GPU build, and do not report GPU results you did not run.
+- Local dev box (host `sthl`) has one RTX 3080 Ti (12 GB, sm_86) since 2026-12-13, no MPI, nsys or pytest.
+  The system `nvcc` is CUDA 11.5 and cannot compile this repo with the installed g++ 11.4; a user-space CUDA
+  12.2.2 (NVIDIA redist) plus CMake 3.28.1 works. A working environment file, toolchain arguments and the
+  two pitfalls (`CUDACXX` must be exported; `CUDA::cupti` needs `-DCUDAToolkit_ROOT_DIR=<prefix>` as a cache
+  entry under CMake 3.28.1) are in `evidence/gpu-acceptance-rtx3080ti-20261213/scripts/`. Check
+  `nvidia-smi` before a GPU build, and do not report GPU results you did not run.
+- The ResNet20 full run, the agent22 benchmark and the bootstrap e2e tests need 17–31 GiB of VRAM; they do
+  not fit a 12 GB card. The maintainers asked not to run them there.
 - Do not alter whitespace in `runtime/src/poseidon/runtime_api/s2c/native.patch` or
   `app/bootstrap_agent22/vendor/local.patch` (unified diffs need their context-line spaces; `.gitattributes`
   protects them). The delivered DSL packages under `dsl/models/qwen2.5/` and the two qwen evidence snapshots are

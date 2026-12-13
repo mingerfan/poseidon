@@ -1,0 +1,3 @@
+# A: baseline before-directory-restructure (6157b3f6), library built from the old layout
+throws: fixed secret Hamming weight requires 1 <= h <= N
+exit=3

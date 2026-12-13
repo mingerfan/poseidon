@@ -1,0 +1,200 @@
+[  0%] Building CXX object ckks-runtime/CMakeFiles/ckks_runtime_core.dir/runtime/plan.cpp.o
+[  1%] Building CXX object ckks-runtime/CMakeFiles/ckks_runtime_core.dir/runtime/verifier.cpp.o
+[  3%] Building CXX object ckks-runtime/CMakeFiles/ckks_runtime_core.dir/runtime/plaintext_bundle.cpp.o
+[  4%] Building CXX object ckks-runtime/CMakeFiles/ckks_runtime_core.dir/runtime/thread_trace.cpp.o
+[  4%] Building CXX object ckks-runtime/CMakeFiles/ckks_runtime_core.dir/runtime/utils/sha256.cpp.o
+[  6%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/batchencoder.cpp.o
+[  8%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/ciphertext.cpp.o
+[  8%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/ckks_encoder.cpp.o
+[  9%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/crt_context.cpp.o
+[ 11%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/decryptor.cpp.o
+[ 13%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/encryptor.cpp.o
+[ 13%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/keygenerator.cpp.o
+[ 14%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/parameters_literal.cpp.o
+[ 18%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/poseidon_context.cpp.o
+[ 18%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/rns_poly.cpp.o
+[ 18%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/plaintext.cpp.o
+[ 21%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/advance/homomorphic_dft.cpp.o
+[ 21%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/advance/bootstrapper.cpp.o
+[ 22%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/advance/homomorphic_linear_transform.cpp.o
+[ 22%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/advance/homomorphic_mod.cpp.o
+[ 24%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/advance/polynomial_evaluation.cpp.o
+[ 27%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/advance/util/cosine_approx.cpp.o
+[ 27%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/evaluator/evaluator_base.cpp.o
+[ 27%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/advance/util/chebyshev_interpolation.cpp.o
+[ 29%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/evaluator/evaluator_bfv_base.cpp.o
+[ 31%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/evaluator/evaluator_bgv_base.cpp.o
+[ 32%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/evaluator/evaluator_ckks_base.cpp.o
+[ 32%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/evaluator/software/evaluator_bfv_software.cpp.o
+[ 36%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/evaluator/software/evaluator_ckks_software.cpp.o
+[ 36%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/evaluator/software/evaluator_bgv_software.cpp.o
+[ 37%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/factory/poseidon_factory.cpp.o
+[ 37%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/key/galoiskeys.cpp.o
+In file included from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/util/chebyshev_interpolation.h:3,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/util/chebyshev_interpolation.cpp:1:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.cpp:1:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/homomorphic_mod.h:3,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/homomorphic_mod.cpp:1:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[ 39%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/key/keyswitch_base.cpp.o
+[ 40%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/key/keyswitch_bv.cpp.o
+[ 42%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/key/keyswitch_ghs.cpp.o
+[ 42%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/key/keyswitch_hybrid.cpp.o
+[ 44%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/key/kswitchkeys.cpp.o
+In file included from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/homomorphic_mod.h:3,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/evaluator/evaluator_ckks_base.h:4,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/evaluator/software/evaluator_ckks_software.h:3,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/evaluator/software/evaluator_ckks_software.cpp:1:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/homomorphic_mod.h:3,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/evaluator/evaluator_ckks_base.h:4,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/evaluator/evaluator_ckks_base.cpp:1:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/homomorphic_mod.h:3,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/evaluator/evaluator_ckks_base.h:4,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/bootstrapper.h:5,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/bootstrapper.cpp:1:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/homomorphic_mod.h:3,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/evaluator/evaluator_ckks_base.h:4,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/evaluator/software/evaluator_ckks_software.h:3,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/factory/poseidon_factory.h:5,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/factory/poseidon_factory.cpp:1:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/homomorphic_mod.h:3,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/evaluator/evaluator_ckks_base.h:4,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/evaluator/software/evaluator_ckks_software.h:3,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/factory/poseidon_factory.h:5,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/keygenerator.cpp:12:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[ 45%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/memorymanager.cpp.o
+[ 47%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/modulus.cpp.o
+[ 49%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/randomgen.cpp.o
+[ 49%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/serialization.cpp.o
+[ 50%] Building C object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/blake2b.c.o
+In file included from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/homomorphic_mod.h:3,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/evaluator/evaluator_ckks_base.h:4,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/evaluator/software/evaluator_ckks_software.h:3,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/factory/poseidon_factory.h:5,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/key/keyswitch_base.cpp:2:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[ 52%] Building C object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/blake2xb.c.o
+[ 54%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/clipnormal.cpp.o
+[ 54%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/common.cpp.o
+[ 55%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/croots.cpp.o
+[ 57%] Building C object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/fips202.c.o
+[ 59%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/galois.cpp.o
+[ 59%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/globals.cpp.o
+[ 60%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/hash.cpp.o
+[ 62%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/iterator.cpp.o
+[ 63%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/mempool.cpp.o
+[ 63%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/ntt.cpp.o
+[ 65%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/numth.cpp.o
+[ 67%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/polyarithsmallmod.cpp.o
+[ 68%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/rlwe.cpp.o
+[ 68%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/rns.cpp.o
+[ 70%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/scalingvariant.cpp.o
+[ 72%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/streambuf.cpp.o
+[ 73%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/uintarith.cpp.o
+[ 73%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/uintarithmod.cpp.o
+[ 75%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/uintarithsmallmod.cpp.o
+[ 77%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/uintcore.cpp.o
+[ 78%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/basics/util/ztools.cpp.o
+[ 78%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/util/debug.cpp.o
+[ 80%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/util/fft.cpp.o
+[ 81%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/util/matrix_operation.cpp.o
+[ 83%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/util/precision.cpp.o
+[ 83%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/util/random_sample.cpp.o
+[ 85%] Building CXX object CMakeFiles/poseidon_shared.dir/src/poseidon/util/rns_tool_qp.cpp.o
+[ 86%] Linking CXX static library ../libruntime_core.a
+[ 86%] Built target ckks_runtime_core
+[ 88%] Building CXX object ckks-runtime/CMakeFiles/ckks_runtime_plan_json.dir/runtime/json_plan_reader.cpp.o
+[ 90%] Building CXX object ckks-runtime/CMakeFiles/ckks_runtime_plan_json.dir/runtime/plan_reader.cpp.o
+[ 90%] Building CXX object ckks-runtime/CMakeFiles/ckks_runtime_plan_json.dir/runtime/operator_spec_reader.cpp.o
+[ 91%] Linking CXX shared library libposeidon_shared.so
+[ 91%] Built target poseidon_shared
+[ 93%] Building CXX object src/poseidon/runtime_api/CMakeFiles/poseidon_runtime_cpu_api.dir/poseidon_cpu_api.cpp.o
+In file included from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/homomorphic_mod.h:3,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/evaluator/evaluator_ckks_base.h:4,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/evaluator/software/evaluator_ckks_software.h:3,
+                 from /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/runtime_api/poseidon_cpu_api.cpp:7:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘char& poseidon::Polynomial::is_valid(int)’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:70:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   70 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h: In member function ‘const bool poseidon::Polynomial::is_valid(int) const’:
+/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/advance/polynomial_evaluation.h:76:13: warning: ‘throw’ will always call ‘terminate’ [-Wterminate]
+   76 |             throw std::out_of_range("invalid index");
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[ 95%] Linking CXX static library ../libruntime_plan_json.a
+[ 95%] Built target ckks_runtime_plan_json
+[ 96%] Linking CXX static library ../../../libposeidon_runtime_cpu_api.a
+[ 96%] Built target poseidon_runtime_cpu_api
+[ 98%] Building CXX object src/poseidon/runtime_api/CMakeFiles/poseidon_runtime_cpu_mlp_e2e.dir/__/tests/runtime_api/poseidon_cpu_mlp_e2e_test.cpp.o
+[100%] Linking CXX executable ../../../bin/poseidon_runtime_cpu_mlp_e2e
+[100%] Built target poseidon_runtime_cpu_mlp_e2e

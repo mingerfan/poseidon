@@ -1,0 +1,6 @@
+poseidon_runtime_cpu_api_tests                 exit=0        5s peak=11     MiB 100% tests passed, 0 tests failed out of 1
+poseidon_runtime_gpu_api_tests                 exit=0       13s peak=305    MiB 100% tests passed, 0 tests failed out of 1
+poseidon_runtime_gpu_scalar_tests              exit=8        1s peak=11     MiB 0% tests passed, 1 tests failed out of 1
+poseidon_runtime_gpu_prepare_oom_tests         exit=8        1s peak=11     MiB 0% tests passed, 1 tests failed out of 1
+poseidon_gpu_encode_smoke                      exit=0        1s peak=533    MiB 100% tests passed, 0 tests failed out of 1
+poseidon_gpu_plaintext_compression_smoke       exit=0        1s peak=533    MiB 100% tests passed, 0 tests failed out of 1

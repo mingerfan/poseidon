@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-runtime-gpu
+Test project /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-runtime-gpu
+    Start 2: poseidon_gpu_plaintext_compression_smoke
+1/1 Test #2: poseidon_gpu_plaintext_compression_smoke ...   Passed    0.69 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.69 sec

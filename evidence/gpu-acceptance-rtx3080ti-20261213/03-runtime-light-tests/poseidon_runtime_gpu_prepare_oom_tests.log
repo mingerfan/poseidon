@@ -1,0 +1,14 @@
+Internal ctest changing into directory: /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-runtime-gpu
+Test project /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-runtime-gpu
+    Start 6: poseidon_runtime_gpu_prepare_oom_tests
+1/1 Test #6: poseidon_runtime_gpu_prepare_oom_tests ...***Failed    0.22 sec
+[FAIL] real CUDA GPU Prepare allocation failure: fixed secret Hamming weight requires 1 <= h <= N
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.22 sec
+
+The following tests FAILED:
+	  6 - poseidon_runtime_gpu_prepare_oom_tests (Failed)
+Errors while running CTest

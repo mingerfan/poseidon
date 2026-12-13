@@ -1,0 +1,16 @@
+date: 2026-12-13T15:58:20+08:00
+host: sthl
+kernel: 5.15.0-208-generic
+gpu: NVIDIA GeForce RTX 3080 Ti, 12288 MiB, 620.73.04, 8.6
+gpu_free_MiB_at_start: 11921 MiB
+nvcc: Build cuda_11.5.r11.5/compiler.30672275_0
+cmake: cmake version 3.28.1 (CMake; JetBrains IDE bundle; build 16)
+gxx: g++ (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0
+repo: 66bcdf174780ca118860a3a10660f6f0d8e58c1d refactor/directory-layout dirty=0
+submodule ckks-runtime: 369bdc55a8e585442784d5a6001e6e9dd04ce6f6
+cmake_path: /usr/bin/cmake
+cuda_toolkit: user-space NVIDIA redist 12.2.2 (see toolkit/), system nvcc 11.5 is unusable with the host g++ 11.4
+commit_tested: c9712ee867a0e778147c90e3d8c0455919122a3c
+commit_before_the_include_root_fix: 66bcdf174780ca118860a3a10660f6f0d8e58c1d
+submodule_dacapo: 6e75be29a52b69bc56404fc07e44465fe8971d29
+gpu_free_MiB_at_end: 11921 MiB

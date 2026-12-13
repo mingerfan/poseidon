@@ -1,0 +1,3 @@
+# B: current branch (library from the GPU build of the relocated tree)
+throws: fixed secret Hamming weight requires 1 <= h <= N
+exit=3

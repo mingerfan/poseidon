@@ -1,0 +1,23 @@
+-- CROSS_COMPILE_ARRCH64: OFF
+-- AddressSanitizer disabled.
+-- Build type (CMAKE_BUILD_TYPE): Release
+-- POSEIDON_USE_CXX17: ON
+-- Install Path: /usr/local
+-- POSEIDON_BUILD_DEPS: OFF
+-- POSEIDON_USE_ZLIB: OFF
+-- POSEIDON_USE_ZSTD: OFF
+-- POSEIDON_USE_MSGSL: OFF
+-- POSEIDON_USE_INTEL_HEXL: OFF
+-- POSEIDON_USE_OPENMP: OFF
+-- POSEIDON_USE_SPDLOG: ON
+-- POSEIDON_USE_HARDWARE: OFF
+-- POSEIDON_BUILD_EXAMPLES: OFF
+-- POSEIDON_BUILD_BENCH: OFF
+-- POSEIDON_BUILD_CKKS_RUNTIME_API: OFF
+-- RMM: using bundled source at /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/src/poseidon/tests/gpu_data_struct/../../../../third_party/rmm
+-- RMM: RMM_LOGGING_LEVEL = 'OFF'
+-- CPM: Adding package CCCL@ (/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/third_party/rmm/../cccl)
+-- CPM: Adding package nvtx3@ (/tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/baseline-tree/third_party/rmm/../nvtx)
+-- Configuring done (0.2s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-baseline-gpu-data-struct

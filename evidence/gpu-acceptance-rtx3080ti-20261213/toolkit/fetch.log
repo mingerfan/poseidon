@@ -1,0 +1,28 @@
+cuda_cudart: downloading cuda_cudart-linux-x86_64-12.2.140-archive.tar.xz
+cuda_cudart: sha256 ok, 1.1 MB, 109 entries
+cuda_cudart: merged
+cuda_cccl: downloading cuda_cccl-linux-x86_64-12.2.140-archive.tar.xz
+cuda_cccl: sha256 ok, 1.2 MB, 1582 entries
+cuda_cccl: merged
+cuda_nvcc: downloading cuda_nvcc-linux-x86_64-12.2.140-archive.tar.xz
+cuda_nvcc: sha256 ok, 46.7 MB, 53 entries
+cuda_nvcc: merged
+cuda_nvdisasm: downloading cuda_nvdisasm-linux-x86_64-12.2.140-archive.tar.xz
+cuda_nvdisasm: sha256 ok, 49.9 MB, 4 entries
+cuda_nvdisasm: merged
+cuda_cuobjdump: downloading cuda_cuobjdump-linux-x86_64-12.2.140-archive.tar.xz
+cuda_cuobjdump: sha256 ok, 0.2 MB, 4 entries
+cuda_cuobjdump: merged
+cuda_profiler_api: downloading cuda_profiler_api-linux-x86_64-12.2.140-archive.tar.xz
+cuda_profiler_api: sha256 ok, 0.0 MB, 5 entries
+cuda_profiler_api: merged
+cuda_nvtx: downloading cuda_nvtx-linux-x86_64-12.2.140-archive.tar.xz
+cuda_nvtx: sha256 ok, 0.0 MB, 32 entries
+cuda_nvtx: merged
+cuda_cupti: downloading cuda_cupti-linux-x86_64-12.2.142-archive.tar.xz
+cuda_cupti: sha256 ok, 19.6 MB, 507 entries
+cuda_cupti: merged
+libcufft: downloading libcufft-linux-x86_64-11.0.8.103-archive.tar.xz
+libcufft: sha256 ok, 170.4 MB, 23 entries
+libcufft: merged
+done

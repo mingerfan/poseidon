@@ -1,0 +1,3 @@
+resnet20_s2c_first_metadata                    exit=0        0s peak=11     MiB 100% tests passed, 0 tests failed out of 1
+test_homomorphic_dft_repack                    exit=0        1s peak=11     MiB 100% tests passed, 0 tests failed out of 1
+resnet20_s2c_support                           exit=0        0s peak=11     MiB 100% tests passed, 0 tests failed out of 1

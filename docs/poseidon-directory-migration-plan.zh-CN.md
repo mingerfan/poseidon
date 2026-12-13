@@ -1,6 +1,8 @@
-# 仓库目录迁移方案（已确认，执行中）
+# 仓库目录迁移方案（已确认，目录迁移已执行，GPU 验收未完成）
 
-- 状态：**方案已确认（2026-12-10），正在执行**。执行记录见 §11。
+- 状态：**目录迁移已于 2026-12-10 至 12-11 执行；2026-12-13 在 RTX 3080 Ti 上做了首轮 GPU 验收，只覆盖了
+  单张 12 GB 卡上能跑的部分，完整验收尚未通过**。执行记录见 §11，GPU 验收的证据见
+  [evidence/gpu-acceptance-rtx3080ti-20261213/README.md](../evidence/gpu-acceptance-rtx3080ti-20261213/README.md)。
 - 基线：`gpu-api` @ `6157b3f6`；搬家前的 tag 为 `before-directory-restructure`；工作分支为
   `refactor/directory-layout`。
 - 关联文档：[仓库分层目录架构设计](poseidon-repository-directory-architecture.zh-CN.md)（目标结构与依赖规则的来源）。
@@ -98,7 +100,9 @@ GPU 主机在全部步骤完成后执行：
 
 1. `bash app/resnet20_s2c_first/build.sh /tmp/poseidon_resnet20_s2c_first`，再跑
    `resnet20_s2c_first_metadata`、`resnet20_s2c_support`、`test_homomorphic_dft_repack`。
-2. `./app/bootstrap_agent22/run.sh 18 s2c-first-degree22-da3-q43-dnum4`，先 `--build-only`。
+2. `./app/bootstrap_agent22/run.sh --build-only`，通过后再运行
+   `./app/bootstrap_agent22/run.sh 18 s2c-first-degree22-da3-q43-dnum4`。`--build-only` 只有作为第一个参数
+   时才生效，放在末尾会直接启动基准。
 3. Runtime 构建，再跑 `poseidon_runtime_cpu_api_tests`、`poseidon_runtime_gpu_api_tests`、
    三个 `poseidon_runtime_gpu_bootstrap_e2e_*`。
 4. `bash tests/gpu/gpu_data_struct/run.sh`、`bash tests/gpu/tensor_core_gemm/run.sh`。
@@ -107,6 +111,24 @@ GPU 主机在全部步骤完成后执行：
 基线本身已有的两个问题（与迁移无关，未调查原因）：`test_ckks_hybrid_decomp_count` 在 `6157b3f6` 上
 Release 构建即失败；`POSEIDON_USE_SPDLOG=OFF` 不可用（`ckks_encoder.h` 无条件 include spdlog）。
 因此本机门槛是"搬前搬后结果一致"。
+
+**执行状态（2026-12-13，RTX 3080 Ti 12 GB）。** 除三项大显存测试外，清单上能在单张 12 GB 卡上执行的部分
+都已执行，结果和证据见
+[evidence/gpu-acceptance-rtx3080ti-20261213/README.md](../evidence/gpu-acceptance-rtx3080ti-20261213/README.md)。
+要点：
+
+- 第一次真实构建暴露了搬迁引入的一处错误（Runtime 三个 target 的 include 根），已在 `c9712ee8` 修复。
+- 修复后通过：主构建的 17 个 target、`poseidon_runtime_cpu_api_tests`、`poseidon_runtime_gpu_api_tests`、
+  两个编码冒烟测试、ResNet20 的构建与三个 CTest、agent22 的 `--build-only`、Tensor Core GEMM。
+- 未通过，但都与搬迁无关，且都在搬家前的基线上复现：
+  - `poseidon_runtime_gpu_scalar_tests` 与 `poseidon_runtime_gpu_prepare_oom_tests` 报
+    `fixed secret Hamming weight requires 1 <= h <= N`。自 `61c538f7c`（2026-11-26）起 `KeyGenerator`
+    对 CKKS 要求非零汉明重量，这两个测试没有同步更新。所有从算子规格构建上下文的端到端运行器同样受影响，
+    所以 `artifacts/65536` 的计划目前无法执行。
+  - `tests/gpu/gpu_data_struct` 手工抄的源文件清单比 GPU 库少三个文件，两个 GPU 程序链接失败。
+- 未执行：三项大显存测试（需要 17–31 GiB 显存）；多卡路径（只有一张卡）；离线包的产出
+  （需要 dacapo 里被 `.gitignore` 忽略的 `review_artifacts/`，本机没有）。打包脚本对布局敏感的部分
+  （排除规则、CMake 输入扫描、在打包树上 configure 并编译）已单独验证通过。
 
 ## 8. 其他分支如何合并
 
@@ -154,7 +176,8 @@ Release 构建即失败；`POSEIDON_USE_SPDLOG=OFF` 不可用（`ckks_encoder.h`
 
 | 提交 | 内容 |
 |---|---|
-| `36e4afae` | cpu、gpu、runtime、tests 四个模块搬迁；`poseidon_shared` 定义移入 `cpu/CMakeLists.txt`；三个自编译 GPU 源的测试 target 显式补 `gpu/src` include 根 |
+| `36e4afae` | cpu、gpu、runtime、tests 四个模块搬迁；`poseidon_shared` 定义移入 `cpu/CMakeLists.txt`；三个自编译 GPU 源的测试 target 显式补 `gpu/src` include 根。**其中三处 include 根设错**，由 `c9712ee8` 修正 |
+| `c9712ee8` | 修正 `poseidon_runtime_cpu_api`、`poseidon_runtime_gpu_api`、`poseidon_s2c_boot` 的 include 根（`cpu/src` → `runtime/src`）。由 2026-12-13 的第一次真实 CUDA 构建发现 |
 | `074526d4` | 两个应用、Google Benchmark 微基准、examples 搬入 `app/`；S2C 快照路径、Doc 的两行相对 include、五个 Python 测试的 import 同步 |
 | `fd2eec79` | 四个 DSL 交付包、`scripts/qwen3_dsl`、计划生成脚本搬入 `dsl/` 与 `compiler/`；`dsl/.gitattributes` 与根 `.gitattributes` 的 DSL 规则同步 |
 | `bc81b83b` | `scripts`、`runtime-artifacts`、`test-results` 改名为 `tools`、`artifacts`、`evidence`（3,289 个文件的 blob id 与相对路径逐一核对一致）；打包脚本、ignore/attributes 规则同步；新增 `evidence/README.md` 新旧路径对照表 |
@@ -179,10 +202,31 @@ Release 构建即失败；`POSEIDON_USE_SPDLOG=OFF` 不可用（`ckks_encoder.h`
 - 文档：61 个 markdown 里 415 条相对链接逐一核对，除冻结的 `evidence/` 内部链接和指向未初始化
   dacapo 子模块的链接外全部可达。
 
-### 未验证（需要 GPU 主机）
+### GPU 主机验证（2026-12-13，RTX 3080 Ti 12 GB，sm_86）
 
-`poseidon::gpu`、两个 Runtime target、`poseidon_s2c_boot` 的编译；`app/resnet20_s2c_first` 与
-`agent22_bootstrap` 的构建和运行；全部 CUDA 测试；离线包的产出。按 §7 的清单执行。
+证据目录是 `evidence/gpu-acceptance-rtx3080ti-20261213/`，其 README 把每条结论链到日志，并用
+`acceptance-build.status` 绑定二进制和源文件的哈希。这一节只做摘要。
+
+- **已验证**：`poseidon::gpu`、两个 Runtime target、`poseidon_s2c_boot` 和全部测试程序能在 CUDA 12.2 /
+  sm_86 上编译（17 个 target）；`app/resnet20_s2c_first` 能构建，三个不占显存的 CTest 通过；
+  `agent22_bootstrap` 能构建（只构建，没有运行）；轻量的 Runtime 测试、编码冒烟测试和 Tensor Core GEMM
+  测试通过。
+- **搬迁引入的错误**：`36e4afae` 把 Runtime 三个 target 的 include 根指向了 `cpu/src`，它们自己的头文件
+  找不到。`c9712ee8` 已修正。搬家时用的脚本模式执行器只核对路径是否存在，没有按 target 核对 include
+  的可解析性，所以漏掉了。
+- **没有验证**：
+  - `poseidon_s2c_boot` 的运行，以及自举、ResNet20 完整推理、agent22 基准这些大显存负载。它们需要
+    17–31 GiB 显存，并且维护者要求在 12 GB 的卡上不运行。
+  - 真实的 Runtime GPU 端到端执行。能跑的候选只有 `artifacts/65536` 的计划，它们被下面第一条既有回归挡住。
+  - 多卡和 MPI/NCCL 路径。
+  - 离线包的产出。
+- **任何数值或性能结论都不在本轮范围内。**
+
+### 仍然未验证
+
+- ResNet20 完整推理、agent22 基准、三个自举端到端测试：需要一张 32 GB 以上的卡。
+- 4 卡、8 卡计划和 MPI/NCCL 传输。
+- 离线包从生成到在另一台机器上解包使用的完整流程。
 
 ### 未决事项
 
@@ -191,3 +235,12 @@ Release 构建即失败；`POSEIDON_USE_SPDLOG=OFF` 不可用（`ckks_encoder.h`
   GPU 主机验收通过后合入 `gpu-api`。
 - 13 个带未合入提交的远端分支按 §8 的方式合并：先在旧布局上合入搬家前的基线，再整体合入新布局。
 - `CLAUDE.md` 已随本提交入库；如维护者希望它不入库，删除即可，不影响其余内容。
+- **暂不合入 `gpu-api`。** 首轮 GPU 验收只覆盖了单张 12 GB 卡上能跑的部分，大显存测试和真实的 Runtime
+  端到端执行都没有验证。
+- 需要维护者决定的既有问题（都不是搬迁造成的）：
+  - `KeyGenerator` 对 CKKS 要求非零汉明重量（`61c538f7c` 引入）。汉明重量应该写进算子规格、由调用方
+    显式传入，还是让 `KeyGenerator` 在重量为 0 时退回均匀三元采样，决定了之后才能修两个失败的测试和
+    全部端到端运行器。
+  - `tests/gpu/gpu_data_struct` 改为链接 `poseidon::gpu`，替代手工维护的源文件清单。这属于下一轮的
+    边界修复第 4 条。
+  - `test_cpu_ciphertext_generation` 在异常展开时段错误，原因未查。

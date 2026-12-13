@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-resnet20
+Test project /tmp/poseidon-gpu-acceptance-rtx3080ti-20261213/build-resnet20
+    Start 4: resnet20_s2c_support
+1/1 Test #4: resnet20_s2c_support .............   Passed    0.07 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.07 sec
