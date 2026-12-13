@@ -6,7 +6,7 @@ add_library(poseidon::runtime_cpu_api ALIAS poseidon_runtime_cpu_api)
 
 target_include_directories(poseidon_runtime_cpu_api
     PUBLIC
-        ${POSEIDON_INCLUDES_DIR}/cpu/src
+        ${POSEIDON_INCLUDES_DIR}/runtime/src
 )
 target_link_libraries(poseidon_runtime_cpu_api
     PUBLIC
@@ -32,7 +32,7 @@ add_library(poseidon::runtime_gpu_api ALIAS poseidon_runtime_gpu_api)
 
 target_include_directories(poseidon_runtime_gpu_api
     PUBLIC
-        ${POSEIDON_INCLUDES_DIR}/cpu/src
+        ${POSEIDON_INCLUDES_DIR}/runtime/src
 )
 target_link_libraries(poseidon_runtime_gpu_api
     PUBLIC
