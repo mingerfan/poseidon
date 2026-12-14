@@ -21,6 +21,37 @@ def uses_transformer(program):
                for op in program.ops)
 
 
+def roll_pairs(ops, consumers, *, rectangular_packs=None):
+    """Mark both ends of a single-use layout transition, without changing the IR."""
+    layouts, producers, flags = {}, {}, {}
+    for node in ops:
+        source, rectangular = layouts.get(node.inputs[0], (None, False))
+        output = node.outputs[0]
+        if node.kind == 'pack':
+            source = node.attrs['layout']
+            rectangular = rectangular_packs is None or output in rectangular_packs
+        elif node.kind == 'matmul' and node.attrs['transpose_b'] is False:
+            source, rectangular = layouts.get(node.inputs[1], (None, False))
+        elif node.kind == 'relayout':
+            target = node.attrs['layout']
+            linear = None
+            if rectangular and (source, target) == ('multi_feature', 'multi_token'):
+                before = producers.get(node.inputs[0])
+                if before is not None and before.kind == 'linear' and len(consumers[node.inputs[0]]) == 1:
+                    linear, flag = before, '__roll_out__'
+            elif rectangular and (source, target) == ('multi_token', 'multi_feature'):
+                uses = consumers.get(output, ())
+                if len(uses) == 1 and uses[0].kind == 'linear':
+                    linear, flag = uses[0], '__roll_in__'
+            if linear is not None:
+                flags.setdefault(linear.outputs[0], {})[flag] = True
+                flags[output] = {'__roll_absorbed__': True}
+            source = target
+        layouts[output] = source, rectangular
+        producers[output] = node
+    return flags
+
+
 def dispatch(op, env, weights, b, *, exact=False, observer=None, consumers=None):
     a = op.attrs
     value, layout = env[op.inputs[0]]
@@ -45,9 +76,20 @@ def dispatch(op, env, weights, b, *, exact=False, observer=None, consumers=None)
             observer.inverse_event(op.id, role, total.value[..., :1], inverse.value[..., :1])
         observe.inverse_result = inverse_result
 
+    if (op.kind in ('linear', 'relayout') and isinstance(layout, MultiTokenLayout)
+            and layout.stride == 2 * layout.L and consumers):
+        flags = roll_pairs(consumers.get('__ops__', ()), consumers)
+        a = {**a, **flags.get(op.outputs[0], {})}
     if op.kind == 'linear':
         result = tr.linear(b, xs, layout, weight('w'), weight('b'),
-                           algo=a['algo'], n1=a['n1'], tall_min_ratio=LINEAR_TALL_MIN_RATIO)
+                           algo=a['algo'], n1=a['n1'], tall_min_ratio=LINEAR_TALL_MIN_RATIO,
+                           roll_in=a.get('__roll_in__', False), roll_out=a.get('__roll_out__', False))
+    elif (op.kind == 'relayout' and isinstance(layout, MultiTokenLayout)
+          and a['layout'] in ('multi_feature', 'multi_token')):
+        if a['gap'] > 1 and a['gap'] != layout.stride:
+            raise KernelError('relayout gap must match the input stride')
+        result = tr.relayout_feature_token(b, xs, layout, target_feature_major=a['layout'] == 'multi_feature',
+                                           roll_absorbed=a.get('__roll_absorbed__', False))
     elif op.kind == 'act':
         if observer is not None:
             data = unpack_sequence([x.value for x in xs], layout)

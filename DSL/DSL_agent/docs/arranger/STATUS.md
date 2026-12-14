@@ -1,3 +1,419 @@
+## R29c · 12 层 BERT-base 与加密分类头真密文串联通过（2026-12-14）
+
+**阶段判定**　`R29C_A800_COMPLETE`。复用 [run2/stage](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run2/stage/) 的 `R29C_MAC_PASS` 工件和锁定客户端，按修订版 §4.3 在同一张 A800 上依次完成 1A、1B、2。Mac `verify_a800` 退出码 0，峰值 RSS 0.260 GiB。完整 12 层及加密 Pooler、Classifier 在 16 条均衡 SST-2 内部留出样本（正负各 8 条）上分类正确 16/16，与精确 PyTorch fp32、近似参考分别一致 16/16。原逐槽 CKKS 容差和正式安全准入均未通过。[A800 汇总](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run6/a800-summary.json) · [Mac 独立复核](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run6/a800-verification.log) · [复算明细](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run6/verified.json) · [逐样本与分类槽诊断](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run6/mac-evidence-summary.json)
+
+**改动文件与测试输出**　仅更新 `experiments/r29c_bert_base_12l_e2e_eval.py:1320`、`tests/test_r29c_bert_base_12l_e2e.py` 的 T5 和本记录。1A 保留实部差诊断，等价判定采用全槽复数最大绝对差与最坏 J 差，保留编码计数、编码耗时和初始化提速要求。T5 覆盖实轴与虚轴等幅边界、旋转等模、分量各自未超限但复数模长超限的情形。[T1–T5](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run6/targeted.log) 5/5，0 失败、0 报错、0 跳过，`git diff --check` 通过。未改生产模块、客户端、底层库、旧回归或模型参数，未重编二进制。
+
+**同卡实测**　锁定 `s2c-first-degree59-da2-q50p25`，32,768 槽，旋转密钥上限 160。时间单位为秒。密钥、自举环境准备和共享明文初始化各计一次，在线耗时按每条样本的阶段执行时间求和，另计输入加密、末端解密与上述准备时间。
+
+| 子实验 | 解码数 | 旋转密钥 | 密钥生成 | 自举环境准备 | 共享初始化 | 输入加密中位 | 在线中位 / P95 | 活分配峰值 GiB | 原生 Boot 核验 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1A Q 投影，CPU 编码 | 4 | 46 | 22.430 | 351.353 | 33.464 | 2.022 | 0.248 / 0.257 | 25.634 | 0，符合计划 |
+| 1A Q 投影，GPU 编码 | 4 | 46 | 21.817 | 354.177 | 5.604 | 1.985 | 0.427 / 0.437 | 25.002 | 0，符合计划 |
+| 1B L0，GPU 编码 | 4 | 113 | 56.189 | 348.163 | 71.302 | 2.690 | 10.794 / 10.822 | 47.161 | 224/224 |
+| 2 全网含加密分类头，GPU 编码 | 16 | 113 | 106.013 | 347.138 | 858.860 | 2.619 | 137.343 / 137.441 | 62.317 | 12,992/12,992 |
+
+- **1A**　同一份 `linear768_to_token/l0_q` 计划与明文包。全槽复数最大差 `2.523300896e-6 ≤ 1e-5`，最坏 J 差 `9.968825593e-5 ≤ 0.05`，实部最大差 `1.333030966e-6` 仅作诊断。GPU 编码 2,353/2,353，编码 148.632 ms，原始 H2D 58.570 ms。共享初始化提速 5.97 倍，在线中位增加 0.179 s。
+- **1B**　九个计划阶段加一次求和、四次边界刷新，每条 38 次内部与 18 次边界 Boot。GPU 编码 29,202/29,202。还原折叠幅值后，相对近似参考的 L2 中位 / 最大为 0.001319 / 0.002570，最小余弦 0.99999671。相对精确参考为 0.020578 / 0.024466，最小余弦 0.99970069。原逐槽核验沿用折叠参考。与 R29b 单层相比，共享初始化提速 52.47 倍，在线中位增加 4.17%，两轮单样本 Boot 数为 50 与 56。
+- **2**　109 个计划、12 个求和、60 个边界刷新，合计 181 阶段。每条 560 次内部 Boot（含分类头 3 次）和 252 次边界 Boot。14 次模板发布编译共 227.390 s，95 次零重编复绑的绑定步骤共 579.393 s，109 个独立 `bundle_id`。GPU 编码 354,857/354,857，编码 22.340 s，原始 H2D 8.890 s。显存池预留 70.864 GiB，`nvidia-smi` 峰值 72,997 MiB，按活分配 62.317 GiB 验收。16 样本同进程墙钟 3,586.666 s。两维 logit 相对近似参考 L2 中位 / 最大为 0.001835 / 0.006916，最小余弦 0.99999852。相对精确 PyTorch 为 0.009003 / 0.025509，最小余弦 0.99999118。仅在输入加密、最终输出解密。三项合计 28 次解码，13,216 次原生 GPU Boot 全部逐站核验，中间解密与主机 Boot 均为 0，私钥辅助刷新为 False。
+
+**横向对照**　单位为秒。历史 v6、packed 沿用原记录。R29b、R29c 的在线栏取单样本中位，P95 按该行执行范围统计，均排除共享初始化、密钥与自举环境准备。全网行的单层栏为 L0–L11 各层中位数范围，逐层实测见下表。“—”表示不适用或历史记录未提供。
+
+| 版本与范围 | 加密分类头 | 共享初始化 | 单层在线 | 12 层在线 | 在线 P95 | 峰值 GiB | 16 样本密文准确率 / PyTorch 一致率 | 原逐槽 CKKS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| 历史 v6，12 层 | 无 | — | 6.304 | 76.417 | — | — | — | 未过 |
+| 历史 packed，12 层 | 无 | — | 5.391 | 64.858 | — | — | — | 未过 |
+| R29b，L0，CPU 编码 | 无 | 3,741.104 | 10.362 | — | 10.608 | 62.254 | — | 0/4 |
+| R29c run6，1B，L0，GPU 编码 | 无 | 71.302 | 10.794 | — | 10.822 | 47.161 | — | 0/4 |
+| R29c run6，2，12 层，GPU 编码 | 有 | 858.860 | 10.713–13.235 | 137.343 | 137.441 | 62.317 | 100% / 100% | 0/16 |
+
+| 2 在线中位（s） | L0 | L1 | L2 | L3 | L4 | L5 | L6 | L7 | L8 | L9 | L10 | L11 | 分类头 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 16 样本，层内含对应边界操作 | 11.011 | 10.713 | 13.235 | 10.762 | 10.749 | 10.759 | 10.754 | 11.657 | 10.755 | 12.608 | 12.715 | 11.044 | 0.565 |
+
+**原逐槽 CKKS 与正式安全准入**　数学容差维持 `1e-12 + 1e-12 × abs(ref)`。逐槽 CKKS 按 `1e-5 + 1e-4 × abs(ref)` 独立核对复数误差，全部槽均满足才记该样本通过。
+
+| 子实验 | 样本通过 | 超差槽 / 受检槽 | 最坏 J | formal_security |
+| --- | ---: | ---: | ---: | --- |
+| 1A CPU | 0/4 | 764 / 393,216 | 1.799186 | NOT_MET |
+| 1A GPU | 0/4 | 764 / 393,216 | 1.799086 | NOT_MET |
+| 1B | 0/4 | 121,128 / 393,216 | 15.856292 | NOT_MET |
+| 2 | 0/16 | 5,704 / 524,288 | 2,749.400393 | NOT_MET |
+
+整网最坏 J 出现在 `h10` 槽 170，参考值 −0.002134，解码实部 0.025947。实际用于分类的槽 0、128 共 32 个位置，其中 31 个超差，最坏 J 为 82.807。分类槽最大复数绝对误差 0.029052，两类近似参考得分的最小间隔为 2.866876，所有样本的类别顺序均保留。准确率仅覆盖上述 16 条均衡内部留出样本。
+
+**队列与作业**　西南一区 `dzeshell/dzagexclu12/gpu9` 提交前空闲 8/8，命中第一优先级。作业 `6903568` 实配单张 A800 80GB PCIe LC（`GPU-0fe038d4-23e3-ab02-9702-81feb2664783`）、8 CPU、200 GiB 主机内存，时限 03:00:00，实际 01:40:24，`COMPLETED 0:0`。单模板中转峰值 1.587 GiB，`/work` 新增峰值 2.361 GiB，`/dev/shm` 峰值 88.162 GiB，14 组冗余模板已释放。作业退出时清理暂存与中转目录。12:56 复查本人队列为空，`/work` 余量约 15 GiB。提交 1 次，取消 0 次，未干预其他作业。回传排除 `*.bundle/data.bin`，证据约 1.750 GiB。[资源配额](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run6/a800-launch/memory-allocation.log) · [退出清理](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run6/a800-launch/launch.log) · [队列与记账](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run6/a800-launch/post-check.log)
+
+**与 spec 不一致之处及未完成项**　无额外偏离，§4.3 本次仅调整 1A 判据及对应测试。按要求复用 Mac 准备结果与客户端，未重跑旧回归，受限样本读取 0，未提交、推送或建 PR。三项实验及 Mac 复核全部完成，原逐槽 CKKS 精度与正式安全准入仍未通过。**阻塞**　无。[外部登记](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/registry.jsonl) `r29c-run6-a800-6903568`。
+
+## R29c · 200 GiB 主机内存获配，1A 编码对照实部超差（2026-12-14）
+
+**阶段判定**　`R29C_MAC_PASS` 保持有效，`R29C_A800_BLOCKED`。复用 [run2/stage](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run2/stage/) 和已编译的 R29c 客户端。1A 同一份 `linear768_to_token/l0_q` 计划、同一明文包、同一张 A800 完成 CPU 编码与 GPU 编码各 4 条真密文解码。实部最大差超出 §4.3 的上限，作业在进入 1B 前自动退出。1B 和 2 均未启动。[A800 汇总](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run5/a800-summary.json) · [Mac 复核](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run5/a800-verification.log)
+
+**阻塞**　最大实部差 `2.961877654e-6 > 1e-6`，位于 p10 第 0 条输出密文的槽 28815。每条样本 98,304 个位置中均有 9 处超差，四条样本均集中在三条输出密文各自的槽 1785、18895、28815。最大复数差 `3.051570078e-6 ≤ 1e-5`，最坏 J 差 `0.0001287214 ≤ 0.05`，均通过。上轮 run4 同卡同冻结工件最大实部差为 `7.910675752e-7`。本轮 Q 投影原生 Boot 为 0，现有对照尚未分离独立加密运行的波动与明文编码差异。保留原判据，不重试或沿用上轮 1A 放行。[四条样本超差位置](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run5/mac-evidence-summary.json)
+
+**1A 实测**　GPU 明文编码 2,353/2,353 次，用时 148.995 ms，原始 H2D 59.368 ms。共享初始化提速 9.23 倍，单样本在线中位从 0.250 s 增至 0.421 s。下表时间单位为秒，密钥生成和自举环境准备单列。
+
+| 明文编码 | 密钥生成 | 自举环境准备 | 共享初始化 | 在线中位 / P95 | 活分配峰值 GiB | 原逐槽 CKKS | 最坏 J |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| CPU | 22.386 | 349.288 | 51.745 | 0.250 / 0.259 | 25.645 | 0/4 | 1.799837 |
+| GPU | 22.147 | 347.494 | 5.604 | 0.421 / 0.428 | 25.002 | 0/4 | 1.799966 |
+
+**横向对照**　单位为秒。历史 v6、packed 沿用记录，R29b、R29c 的在线中位与 P95 按实际执行范围统计，均单列共享初始化。run4 单层结果仅作历史对照。1A 仅为 Q 投影，不填入单层栏。“—”表示未提供或不适用。
+
+| 版本与范围 | 加密分类头 | 共享初始化 | 单层在线 | 12 层在线 | 在线 P95 | 峰值 GiB | 16 样本密文准确率 / PyTorch 一致率 | 原逐槽 CKKS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| 历史 v6，12 层 | 无 | — | 6.304 | 76.417 | — | — | — | 未过 |
+| 历史 packed，12 层 | 无 | — | 5.391 | 64.858 | — | — | — | 未过 |
+| R29b，L0，CPU 编码 | 无 | 3,741.104 | 10.362 | — | 10.608 | 62.254 | — | 0/4 |
+| R29c run4，1B，L0，GPU 编码 | 无 | 70.037 | 10.791 | — | 10.826 | 47.135 | — | 0/4 |
+| R29c run5，1B，L0，GPU 编码 | 无 | 未测 | 未测 | — | 未测 | 未测 | — | 未测/4 |
+| R29c run5，2，12 层，GPU 编码 | 有 | 未测 | 未测 | 未测 | 未测 | 未测 | 未测 / 未测 | 未测/16 |
+
+**独立判定**　原逐槽容差 `1e-5 + 1e-4 × abs(ref)` 保持不变。1A CPU 0/4、GPU 0/4，各 393,216 个位置中分别有 761、765 处超差。1B 未测/4，2 未测/16。三项子实验均为 `formal_security = "NOT_MET"`。已复核的 8 次解码中间解密 0、主机 Boot 0、私钥辅助刷新 False，整链零中间解密仍待验证。受限数据读取 0。
+
+**队列与作业**　提交前西南一区 `dzeshell/dzagexclu12/gpu9` 空闲 8/8，命中第一优先级。作业 `6903507` 使用 A800 80GB PCIe LC，UUID `GPU-0fe038d4-23e3-ab02-9702-81feb2664783`。Slurm 实配单卡、8 CPU、200 GiB 主机内存，时限 03:00:00，实际运行 14 分 28 秒，按 1A 未通过退出，Slurm 记录 `FAILED 1:0`。单模板中转 0.582 GiB，`/work` 新增记录峰值 0.597 GiB，作业专属 `/dev/shm` 记录峰值 1.170 GiB。已确认 EXIT 清理 `/dev/shm/r29c-6903507` 与 `compile-tmp`，11:07 复查本人队列为空，`/work` 余量约 17 GiB。提交 1 次，取消 0 次，未干预其他作业。回传排除 `data.bin`。[配额](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run5/a800-launch/memory-allocation.log) · [退出与清理](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run5/a800-launch/launch.log) · [队列与记账](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run5/a800-launch/post-check.log)
+
+**改动文件与测试输出**　仓库仅更新 `experiments/r29c_bert_base_12l_e2e_eval.py` 和本记录。启动参数加入 `--mem=200G`，作业入口与脚本共同核对主机内存、共享内存和暂存位置，监测 95 GiB 暂存上限，按组释放编译源目录并保留链引用的发布包。T1–T5 5/5，0 失败、0 报错、0 跳过。离线核对 109 实例的 14 组释放顺序及主机配额、共享内存回退条件。Mac `verify_a800` 独立核对两份计划和 8 次解码、轨迹，与 A800 结果一致，因整轮受阻返回 1，峰值 RSS 0.138 GiB。`git diff --check` 通过。[测试输出](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run5/targeted.log) · [暂存及释放预检](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run5/preflight.log)
+
+**与 spec 不一致之处及未完成项**　无额外规格变更，未改生产代码、测试、工具链或容差，未重编客户端，未提交、推送或建 PR。完成 1/14 次发布编译、1/95 次复绑、8/28 次解码。因 1A 实部检查失败，1B、12 层与加密分类头、16 样本准确率与 PyTorch 一致率、整网逐层耗时及 200 GiB 配额下完整暂存与释放尚待实测。[外部登记](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/registry.jsonl) `r29c-run5-a800-6903507`。
+
+## R29c · 1A 和 1B 通过，12 层计划复绑时主机内存分配失败（2026-12-13）
+
+**阶段判定**　`R29C_MAC_PASS` 保持有效，`R29C_A800_BLOCKED`。西南一区同卡完成 1A 两组各 4 次及 1B 共 4 次真密文解码。子实验 2 停在第 78 份计划 `linear768_to_token/l8_v` 复绑，尚未进入 181 阶段整网推理。Mac 已复核 77 个独立计划、12 次解码及 224 次原生 Boot。[作业汇总](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run4/a800-summary.json) · [Mac 复核日志](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run4/a800-verification.log) · [Mac 证据汇总](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run4/mac-evidence-summary.json)
+
+**阻塞**　`template_reuse.py:129` 向 `/dev/shm/r29c-6902529` 下的 `data.bin` 写入时返回 `OSError: [Errno 12] Cannot allocate memory`。节点启动时 `/dev/shm` 可用约 1,002 GiB，Slurm 给本作业分配的主机内存为 63,176 MiB（61.695 GiB）。已发布的 77 份明文包合计 59.662 GiB，配套 plan、manifest 和审计等文件约 0.735 GiB。按文件体积估算，仅余约 1.30 GiB 容纳进程和临时缓冲区，尚未计入其他暂存副本。现有证据指向作业主机内存不足，未取得失败瞬间的 cgroup 计数。单模板中转峰值 1.587 GiB，`/work` 新增记录峰值 2.361 GiB，均在规格内。失败发生在整网运行器启动前。[错误与清理日志](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run4/a800-launch/launch.log) · [Slurm 分配与记账](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run4/a800-launch/post-check.log)
+
+**1A 同计划编码对照**　同一 `l0_q`、同一明文包、各 4 条样本。GPU 编码 2,353/2,353，编码用时 176.987 ms，原始 H2D 58.721 ms。全槽最大实部差 `7.91068e-7`，最大复数差 `1.93161e-6`，两组最坏 J 差 `0.00061928`，满足修订后的三项要求。共享初始化提速 20.08 倍，单样本在线中位从 0.251 s 增至 0.427 s。下表时间单位为秒，密钥、自举环境与明文初始化分列。
+
+| 范围 | 密钥生成 | 自举环境准备 | 共享初始化 | 在线中位 / P95 | 活分配峰值 GiB | 原逐槽通过 | 最坏 J |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1A CPU 编码 | 22.154 | 349.362 | 114.578 | 0.251 / 0.296 | 25.686 | 0/4 | 1.799336 |
+| 1A GPU 编码 | 22.668 | 348.876 | 5.707 | 0.427 / 0.434 | 24.996 | 0/4 | 1.799955 |
+| 1B L0 GPU 编码 | 56.648 | 349.921 | 70.037 | 10.791 / 10.826 | 47.135 | 0/4 | 14.027201 |
+| 2 全网 GPU 编码 | 未测 | 未测 | 未测 | 未测 | 未测 | 未测/16 | 未测 |
+
+**1B 九阶段串联**　9 个 plan、1 个 sum、4 个 refresh，全链 GPU 编码 29,202/29,202，旋转键 113 个。每样本 56 次原生 Boot，4 条样本逐站匹配 224/224。中间解密 0，主机 Boot 0，私钥辅助刷新 False。恢复边界缩放后，相对近似输出的 L2 中位 0.001303、最大 0.002434、最低余弦 0.999997，相对精确输出的 L2 中位 0.020564、最大 0.024505、最低余弦 0.999700。共享初始化相比 R29b 缩短至约 1/53.42，在线中位增加约 4.14%，活分配峰值减少 15.119 GiB。两轮单层计划与边界缩放不同。
+
+**横向对照**　单位为秒。v6、packed 沿用历史记录，R29b 与 R29c 的在线中位和 P95 均按实际运行范围计，另列共享初始化。1A 仅含 Q 投影。表中“—”表示不适用或历史未提供。
+
+| 版本与范围 | 加密分类头 | 共享初始化 | 单层在线 | 12 层在线 | 在线 P95 | 活分配峰值 GiB | 16 条密文准确率 / PyTorch 一致率 | 原逐槽 CKKS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| 历史 v6，12 层 | 无 | — | 6.304 | 76.417 | — | — | — | 未过 |
+| 历史 packed，12 层 | 无 | — | 5.391 | 64.858 | — | — | — | 未过 |
+| R29b，L0，CPU 编码 | 无 | 3,741.104 | 10.362 | — | 10.608 | 62.254 | — | 0/4 |
+| R29c 1B，L0，GPU 编码 | 无 | 70.037 | 10.791 | — | 10.826 | 47.135 | — | 0/4 |
+| R29c 2，12 层，GPU 编码 | 有 | 未测 | 未测 | 未测 | 未测 | 未测 | 未测 / 未测 | 未测/16 |
+
+**独立判定**　按原逐槽 `1e-5 + 1e-4 × abs(ref)` 复算，1A CPU 0/4，1A GPU 0/4，1B 0/4（对照折叠夹具），2 未测/16。1A、1B、2 均为 `formal_security = "NOT_MET"`。未读 SST-2 validation、受限 CIFAR 测试集、确认集或报告集。
+
+**改动文件与测试输出**　仅改 `experiments/r29c_bert_base_12l_e2e_eval.py`、`tests/test_r29c_bert_base_12l_e2e.py` 和本记录。同步 1A 实部、复数和最坏 J 差判据，核查单模板完整中转目录 ≤ 2.0 GiB，保留总新增 ≤ 3 GiB。T3、T5 覆盖容量、边界通过和单项超限拒绝。T1–T5 5/5，0 失败、0 报错、0 跳过，`git diff --check` 通过。沿用先前 33 组回归 163 通过、2 项预期跳过及 [run2/stage](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run2/stage/)，复用已编译的 R29c 客户端。Mac `verify_a800` 对已完成数据复算一致，峰值 RSS 0.246 GiB，整轮未完成故退出 1。[测试日志](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run4/targeted.log)
+
+**队列与作业**　提交前西南一区 `dzeshell/dzagexclu12/gpu9` 空闲 7/8 卡，命中优先级 1。单卡作业 `6902529`，时限 03:00:00，A800 80GB PCIe LC，UUID `GPU-0fe038d4-23e3-ab02-9702-81feb2664783`。22:25:48 至 23:02:11 运行 36 分 23 秒，Slurm 最终记录 `FAILED 1:0`。EXIT 已核实清理本作业的暂存与中转目录。23:04 复查本轮无作业残留，仅见并行 `6902547 hefra-p2b`，未干预。`/work` 余量约 17 GiB，回传已排除 `data.bin`。[退出后队列](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run4/a800-launch/final-queue.log)
+
+**与 spec 不一致之处及未完成项**　未调整原数学和 CKKS 容差，未修改生产代码、重编二进制或改动旧证据。提交 1 次，取消 0 次，无 Git 提交、推送或 PR。已完成 11/14 次编译、66/95 次复绑、12/28 次解码。还缺 32 份计划、16 条全网解码、全链 Boot 与零中间解密复核、逐层耗时、分类准确率和 PyTorch 一致率。续跑需先明确可容纳整网暂存的作业内存或暂存方案，并重建已按 EXIT 清理的明文包。[外部登记](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/registry.jsonl) `r29c-run4-a800-6902529`。
+
+## R29c · 编译中转通过，1A 全槽编码对照受阻（2026-12-13）
+
+**阶段判定**　`R29C_MAC_PASS` 保持有效，`R29C_A800_BLOCKED`。复用 [run2/stage](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run2/stage/) 和已构建的 `poseidon_s2c_plan_runner_r29c`。同一份 `linear768_to_token/l0_q` 计划与明文包使用 CPU 和 GPU 两种明文编码，各在 A800 完成 4 条样本真密文解码。GPU 实际编码 2,353/2,353 次，编码计时 148.880 ms，原始 H2D 58.856 ms。共享初始化由 42.618 s 降到 5.591 s，提速 7.62 倍。[作业汇总](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run3/a800-summary.json) · [Mac 复核日志](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run3/a800-verification.log)
+
+**阻塞**　1A 最大复数绝对差 `3.215116018856257e-6`，超过 §4.3 的 `1e-6`，出现在 p35 的第 0 条输出密文、槽 28815。每条样本比较 98,304 个槽，均有 15 个位置超差。三条输出密文都集中在槽 1785、1786、10656、28815、29071，四条样本的超差位置完全相同。最大实部差 `3.89035e-7`，最大虚部差 `3.21316e-6`，60 处超差的虚部差均超过 `1e-6`。该计划没有 Boot，差异已在 Q 投影出现。当前证据尚未分离明文编码差异与两次独立加密运行的影响。[逐样本复算与槽位](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run3/1a-decoded-comparison.json)
+
+**子实验 1A**　时间单位为秒。共享初始化、密钥生成、自举环境准备分别计时。在线时间为同一计划 4 条样本的中位数与 P95，显存为活分配峰值。
+
+| 明文编码 | 共享初始化 | 密钥生成 | 自举环境准备 | 在线中位 / P95 | 峰值 GiB | 原逐槽 CKKS | 最坏 J |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| CPU | 42.618 | 22.003 | 348.872 | 0.761 / 1.046 | 25.675 | 0/4 | 1.799790 |
+| GPU | 5.591 | 22.461 | 355.442 | 0.436 / 0.439 | 25.008 | 0/4 | 1.798768 |
+
+**横向对照**　时间单位为秒，v6 与 packed 沿用历史计时。R29b、R29c 单层在线栏为单层中位，12 层栏为全网中位，P95 对应各行实际执行范围。1A 只测 Q 投影。表中“—”表示未提供或不适用。
+
+| 版本与范围 | 加密分类头 | 共享初始化 | 单层在线 | 12 层在线 | 在线 P95 | 峰值 GiB | 16 样本 SST-2 准确率 / PyTorch 一致率 | 原逐槽 CKKS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| 历史 v6，12 层 | 无 | — | 6.304 | 76.417 | — | — | — | 未过 |
+| 历史 packed，12 层 | 无 | — | 5.391 | 64.858 | — | — | — | 未过 |
+| R29b，L0 九阶段，CPU 编码 | 无 | 3,741.104 | 10.362 | — | 10.608 | 62.254 | — | 0/4 |
+| R29c 1B，L0，GPU 编码 | 无 | 未测 | 未测 | — | 未测 | 未测 | — | 未测/4 |
+| R29c 2，12 层，GPU 编码 | 有 | 未测 | 未测 | 未测 | 未测 | 未测 | 未测 / 未测 | 未测/16 |
+
+**独立判定**　原逐槽容差保留 `1e-5 + 1e-4 × abs(ref)`，1A CPU 和 GPU 分别有 764 和 763 个槽超差，各组比较 393,216 槽。两份 RuntimePlan 与 8 份解码及原生 Boot 轨迹均已在 Mac 重算，符合各自 0 Boot 计划，中间解密 0、主机 Boot 0、私钥辅助刷新 False。1B 与 2 未启动，整链零中间解密、逐层耗时、分类指标及最坏 J 未验证。三项 `formal_security = "NOT_MET"`。未读取确认集、报告集或 SST-2 validation。
+
+**改动文件与测试输出**　仅更新 `experiments/r29c_bert_base_12l_e2e_eval.py`、`tests/test_r29c_bert_base_12l_e2e.py` 和本记录。实验脚本按四级队列选择与复核单卡分配，流式传入压缩 MLIR，逐模板中转，失败时保留已完成会话供独立复算。T3、T5 补充中转互斥、异常清理与调度复核。T1–T5 5/5，失败、报错、跳过均为 0，`git diff --check` 通过。沿用此前 33 组回归 163 通过、2 项预期跳过，未重跑 prepare。Mac `verify_a800` 复算与作业一致，按阻塞状态退出 1，峰值 RSS 0.138 GiB。[测试日志](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run3/targeted.log)
+
+**队列与作业**　提交前实查西南一区 `dzeshell/dzagexclu12/gpu9` 空闲 7/8 卡，命中优先级 1。单卡作业 `6902501`，A800 80GB PCIe LC，UUID `GPU-b8a6b194-1c6a-8bc4-f33b-0ae8d2ad97d3`，运行 14 分 34 秒后按 1A 停机，Slurm 记 `FAILED 1:0`。提交 1 次，取消 0 次，未触碰华东四区。已核实 `/dev/shm/r29c-6902501` 与 `compile-tmp` 清理，`/work` 新增记录峰值 0.597 GiB，退出后余量约 18 GiB。21:40 复查无本轮残留，仅有并行作业 `6902463 hefra-p2a`，未干预。回传不含 `data.bin`。[启动与清理](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run3/a800-launch/launch.log) · [退出后检查](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run3/a800-launch/post-check.log)
+
+**与 spec 不一致之处及未完成项**　按用户本轮明确修订，将 §4.3 单模板上限由 1 GiB 调整为 1.6 GiB，仍限单份中转、总新增 ≤ 3 GiB，未改规格文件和数值标准。模板 `t12` 编译 17.673 s，中转 0.574 GiB，`l0_q` 零重编复绑与审计 4.047 s。完成 1/14 次发布编译、1/95 次复绑、8/28 次解码。1B、2 与完整 109 计划复核留待解决 1A 阻塞后执行。无二进制重编、Git 提交、推送或 PR。[外部登记](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/registry.jsonl) `r29c-run3-a800-6902501`。
+
+## R29c · 西南一区客户端构建通过，首个发布模板受阻（2026-12-13）
+
+**阶段判定**　`R29C_MAC_PASS` 保持有效，`R29C_A800_BLOCKED`。按修订 §4.3 复用 [run2/stage/](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run2/stage/)，上传清单 1,134 项，含 14 个模板、109 个实例、16 条均衡留出夹具，上传与回传均不含 `data.bin`。西南一区 `dzagexclu12` 单卡作业 `6902420` 在 `gpu9` 获配 A800，UUID `GPU-0fe038d4-23e3-ab02-9702-81feb2664783`。GCC 12.3.0、CUDA 12.3 Update 2、锁定 SDK 已成功构建 `$HOME/poseidon-sw/bin/poseidon_s2c_plan_runner_r29c`，保留原有两份二进制，底层库重编 0。[启动与退出日志](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run2/a800-launch/launch.log)
+
+**阻塞**　子实验 1A 的 `l0_q` 复用模板 `t12`，须先编译代表 `linear768_to_token/l2_q`。`hecate-opt` 的锁定 Singularity 3.7.3 入口在创建容器时尝试同路径绑定 `/dev/shm/r29c-6902420/compiled/t12`，容器内缺少目标目录，退出码 255。此时编译器尚未处理模型，完成发布编译 0/14、复绑 0/95、解码 0/28。未替换编译器或将 `data.bin` 回退至 `/work`。下一版规格需明确容器可见的节点本地暂存路径映射，以及复用现成 R29c 客户端的续跑作业。[原始编译日志](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run2/a800-evidence/linear768_to_token/l2_q/compiler.log) · [A800 汇总](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run2/a800-summary.json)
+
+**改动文件与测试输出**　此次续跑仓库内只更新 `docs/arranger/STATUS.md`。复用此前的 C++ 客户端源码、实验脚本和测试。沿用 T1–T5 5/5、33 组回归 163 通过、2 项预期跳过、0 失败及 0 报错，未重跑 `prepare`。`git diff --check` 通过。Mac 已回收作业、编译与诊断日志，独立核对作业号、状态、空会话与清理记录。`verify_a800` 返回 1，阻塞摘要未生成完成路径的 `evidence_bytes`，在第 1317 行触发 `KeyError`，未完成数值复核。[Mac 复核日志](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run2/a800-verification.log)
+
+**横向对照**　时间单位为秒，R29b 在线时间为单层中位，历史 v6、packed 沿用原记录。`—` 表示未提供或不适用。
+
+| 版本与层数 | 加密分类头 | 共享初始化 | 单层在线 | 12 层在线 | 在线 P95 | 峰值显存 GiB | 密文 SST-2 准确率 / PyTorch 一致率 | 原逐槽 CKKS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| 历史 v6，12 层 | 无 | — | 6.304 | 76.417 | — | — | — | 未过 |
+| 历史 packed，12 层 | 无 | — | 5.391 | 64.858 | — | — | — | 未过 |
+| R29b，L0 九阶段，CPU 编码 | 无 | 3,741.104 | 10.362 | — | 10.608 | 62.254 | — | 0/4 |
+| R29c 1B，L0，GPU 编码 | 无 | 未测 | 未测 | — | 未测 | 未测 | — | 未测/4 |
+| R29c 2，12 层，GPU 编码 | 有 | 未测 | 未测 | 未测 | 未测 | 未测 | 未测 / 未测 | 未测/16 |
+
+**独立判定**　1A 在同计划 CPU/GPU 编码对照之前停止，1B 和 2 未启动。原逐槽 CKKS `1e-5 + 1e-4 × abs(ref)` 通过数分别为 1A CPU 未测/4、1A GPU 未测/4、1B 未测/4、2 未测/16。三项最坏 J、原生 Boot 轨迹、零中间解密及 16 样本分类指标均无实测值。三项 `formal_security = "NOT_MET"`。计划单样本 812 次 Boot 仅为 Mac 结果。
+
+**与 spec 不一致之处及未完成项**　作业运行 58 s 后自动退出，EXIT 已验证 `/dev/shm/r29c-6902420` 清理，`/work` 余量约 18 GiB。21:14 复查 `squeue -u lihaoyu26` 时本轮无残留，另有 `6902463 hefra-p2a` 在运行，未干预。提交 1 次、取消 0 次，未追加作业。华东四区、受限数据读取、Git 提交和推送均为 0。尚待完成 1A、1B、2 实测和独立复核。[队列记录](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run2/a800-launch/final-queue.log) · [登记记录](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/registry.jsonl) `r29c-run2-a800-6902420`。
+
+## R29c 第二次修订 · 12 层 BERT-base 与加密分类头（2026-12-13）
+
+**阶段判定**　`R29C_MAC_PASS`，西南一区编译前预检停在 `R29C_A800_BLOCKED`。本轮结果位于 [run2](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run2/)，保留前两次阻塞记录和本轮已通过的 `stage/`。
+
+**阻塞**　§4.3 指定 GCC 12.3.0 与 [CUDA 12.3.0](https://docs.nvidia.com/cuda/archive/12.3.0/cuda-toolkit-release-notes/index.html)。西南一区 `gpu9` 预检时空闲，锁定 SDK 和 GCC 12.3.0 在位。模块 `nvidia/cuda/12.3` 提供 NVCC 12.3.107 与 cudart 12.3.101，对应 [CUDA 12.3 Update 2](https://docs.nvidia.com/cuda/archive/12.3.2/cuda-toolkit-release-notes/index.html)。已查路径中未找到 12.3.0 原版。续跑需提供西南一区已有的 12.3.0 路径，或在 §4.3 明确允许该 Update 2 模块。[环境与版本记录](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run2/a800-preflight.json) · [工具链清单](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run2/a800-toolkit-inventory.log)
+
+**改动文件与测试输出**　R29c 白名单内的 `runners/poseidon_s2c_plan_runner.cpp` 沿用上次客户端改动，本次未重编。`experiments/r29c_bert_base_12l_e2e_eval.py` 对真实 768 宽分类头强校验 3 个内部 Boot，覆盖 256 条留出入口峰值；`tests/test_r29c_bert_base_12l_e2e.py:47` 同步 T2 为合法刷新且 `1 <= boots <= 3`，保留 `[0, 128]` 和原数学容差。本次更新本文件。未改 Python 生产模块、既有测试或底层库。[T1–T5](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run2/targeted-final.log) 5/5，0.433 s。[33 组现役回归](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run2/regression.log) 165 项，163 通过，R19d T4、R19e T6 缺历史扫描件按标记跳过，0 失败、0 报错，97.789 s。回归峰值 RSS 3.347 GiB。`git diff --check` 通过。
+
+**Mac 实测**　单线程 Python 3.12，`prepare` 单进程峰值 RSS 3.249 GiB。只读训练划分校准 256 条和留出 256 条，确认、报告和 SST-2 validation 读取均为 0。留出明文分类与精确 PyTorch 一致 256/256，二者均正确 252/256（98.4375%），非线性越界 0。首轮 13 模板留出峰值 1.167331，3 站超过 1.00。按规格拆分 L0、1、3、4、5、6、8、9、11 的 CoreAttn，以 L6 为新代表，重跑全部 512 条。最终 14 模板，109 个 plan 实例，预计 95 次复绑，另含 12 个求和、60 个刷新阶段，共 181 阶段，113 个旋转密钥，预计 354,857 次编码。单样本计划 560 次内部和 252 次边界 Boot，共 812 次。[Mac 汇总](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run2/mac-summary.json)
+
+校准和留出 Boot 峰值分别为 0.669324、0.715947，`sites_over_1p00=0`。分类头三站 4702、5010、5318 的留出峰值依次为 0.217607、0.218858、0.222410。29 项 28-bit 审计最大相对 L2 为 2.73049e-4。4 条代表样本的 12 层和分类头理想回放全通过，最大绝对差 4.01457e-13，最终 `[0, 128]` 最大绝对差 1.28786e-14。16 份夹具已组装，`stage/` 共 1,033,871,061 字节。235 个成功准备子进程用时合计 10,177.587 s，包含两轮全量回放。[峰值记录](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run2/boot-peaks-1.json) · [理想回放](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/run2/ideal-replay.json)
+
+**横向对照**　时间单位为秒。历史两行沿用原记录，R29b 和 R29c 的在线时间与共享初始化分列。`—` 表示未记录或不适用。
+
+| 版本与层数 | 加密分类头 | 共享初始化 | 单层在线 | 12 层在线 | 在线 P95 | 峰值显存 GiB | 密文准确率 / PyTorch 一致率 | 原逐槽 CKKS |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| 历史 v6，12 层 | 无 | — | 6.304 | 76.417 | — | — | — | 未过 |
+| 历史 packed，12 层 | 无 | — | 5.391 | 64.858 | — | — | — | 未过 |
+| R29b，L0 九阶段，CPU 编码 | 无 | 3,741.104 | 10.362（中位） | — | 10.608 | 62.254 | — | 0/4 |
+| R29c 1B，L0，GPU 编码 | 无 | 未测 | 未测 | — | 未测 | 未测 | — | 未测/4 |
+| R29c 2，12 层，GPU 编码 | 有 | 未测 | 未测 | 未测 | 未测 | 未测 | 未测 / 未测 | 未测/16 |
+
+**独立判定**　原逐槽 CKKS `1e-5 + 1e-4 × abs(ref)` 保持不变。1A CPU 编码未测/4，1A GPU 编码未测/4，1B 未测/4，2 未测/16。所有通过数和最坏 J 均尚无实测值。零中间解密待核验。三项子实验 `formal_security = "NOT_MET"`。
+
+**与 spec 不一致之处**　实际可见的 CUDA 版本与 §4.3 不符，未替换工具链。首次提取精确 L0 参考时 `hidden_states` 为空，已在本轮新增脚本第 494 行用只读前向钩子获取 L0 输出，保留 `diagnostic-oracle-hook/` 并从已通过步骤续跑。未修改算法、容差或验收标准。
+
+**未完成项**　未上传、未构建运行器、未提交或取消作业，尚无发布编译、复绑、1A/1B/2 密文执行、原始证据回传与 Mac `verify_a800`。西南一区 `squeue -u lihaoyu26` 为空，未创建 `/dev/shm` 临时目录，`/work` 余量约 20 GiB。华东四区操作为 0。登记在 [外部 registry](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/registry.jsonl) 的 `r29c-run2-20261213`。
+
+## R29c 修订版 · 分类头重打包深度核验（2026-12-13）
+
+**阶段判定**　`R29C_MAC_BLOCKED`。T1、T3、T4、T5 通过，T2 在 `refresh_plan.json` 的 `boots == 0` 断言停止，实测 2。保留该断言和既有档案，未进入后续阶段。[定向测试日志](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/revised/targeted.log)
+
+**阻塞与规格差异**　§3.2 第 2 项按 `1 + 7 + 1 = 9` 判断 127 阶 tanh 分类头可零 Boot 运行。实际 `s2c_q50p25` 从 L30 到 L5 只有 25 层可用，`cost.py:65–74` 与 `stage_plan.py:50–51` 对密密乘扣 3 层、密明乘扣 2 层。对同一 T2 结构提取规范化 DAG 的最长加权路径，完整特征块包含 7 次密密乘和 4 次密明乘。四次密明乘分别来自池化投影、定义域映射、Chebyshev 系数乘法、分类投影，合计消耗 `7×3 + 4×2 = 29` 层，零刷新推至 L1。宽度 8 的微型夹具还需一次非满块掩码乘法。请同步修订 §3.2、§4.1 T2 与 §4.2 分类头的零 Boot 要求或明确可行的等价实现，本轮没有自行改变任一条件。
+
+| T2 合成诊断宽度 | 关键路径密密乘 / 密明乘 | 层消耗 | depth-dp / 剪枝后 Boot | stage-cut / 剪枝后 Boot | 槽 0、128 对 NumPy 最大绝对差 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [8](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/revised/t2-diagnostic-8.json) | 7 / 5 | 31 | 2 / 2 | 2 / 2 | 0 |
+| [256](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/revised/t2-diagnostic-256.json) | 7 / 4 | 29 | 1 / 1 | 2 / 1 | 2.78e-16 |
+| [768](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/revised/t2-diagnostic-768.json) | 7 / 4 | 29 | 3 / 3 | 6 / 3 | 7.77e-16 |
+
+三组均为定向诊断，使用合成激活、随机小权重、定义域 [-2,2]、冻结 127 阶 tanh 和补零至 256 行的分类权重。独立 MockBackend 与 NumPy 对照通过，峰值 RSS 114.95 MiB。宽度 768 的 3 个 Boot 仅为同形状诊断结果，真实模型尚未重打包。校准、留出、确认与报告样本读取均为 0。
+
+**改动文件与测试输出**　修改 `runners/poseidon_s2c_plan_runner.cpp`，接入 GPU 三元组融合、有界 16 项异步编码、逐密文或标量倍增、计数与初始化后可选删除暂存数据。新增 `experiments/r29c_bert_base_12l_e2e_eval.py`，已实现分类头构造、16 样本选择、两种链清单、生命周期及判定器。新增 `tests/test_r29c_bert_base_12l_e2e.py`，本组 5 项，4 通过、1 失败、0 报错、0 跳过。T3 核对通过 109 个计划、12 次求和、60 个刷新阶段、每样本 252 次边界 Boot 的清单，1B 终止于 L0 LN2 并保留 bundle。T1 仅为源码契约检查。原阻塞证据保留，更新本页，`git diff --check` 通过。
+
+| 对照 | 加密分类头 | 共享初始化（s） | 单层在线（s） | 12 层在线（s） | 在线 P95（s） | 峰值显存（GiB） | 密文 SST-2 准确率 / 精确 PyTorch 一致率 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 历史 v6 | 无 | — | 6.304 | 76.417 | — | — | — |
+| 历史 packed | 无 | — | 5.391 | 64.858 | — | — | — |
+| R29b L0，CPU 编码 | 无 | 3741.104 | 10.362 | — | 10.608 | 62.254 | — |
+| R29c 1B，L0，GPU 编码 | 无 | — | — | — | — | — | — |
+| R29c 2，12 层，GPU 编码 | 有 | — | — | — | — | — | 未测 / 未测 |
+
+历史 v6、packed 按 §5.3 记录，两版原 HE 容差均未过。R29b 单层列为在线中位，原逐槽 0/4。R29c 没有 GPU 计时或分类实测。
+
+**独立判定**　原逐槽 CKKS 通过数均未测，1A CPU —/4、GPU —/4，1B —/4，2 —/16。三项均为 `formal_security = "NOT_MET"`。
+
+**未完成项**　按停机规则未继续编写实验执行与独立复核入口，未跑 33 组既有回归、Mac `prepare`、客户端构建、三个 A800 子实验、证据回传与 `verify_a800`。两区均未连接，未创建作业或远端暂存，未查远端队列与磁盘。未修改既有测试、Python 生产模块或底层库，未提交、推送或创建 PR。
+
+## R29c · BERT-base 12 层与加密分类头（2026-12-13）
+
+**阶段判定**　`R29C_MAC_BLOCKED`。实施前的分类头布局核对已复现 §3.2 与 T2 的槽位冲突，按要求停机。未连接任何集群，未提交作业。
+
+**阻塞**　§3.2 把两个类别放在 `cls.w` 和 `cls.b` 的第 0、1 行，第 2 行起全部补零。锁定 q50p25 有 32,768 槽，`multi_feature(gap=256)` 下相邻特征间隔为 `32768 // 256 = 128`。依据 `lower.py:50–51`、`kernels/layout.py:307–308,329–334` 和 `kernels/transformer.py:258,296,319`，首个 token 的前三个特征依次在槽 0、128、256。§3.2、§4.1 T2、§4.2 第 4 项、§4.4 指定的槽 256 会读到补零行。建议保留原权重排列，统一将四处读取位置改为 `[0, 128]`，本轮未自行修改。
+
+**另需明确**　§3.2 与 T3 要求 Q/K/V 共用一次刷新，每层共 5 个刷新阶段。R29b 已执行的 L0 清单中 6 条 Q/K 密文各倍增 5 次，3 条 V 密文各倍增 `k_v - k_ctx = 4 - 4 = 0` 次。现有客户端 `poseidon_s2c_plan_runner.cpp:551,588–596` 每个刷新阶段只读取一个整数 `doublings`。若沿用这组折算，需明确授权同阶段按密文分别倍增，或在规格中指定统一折算规则。保留 Q/K 与 V 分开刷新再加输出刷新，L0 就有 6 个刷新阶段。
+
+**改动文件与测试输出**　仓库内仅更新本页。用锁定档案、真实分类器权重和偏置、确定性合成激活（仅 `t[0,0] = 0.5`）对末次 `linear(768→256)` 做单线程 MockBackend 核对。独立 NumPy 输出为 `[-0.014330472273286432, -0.00599970537587069]`。槽 `[0, 256]` 第二项为 0，绝对差 0.00599970537587069，允许差 1.006e-12。槽 `[0, 128]` 两项差均为 0。该检查仅覆盖末次投影，未计作 T2。峰值 RSS 55.89 MiB，校准、留出、确认、报告样本读取均为 0。[本机复现记录](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29c/preflight-layout.json) · [R29b 链清单](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29b/revised/a800-evidence/chain/manifest.json)
+
+| 对照 | 加密分类头 | 共享初始化（s） | 单层在线（s） | 12 层在线中位 / P95（s） | 峰值显存（GiB） | 密文 SST-2 准确率 / PyTorch 一致率 | 原逐槽容差 |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| 历史 v6 | 无 | — | 6.304 | 76.417 / — | — | — | 未通过 |
+| 历史 packed | 无 | — | 5.391 | 64.858 / — | — | — | 未通过 |
+| R29b L0，CPU 编码 | 无 | 3741.104 | 10.362 | — | 62.254 | — | 0/4 |
+| R29c 1B，L0，GPU 编码 | 无 | — | — | — | — | — | 未测 |
+| R29c 2，12 层，GPU 编码 | 有 | — | — | — | — | — | 未测 |
+
+历史版本按 §5.3 原记录列单层与 12 层时间，未提供分位统计。R29b 单层在线为中位数，P95 为 10.608 s。R29c 无计时数据。
+
+**独立判定**　1A CPU 与 GPU 各 0 条解码，逐槽通过数各 —/4。1B 为 —/4，2 为 —/16，均未测。三项 `formal_security = "NOT_MET"`。
+
+**与 spec 不一致之处及未完成项**　未变更槽位、倍增语义、容差或既有代码。停在预检，客户端、实验脚本、T1–T5、33 组回归、Mac `prepare`、西南一区单卡实测、证据回传与 `verify_a800` 尚未执行。未创建远端暂存目录，未查询队列与磁盘。未提交、推送或创建 PR。
+
+## R29b 修订版 · BERT-base T128 Layer 0 同上下文密文串联（2026-12-13）
+
+**阶段判定**　`R29B_MAC_PASS`，`R29B_A800_COMPLETE_PARTIAL`。西南一区 gpu9 作业 `6902019` 完成，Mac 独立复核通过。九阶段共享 113 个旋转密钥，每条样本在入口加密、出口解密，中间解密 0 次。整层在线中位 10.362353 s、峰值活分配 62.254 GiB、相对近似输出最坏 L2 0.00275623、最低余弦 0.99999621，均满足 §5。**子实验 1 的 O+Res+LN1 独立显存 42.839 GiB，超过 32 GiB 上限 10.839 GiB**。原逐槽 CKKS 与正式安全准入另列。
+
+| 指标 | 子实验 1 · O+Res+LN1 | 子实验 2 · Layer 0 全链 |
+| --- | ---: | ---: |
+| 解码 / 原生 Boot 核验 | 4/4 · 4/4 | 4/4 · 200/200（内部 128、边界 72） |
+| 在线中位 / P95（s） | 0.587801 / 0.632280 | 10.362353 / 10.608146 |
+| 活分配峰值 / 上限（GiB） | 42.839 / 32 | 62.254 / 68 |
+| 旋转键数 / 密钥生成（s） | 46 / 24.625 | 113 / 55.650 |
+| 共享准备（含密钥）/ 共享明文初始化（s） | 382.487 / 457.483 | 406.164 / 3741.104 |
+| 全槽相对近似 L2 最大 / 余弦最小 | 6.82160e-5 / 0.999999998 | 0.00275623 / 0.999996206 |
+| 全槽相对精确 L2 最大 / 余弦最小 | 6.82163e-5 / 0.999999998 | 0.00309503 / 0.999995211 |
+| 活跃位置相对近似 / 精确 L2 最大 | 5.48518e-5 / 5.48491e-5 | 0.00259600 / 0.00293765 |
+| 最大相对虚部峰值 | 5.77391e-8 | 5.89111e-5 |
+| 原逐槽 CKKS 通过 / 最坏 J | **4/4** · 0.366489 | **0/4** · 629.512735 |
+
+**独立容差与安全判定**　每样本按三条输出密文共 98,304 槽，逐槽复误差除以 `1e-5 + 1e-4 × abs(reference)`。子实验 1 比较缩放后的模块输出，0/393,216 槽超差。子实验 2 比较恢复幅值后的整层近似参考，375,439/393,216 槽超差，完整解码后运行器退出码为 1，未重试。无主机 Boot、无私钥辅助刷新、无中间解密。两项正式安全准入均为 `NOT_MET`。
+
+| 代表样本 | O 单独在线（s） | O 的 J | 整层在线（s） | 整层相对近似 / 精确 L2 | 整层 J | 整层超差槽数 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| p10 | 0.639890 | 0.348626 | 10.651193 | 0.00145939 / 0.00193786 | 410.282652 | 93,042 |
+| p35 | 0.586178 | 0.366489 | 10.336146 | 0.00148973 / 0.00208340 | 314.527056 | 93,018 |
+| p65 | 0.589155 | 0.345489 | 10.360492 | 0.00183485 / 0.00220187 | 411.977077 | 93,993 |
+| p95 | 0.586447 | 0.350570 | 10.364215 | 0.00275623 / 0.00309503 | 629.512735 | 95,386 |
+
+**Mac 验收**　256 条 SST-2 训练校准确定 Q/K/V/ctx/H1/D_sum 的 k 为 5/5/4/4/8/8。三片 `ffn.w2` 保持原值，GELU 冻结标量系数除以 256，三片先求和再做 3 次边界 Boot，恢复后仅加一次 `ffn.b2`。256 条训练留出在 32 个内部与 18 个边界 Boot 入口均无越界，峰值 0.2960624。四条代表样本九阶段直接交接槽值，最终与未拆分近似前向最大差 1.06581e-14。9 个实例的 28-bit 最坏相对 L2 为 1.44131e-4，FFN 三片分别为 7.94973e-6、5.95370e-6、4.96345e-6，原 s0 阻塞解除。单进程 RSS 峰值 3.638 GiB。SST-2 validation、CIFAR 测试集、确认集及报告集读取均为 0。[Mac 汇总](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29b/revised/mac-summary.json) · [折叠倍率](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29b/revised/boundary-scales.json)
+
+**A800 及对照**　华东四区仅一次只读 SFTP 取锁定 SDK，西南一区 GCC 12.3.0 仅构建 `poseidon_s2c_plan_runner_r29b`，原运行器及底层工具链未覆盖、未重编。锁定 `s2c-first-degree59-da2-q50p25`，5 次发布编译合计 108.151 s，含审计 110.625 s，4 次零重编复绑，9 个 bundle ID 独立。全链每样本 50 次原生 Boot，包含 5 处边界刷新。在线分项中位依次为 Q/K/V 合计 0.616 s、CoreAttn 5.257 s、O+Res+LN1 0.512 s、FFN 三片合计 2.852 s、密文求和 0.112 ms、边界刷新合计 1.071 s、LN2 0.053 s。整层先按样本加总再取中位。单次整链进程 4209.930 s，入口加密中位 2.605 s，最终解码中位 0.348 s，均与在线指标分列。R29a 的 10.628252 s 是独立模块中位之和，R29b 整链中位低 0.266 s，两者计时边界不同。作业 01:28:07 自动退出，Slurm `COMPLETED 0:0`，结束后队列为空。原始回传排除 `*.bundle/data.bin`。[A800 汇总](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29b/revised/a800-summary.json) · [原始证据](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29b/revised/a800-evidence) · [Mac 复核](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29b/revised/a800-verification.log) · [作业记录](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29b/revised/a800-launch/sacct.log) · [空队列](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29b/revised/a800-launch/squeue-after.log)
+
+**阻塞与未完成项**　O 单独在线中位从 0.690864 s 降至 0.587801 s，活分配从 45.379 降至 42.839 GiB。两版 RuntimePlan 中 2,304 次 O 投影 MulCP 使用的明文仅从 L29 降至 L26，归一化另有 93 次从 L11 移至 L30、45 次从 L9 移至 L28。显存仍超限。整层原逐槽精度仍未通过。全部指定实验与复核已执行，未放宽判据。
+
+**改动文件与测试输出**　生产文件 `stage_plan.py`、`runners/poseidon_s2c_plan_runner.cpp`、`lower.py`、`kernels/transformer.py`，新增 `experiments/r29b_bert_l0_chained_e2e_eval.py`、`tests/test_r29b_chained_gpu_runner_and_bert_l0.py`，更新本页。T1–T5 5/5，32 组现役回归 158 通过，R19d T4、R19e T6 仅因历史扫描件缺失预期跳过。最终 165 项，163 通过、2 预期跳过、0 失败、0 报错，99.273 s，RSS 3.352 GiB。`git diff --check` 通过。[回归日志](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29b/revised/regression-final.log) · [复核退出码与内存](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29b/revised/verify-mac-rss.log) · [登记](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/registry.jsonl) `r29b-bert-base-l0-chain-6902019`
+
+**与 spec 不一致之处**　旁路候选选中节点 5080，位于方差 safe 之后的二阶 Chebyshev 项，L5 → L30，目标值 2,756,178 → 2,516,554 μs，与 §1 预估位置及耗时有差异。内部衰减沿用 `xavg_int` 和 0.30 上限，Q/K 同为 k=5，分组执行六条独立 Boot。新 T2 首次按源码名查表遇到规范化改名，已改取实际冻结表唯一输出键。子实验 1 补齐与链式模式相同的原逐槽复误差复算。Mac 外层计时工具查询系统时钟受限，改用 Python 直接执行同一 `verify_a800` 并记录子进程 RSS，退出码 0。前次阻塞目录原样保留，本轮证据置于 `r29b/revised/`。未改既有测试、未提交或推送。
+
+## R29b BERT-base T128 单割旁路与 Layer 0 密文串联（2026-12-13）
+
+**阶段判定**　`R29B_MAC_BLOCKED`。O+Res+LN1 从 3 个 Boot 降至 1 个，代表样本的独立理想回放与 28-bit 审计通过。Mac `prepare` 在 `ffn1024/l0_s0` 的 28-bit 输出相对 L2 检查停止，四条均超过沿用的 `1e-3` 上限。没有启动 A800 阶段。[Mac 汇总](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29b/mac-summary.json) · [原始失败日志](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29b/ffn1024-worker.log) · [分项复算](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29b/ffn1024-s0-28bit-diagnostic.json)
+
+**阻塞**　按 §3.4，256 条训练校准样本的无偏置 D_sum 峰值为 55.539827，`k_ffn = 8`。三片 `ffn.w2` 统一除以 256，s0 权重最大绝对值从 0.8693484 缩至 0.00339589。复用同一份已发射的 s0 图、输入和参考，先量化输出投影以外的 3,143 个常量，再量化末次 Boot 后输出投影独有的 3,072 个 MulCP 常量。后一步使四条样本的相对 L2 全部超限，最坏值高于原上限 44.13%。两次回放的 Boot 入口峰值均约 0.040198。分组量化只用于定位，保留全图 28-bit 判定。[校准倍率](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29b/boundary-scales.json) · [复算日志](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29b/ffn1024-diagnostic.log)
+
+| s0 样本 | 理想回放相对 L2 | 保留输出投影原精度，其余 28-bit | 全图 28-bit | 全图最大绝对差 |
+| --- | ---: | ---: | ---: | ---: |
+| p10 | 1.673e-15 | 4.262e-6 | 1.357837e-3 | 1.4265e-5 |
+| p35 | 1.758e-15 | 4.444e-6 | 1.441301e-3 | 1.4742e-5 |
+| p65 | 1.629e-15 | 3.876e-6 | 1.302615e-3 | 1.4288e-5 |
+| p95 | 1.771e-15 | 4.300e-6 | 1.390774e-3 | 1.2778e-5 |
+
+**Mac 实测**　仅读 SST-2 train 的 256 条校准和授权训练留出。Q、K、V、ctx、H1、D_sum 的 k 分别为 5、5、4、4、8、8。五模板均完成重打包，Q/K/V、CoreAttn、O、各片 FFN、LN2 计划 Boot 数分别为 0、19、1、4、0。Q/K/V、CoreAttn、O 已通过 4 条代表样本的独立检查，最坏 28-bit 相对 L2 分别为 1.4413e-4、1.1962e-6、9.6611e-5。O 理想最大绝对差 5.5511e-17，入口峰值 0.249993。单进程峰值 RSS 3.459 GiB。[O 规划](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29b/repack_o_res_ln1_from_token-metrics.json) · [O 发射与回放](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29b/staged/o_res_ln1_from_token/off/graph.json)
+
+**与规格差异**　按 §3.1 的真实目标择优，O 的 `stage-cut+bypass` 选择节点 5080（切点 `[5,4,1]`）。发射图显示它位于归一化方差 `safe` 后的二阶 Chebyshev 项，衰减 4 倍后以 L5 输入，位置比 §1 预计的 `safe` 晚。当前校准下原 `stage-cut` 与新方案目标值为 2,756,178 与 2,516,554 μs。未指定的内部衰减采用现有 `xavg_int` 和 0.30 校准上限。Q/K 同为 k=5，合在一个 refresh 阶段独立刷新六条密文，保留五处 refresh 和每样本 18 个边界 Boot 的计划。FFN 沿用 R28b 逐片 28-bit 相对 L2 上限（`r28b_dzeshell_bert_l0_eval.py` 第 217–218 行）。按当前折叠公式与该上限，s0 未通过，需要修订规格后再继续。
+
+**改动文件与测试**　改动 `stage_plan.py` 与 `runners/poseidon_s2c_plan_runner.cpp`，新增 `experiments/r29b_bert_l0_chained_e2e_eval.py`、`tests/test_r29b_chained_gpu_runner_and_bert_l0.py`，更新本页。T1–T5 全过，32 组既有回归 158 通过，仅 R19d T4、R19e T6 缺历史扫描件按预期跳过。合计 165 项，163 通过、2 预期跳过、0 失败、0 报错，97.984 s，峰值 RSS 3.322 GiB。`git diff --check` 通过。[回归日志](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29b/regression.log) · [登记](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/registry.jsonl) `r29b-bert-base-l0-mac-ffn1024-s0-28bit-blocked`
+
+**未完成项**　FFN s1/s2 和 LN2 发射与审计、256 条留出全部内部与边界 Boot 入口复核、九阶段闭环回放和 stage 组装待完成。运行器仅完成源码与静态契约测试。华东四区和西南一区均零连接，SDK 拷贝、二进制编译、Slurm 作业、密文解码、GPU Boot、证据回传与 Mac 独立核验均未执行。SST-2 validation、CIFAR 测试集、确认集和报告集读取均为 0。
+
+**独立判断**　子实验 1 原逐槽 CKKS 容差未测（计划 4 条），子实验 2 未测（计划 4 条）。显存、在线耗时、中间解密次数和端到端精度均无 GPU 实测。正式安全准入 `NOT_MET`。
+
+## R29a BERT-base T128 布局闭环与 12 层就绪清点（2026-12-13）
+
+**阶段判定**　`R29A_MAC_PASS`，`R29A_A800_FAILED`。Mac 独立复核通过，西南一区 `gpu9` 上 5 个新实例均完成。9 个实例在线中位数合计 **10.628252 s / 34 Boot**，超过 10.50 s 上限 128.252 ms。O+Res+LN1 峰值活分配 **45.379 GiB**，超过 32 GiB 上限 13.379 GiB。各实例相对近似 L2 与虚部相对峰值均通过。原逐槽 CKKS 容差 **4/20**，全部来自三片求和后的 Res+LN2。正式安全准入 **`NOT_MET`**。[Mac 汇总](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29a/mac-summary.json) · [A800 汇总](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29a/a800-summary.json) · [独立复核](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29a/a800-verification.log)
+
+**阻塞**　两项同时未达标，§5 的仅显存超限部分通过规则不适用。Arm B 规划在转换后的三条密文上放置 3 个 Boot，符合 §3.3 的上限。节点 `112 / 219 / 326` 分别对应 `%v152 / %v305 / %v458`，输入均为 L5、S40，衰减因子为 8 / 7 / 5，原生输出 L30、S40。两轮发射图中 O 投影的 2,304 次 MulCP 均使用 L29 的 S28 明文，预期的投影降层未发生。本轮布局转换另外产生 L11 的 93 次和 L9 的 45 次 MulCP。与 R28b 相比，O 臂峰值增加 4.811 GiB，在线耗时增加 228.687 ms。保留实测值与原验收线，未另行改动规划或追加作业。[Boot 来源](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29a/stage/o_res_ln1_from_token/off/trace/agent_boot_trace.json) · [发射图](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29a/stage/o_res_ln1_from_token/off/trace/trace_model.mlir.gz)
+
+**同卡单层对照**　每个实例取 p10、p35、p65、p95 四条在线时间的中位数后相加。Q、K、V、O 臂和 LN2 为本轮实测，CoreAttn 与 FFN 三片沿用 [R28b 同卡复核证据](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/a800-summary.json)。九个实例均有实测，未折算。计时不含密钥生成、初始化或编译。原始槽向量九阶段串联在 Mac 理想回放中验证，A800 数据来自分模块密文执行。
+
+| 模块 | R28b 在线 ms | R29a 在线 ms | 增量 ms | 单层 Boot 旧 → 新 |
+| --- | ---: | ---: | ---: | ---: |
+| Q、K、V | 540.457 | 902.869 | +362.413 | 0 → 0 |
+| CoreAttn | 5,605.801 | 5,605.801 | 0 | 19 → 19 |
+| O+Res+LN1 | 462.177 | 690.864 | +228.687 | 0 → 3 |
+| FFN1024 三片 | 3,215.271 | 3,215.271 | 0 | 12 → 12 |
+| Res+LN2 | 131.184 | 213.446 | +82.262 | 0 → 0 |
+| **合计** | **9,954.890** | **10,628.252** | **+673.362（6.76%）** | **31 → 34** |
+
+| 新实例 | 编译或复绑含审计 s | 在线中位 / P95 ms | 峰值活分配 / 上限 GiB | 最坏全槽相对 L2（近似 / 精确） | 虚部相对峰值 | 原逐槽通过 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Q | 编译 21.659 | 411.893 / 1,815.950 | 26.038 / 28 | 3.965e-6 / 3.965e-6 | 2.486e-7 | 0/4 |
+| K | 复绑 5.083 | 245.008 / 251.108 | 26.032 / 28 | 3.710e-6 / 3.710e-6 | 8.458e-7 | 0/4 |
+| V | 复绑 5.262 | 245.968 / 252.816 | 26.085 / 28 | 9.086e-6 / 9.086e-6 | 2.453e-7 | 0/4 |
+| O+Res+LN1 | 编译 22.099 | 690.864 / 736.693 | 45.379 / 32 | 6.027e-5 / 6.027e-5 | 8.434e-8 | 0/4 |
+| 三片求和、偏置、Res+LN2 | 编译 2.459 | 213.446 / 216.095 | 15.759 / 24 | 1.389e-6 / 1.931e-5 | 5.604e-9 | 4/4 |
+
+**Mac 验收**　新增两阶段 BSGS 布局转换，每条密文 17 次旋转、46 次 MulCP、16 个旋转键、深度 2，矩形布局的特征位移由相邻线性层吸收。Arm A/B/C 实测（MulCC、MulCP、旋转、键、深度）分别为 `(0,2442,141,46,3)`、`(14,2460,157,46,11)`、`(14,18,16,8,8)`。Arm C 在三片投影求和后仅加一次原 `ffn.b2`。5 实例各 256 条授权留出均零越界，20 份理想回放最大绝对差 1.688e-14，28-bit 编码回放最大相对 L2 为 9.116e-6，Boot 输入峰值 0.471057。4 条代表样本跨 9 个包直接传槽，和未拆分 3,072 宽 FFN 的 Layer 0 近似输出最大绝对差 1.155e-14。单进程峰值 RSS 2.516 GiB。[明文结果](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29a/plaintext-quality.json) · [闭环回放](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29a/layer0-closed-loop.json)
+
+**12 层就绪清点**　256 条训练校准，另 256 条训练留出。12 层串联分类一致 256/256、越界 0，精确和近似准确率均为 98.4375%。logits 相对 L2 中位数 0.008178，最大 0.187501。L2、L7 的 Softmax 为 4 步，其余各层为 3 步。按校准后算子结构清点的 108 个实例预计需 12 次编译和 96 次复绑。QKV、CoreAttn、O+Res+LN1、FFN、Res+LN2 的模板数依次为 1、2、2、3、4，复绑数依次为 35、10、10、33、8。此处为结构清点，未执行 12 层整网密文编译或推理。[逐层结构和质量](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29a/bert12-readiness.json)
+
+**作业与复核**　西南一区 `dzagexclu12` 单次作业 `6899329` 用时 01:04:26，A800 UUID 与 R28b 一致，锁定 `s2c-first-degree59-da2-q50p25`。3 次发布编译、2 次零重编复绑，5 个 bundle ID 唯一且与 R28b 无重名。20 次解码和 12 次原生 Boot 身份均经 Mac 独立复核，未回传 `*.bundle/data.bin`。脚本完成全部实测后因验收失败返回 1，Slurm 记为 `FAILED 1:0`，自动退出后队列为空。未触碰华东四区，二进制重编、确认集、报告集、SST-2 validation 与 CIFAR 测试集读取均为 0。[启动记录](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29a/a800-launch/launch.log) · [最终队列](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29a/queue-final.log) · [复核输出](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29a/verify-command.log) · [登记](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/registry.jsonl) `r29a-bert-base-closed-loop-gpu9-6899329`
+
+**改动文件与测试**　生产改动限 `kernels/transformer.py`、`transformer_lower.py`、`export/transformer_codegen.py`，新增 `experiments/r29a_bert_base_closed_loop_eval.py` 和 `tests/test_r29a_bert_base_closed_loop.py`，更新本页。T1–T5 全过。31 组既有回归 153 通过，R19d T4、R19e T6 因历史扫描件缺失按预期跳过。合计 160 项，158 通过、0 失败、0 报错、0 意外跳过，测试峰值 RSS 3.262 GiB。`git diff --check` 通过。[回归日志](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29a/regression.log)
+
+**与规格差异及未完成项**　本轮新测试第 103 行将 T2 微型尺寸调整到 DSL 支持的 2,048 槽，第 147–185 行将 T3 调整为满环双特征块并用支持 inv、rsqrt 的 Remez。实验第 202 行从实际 refresh_plan 的 substitutions 和 outputs 提取 Boot 来源。均未修改旧测试、容差或算法。§5 未命名单层耗时和显存同时超限的状态，脚本第 578 行用 `R29A_A800_FAILED` 记录。本轮指定测量与复核已完成，10.50 秒和 32 GiB 两项仍未达到。
+
+## R29a BERT-base Layer 0 闭环预检（2026-12-13）
+
+**阶段判定与阻塞**　`R29A_MAC_BLOCKED`。[§3.3 Arm C](specs/R29a-bert-base-closed-loop-relayout-and-12l-readiness.md#L111) 将三片 FFN 投影直接与残差相加，遗漏原模型的 `ffn.b2`，与 [§3.4](specs/R29a-bert-base-closed-loop-relayout-and-12l-readiness.md#L123) 的未拆分 Layer 0 对照冲突。R28b 三片冻结包的第二个 linear 均无偏置，原模型的 768 个偏置均非零，最大绝对值为 0.525332。R28b 单独测 LN2 时，输入夹具已含这项偏置。将该夹具减去无偏置整幅 FFN 的精确输出，所得向量与原偏置的最大绝对差为 8.88e-16。闭环直接传递三片输出时，这项加法会丢失。
+
+**Mac 诊断**　对 SST-2 训练集授权留出的 4 条 R28b 代表样本，沿用冻结近似系数，用张量前向比较三片投影之和与未拆分 3,072 通道投影。下表最后两列均以包含原偏置的完整近似 Layer 0 输出为参考。补一次偏置仅用于定位原因。单进程峰值 RSS 0.645 GiB。[逐样本证据](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r29a/arm-c-bias-preflight.json) · [R28b 分片定义](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/ffn-reconstruction-metrics.json)
+
+| 代表样本 | 无偏置投影最大绝对差 | 现行 Arm C 输出最大绝对差 | LN2 前补一次原偏置后的最大绝对差 |
+| --- | ---: | ---: | ---: |
+| p10 | 1.42e-13 | 0.276402 | 9.33e-15 |
+| p35 | 1.35e-13 | 0.307814 | 9.77e-15 |
+| p65 | 1.56e-13 | 0.342844 | 9.10e-15 |
+| p95 | 2.34e-13 | 0.325639 | 8.88e-15 |
+
+**待修订与未完成项**　建议在 Arm C 内先执行 `p = bias(s012, b=W["ffn.b2"], axis=2)`，再执行 `r = add(p, res)`，在 T4 覆盖非零偏置只加一次。按 AGENTS.md 的规格冲突规则停在预检，仅更新本页并登记诊断。生产文件、实验脚本及测试均未改动。T1–T5、31 组回归、20 份理想回放与编码审计、九阶段槽向量串联、12 层就绪清点、A800 和独立复核均未执行。原逐槽 CKKS 容差未测（解码 0/20），正式安全准入 `NOT_MET`。确认集、报告集与 SST-2 validation 读取均为 0，两个集群操作均为 0。
+
+## R28b §3.4 西南一区续跑与 BERT-base Layer 0 全量复核
+
+**阶段判定**　`R28B_MAC_PASS`、`R28B_A800_COMPLETE_PARTIAL`。9 个实例在线中位数合计 **9.954890 s / 31 Boot**，达到 10.50 s 要求。三片 FFN 均有真密文实测。9 个实例的相对近似 L2 与虚部检查全部通过，唯一未达到的阶段指标是 O+Res+LN1 峰值活分配 **40.568 GiB**，高于 32 GiB 上限 8.568 GiB。原逐槽 CKKS 容差 **6/36**，正式安全准入 **`NOT_MET`**。 [A800 汇总](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/a800-summary.json) · [Mac 独立复核](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/a800-verification.log)
+
+**执行与证据**　首次作业 `6898081` 已完成 7 个实例。续跑作业 `6898814` 在同一张西南一区 `gpu9` A800 上复用冒烟与原 28 次解码，用时 29 分 19 秒，自动退出后用户队列为空。清理中断的 s2 目录并从 s0 模板重新绑定，完成 s2 的 4 次解码与 16 次原生 Boot，随后发布编译 Res+LN2 并完成 4 次解码。Mac 回传增量原始证据时排除 `*.bundle/data.bin`，核对原 7 个实例的记录均与首份汇总一致。最终 9 个 bundle ID 唯一，含 5 次发布编译和 4 次零重编复绑，36 次解码与 124 次原生 Boot 均通过独立复核。首次中断留下的 s2 复绑记录单独保留。 [首次汇总](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/a800-summary-6898081.json) · [续跑日志](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/a800-launch-resume/launch.log) · [最终记账与队列](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/resume-queue-final.log)
+
+| 在线中位数之和 | R27a 华东四区（s） | R28b 西南一区（s） | 差值（ms） | 单层 Boot | 原逐槽容差 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CoreAttn | 5.498 | 5.606 | +108.1 | 19 | 0/4 |
+| Q + K + V | 0.586 | 0.540 | −45.7 | 0 | 0/12 |
+| O+Res+LN1 | 0.584 | 0.462 | −122.3 | 0 | 2/4 |
+| FFN s0 + s1 + s2 | 2.972 | 3.215 | +243.7 | 12 | 0/12 |
+| Res+LN2 | 0.254 | 0.131 | −122.4 | 0 | 4/4 |
+| 合计 | 9.894 | 9.955 | +61.4 | 31 | 6/36 |
+
+R27a 的 s2 由前两片折算。R28b 按每个实例 4 条样本的在线中位数求和，整层较 R27a 增加 0.62%。两轮均按模块计时，密钥生成、共享初始化及模块间布局转换未计入在线合计。
+
+| 补跑实例 | 在线中位 / P95（s） | 最大相对近似 / 精确 L2（全槽） | 虚部相对峰值 | 峰值活分配（GiB） | 编译或复绑及审计（s） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| FFN s2 | 1.233 / 1.454 | 3.125e-4 / 3.117e-4 | 9.826e-7 | 51.568 | 11.810 |
+| Res+LN2 | 0.131 / 0.137 | 1.390e-6 / 1.931e-5 | 7.158e-9 | 15.748 | 2.488 |
+
+**3,072 通道 FFN**　4 条样本的三片真密文输出重构全部通过。全槽增量相对近似 / 精确参考的最坏 L2 为 3.331e-4 / 3.327e-4，最低余弦相似度为 0.9999999956 / 0.9999999951。加残差后的最坏 L2 为 2.918e-4 / 2.916e-4，最低余弦相似度为 0.9999999902 / 0.9999999898。 [逐样本指标](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/a800-summary.json)
+
+**改动与测试**　仅在 `experiments/r28b_dzeshell_bert_l0_eval.py` 接入 `--resume` 和可选 `--time-limit`，在 `tests/test_r28b_dzeshell_bert_l0.py` 补充 T5，并更新本页。T1–T5 为 5/5。30 组回归 148 通过、0 失败、0 报错，R19d T4 与 R19e T6 缺历史扫描件，按规格预期跳过。合计 155 项，测试峰值 RSS 3.277 GiB，全量独立复核峰值 RSS 0.303 GiB。`git diff --check` 通过。 [定向测试](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/resume-tests.log) · [回归](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/resume-regression.log) · [复核命令输出](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/resume-verify-command.log)
+
+**与修订规格不一致之处及未完成项**　无执行偏差，§3.4 补跑与复核全部完成。显存、原逐槽容差与安全准入按上列实测判定。确认集、报告集、华东四区操作、二进制重编和手动取消作业均为 0。 [登记](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/registry.jsonl)
+
+## R28b 西南一区工具链迁移与 BERT-base Layer 0 实测
+
+**阶段判定与阻塞**　`R28B_MAC_PASS`；`R28B_A800_BLOCKED`。华东四区只读传出锁定工具链约 1.42 GiB，西南一区 `dzagexclu12 / gpu9` 动态库、编译器与运行器冒烟通过。单次自动退出作业 `6898081` 在 16:19:58（台北时间）因两小时上限终止于 FFN s2 初始化，`sacct` 为 `TIMEOUT`，`squeue -u lihaoyu26` 无残留作业。 [冒烟](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/toolchain-smoke/result.json) · [作业日志](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/a800-launch/launch.log) · [作业记账](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/a800-launch/sacct.log) · [队列复核](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/dzeshell-squeue-after.log)
+
+**改动与测试**　新增 `runners/slurm_a800.py`、`experiments/r28b_dzeshell_bert_l0_eval.py` 与 `tests/test_r28b_dzeshell_bert_l0.py`。T1–T4 为 4/4；30 组现役回归共 150 项，148 通过、0 失败、0 报错，R19d T4 与 R19e T6 按规格预期跳过。既有生产模块和测试未改动；`git diff --check` 通过。 [定向测试](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/tests-launch.log) · [现役回归](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/regression.log)
+
+**Mac 验收**　9 个实例各完成 256 条授权留出核验，越界 0。36 份理想回放与 28-bit 编码审计通过。完整 3,072 通道 FFN 理想重构最大绝对差 1.847e-13，单进程峰值 RSS 3.199 GiB。确认集、报告集、SST-2 validation 与 CIFAR 受限划分读取均为 0。 [Mac 汇总](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/mac-summary.json) · [FFN 明文重构](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/ffn-reconstruction-metrics.json)
+
+**A800 实测与独立复核**　4 次发布编译、4 次零重编模板复绑和 8 个独立 bundle ID 均完成审计。其中 7 个实例完成 28 次真密文解码与 108 次原生 Boot 逐站核验，已回传原始证据并在 Mac 独立复核。s2 的第 4 次复绑已通过审计，耗时 12.106 s，该实例无解码输出。原逐槽 CKKS 容差 **2/28**，正式安全准入 **`NOT_MET`**。 [原始证据](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/a800-evidence) · [复核日志](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/a800-partial-verification-final.log) · [逐实例复核指标](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28b/partial-verification.json)
+
+| 实例 | 在线中位 / P95（s） | 最大相对近似 / 精确 L2（全槽） | 虚部相对峰值 | 峰值活分配（GiB） | 编译或复绑及审计（s） | 原容差 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| CoreAttn | 5.606 / 6.701 | 6.928e-03 / 8.653e-03 | 2.813e-04 | 39.464 | 8.238 | 0/4 |
+| Q 投影 | 0.180 / 0.188 | 3.671e-06 / 3.671e-06 | 8.629e-07 | 21.561 | 21.017 | 0/4 |
+| K 投影 | 0.180 / 0.188 | 3.408e-06 / 3.408e-06 | 1.058e-07 | 21.569 | 5.075 | 0/4 |
+| V 投影 | 0.180 / 0.224 | 8.969e-06 / 8.969e-06 | 1.460e-06 | 21.584 | 5.241 | 0/4 |
+| O+Res+LN1 | 0.462 / 0.491 | 2.946e-06 / 2.946e-06 | 6.816e-08 | 40.568 | 21.729 | 2/4 |
+| FFN s0 | 1.043 / 1.187 | 3.898e-04 / 3.972e-04 | 1.869e-06 | 51.517 | 57.035 | 0/4 |
+| FFN s1 | 0.939 / 1.044 | 3.388e-04 / 3.408e-04 | 7.363e-07 | 51.403 | 12.096 | 0/4 |
+
+| 在线对照 | 华东四区 R27a（s） | 西南一区 R28b（s） | 差值（ms） |
+| --- | ---: | ---: | ---: |
+| CoreAttn | 5.498 | 5.606 | +108.1 |
+| Q+K+V | 0.586 | 0.540 | -45.7 |
+| O+Res+LN1 | 0.584 | 0.462 | -122.3 |
+| FFN s0+s1 | 1.981 | 1.983 | +1.6 |
+
+**与规格不一致之处及未完成项**　通用启动配置默认 45 分钟，本轮依据 R27a 约 78 分钟的推算，为单次实测设定 2 小时。西南一区已完成实例的运行器进程墙钟合计 106.6 分钟，包含密钥生成、初始化、密文执行和结果写出。FFN s2 密文与 Res+LN2 编译及密文、三片真密文重构、无折算单层耗时和全量 `verify_a800` 尚缺证据。R27a 整层 9.894 s 含 FFN s2 折算。O+Res+LN1 活分配峰值 40.568 GiB，超过沿用的 32 GiB 验收线。
+
 ## R28a Arranger 更名与迁移验收
 
 **阶段判定**　`R28A_MAC_PASS`。已通过 `git mv` 将脚本包、CLI 和文档目录迁至 `scripts/arranger/`、`scripts/arranger-cli` 与 `docs/arranger/`。迁移后、改写内容前核对文件系统身份和权限，1,287 个脚本包文件与 107 个文档包文件逐项对应。原有 162 个未跟踪文件、160 个受忽略文件均随目录迁入，42 个已跟踪文件的工作区修改全部保留。旧目录和旧 CLI 路径已移除。Git 索引仅包含 1,073 条重命名。 [迁移清单](/private/tmp/poseidon-r14m2a2-retest.rf1hEqik/r28a/migration-after.json)

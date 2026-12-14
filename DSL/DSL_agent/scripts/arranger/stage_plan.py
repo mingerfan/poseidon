@@ -858,6 +858,55 @@ def prune(dag, placement, model, *, passes=3, region_limit=50000, users=None, si
     return pruned, stats
 
 
+def _single_cut_bypass(dag, lbls, model, users, depth, result, node_peaks):
+    """Try crossing the cut without refreshing paths that already have enough Q."""
+    started = time.monotonic()
+    n = len(dag.kind)
+    drop = [model.mul_drop(kind) for kind in dag.kind]
+    rem_drop = [0] * n
+    for v in reversed(range(n)):
+        rem_drop[v] = max((drop[u] + rem_drop[u] for u in users[v] if u < n), default=0)
+    lvls = [model.input_level] * n
+    for v, args in enumerate(dag.args):
+        if dag.kind[v] != 'input':
+            lvls[v] = min(lvls[a] for a in args) - drop[v]
+    needed = [v for v in range(n) if lvls[v] < model.input_level
+              and lvls[v] - rem_drop[v] < model.boot_in_level]
+    ks = (_attenuation(model, n, node_peaks, None)
+          if model.atten_noise_weight and node_peaks is not None else None)
+
+    def objective(pl):
+        return _attenuation_objective(pl, model, ks)[0] if ks is not None else pl.latency_us
+
+    best = min(objective(e['placement']) for e in result.values() if 'placement' in e)
+    limit = result['stage-cut']['placement'].boots
+    winner = None
+    for cut in sorted(set(lbls)):
+        check_deadline()
+        refreshed = {}
+        for v in needed:
+            if lbls[v] <= cut:
+                readers = {u for u in users[v] if u == n or lbls[u] > cut}
+                if readers:
+                    refreshed[v] = readers
+                    if len(refreshed) >= limit:
+                        break
+        if not refreshed or len(refreshed) >= limit:
+            continue
+        try:
+            candidate = as_placement(dag, refreshed, model, cuts=[cut], max_depth=depth,
+                                     node_peaks=node_peaks)
+            pl, stats = prune(dag, candidate, model, users=users, node_peaks=node_peaks)
+        except StageOrderError:
+            continue
+        score = objective(pl)
+        if score < best:
+            best = score
+            winner = dict(placement=pl, boots=pl.boots, latency_us=pl.latency_us, removed=stats['removed'])
+    if winner is not None:
+        result['stage-cut+bypass'] = dict(winner, seconds=time.monotonic()-started)
+
+
 def candidates(dag, recorder, depth_placement, model, *, time_limit=600.0, node_labels=None, node_peaks=None):
     """The four E5b candidates; each entry has boots, latency_us, seconds and its Placement (or an error)."""
     result = {}
@@ -872,7 +921,8 @@ def candidates(dag, recorder, depth_placement, model, *, time_limit=600.0, node_
                                              max_depth=depth_placement.max_depth, node_peaks=node_peaks)
                     details = dict(total_s=0.0)
                 else:
-                    candidate, details = stage_cut(dag, labels(dag, recorder) if node_labels is None else node_labels,
+                    lbls = labels(dag, recorder) if node_labels is None else node_labels
+                    candidate, details = stage_cut(dag, lbls,
                                                    model, max_depth=depth_placement.max_depth, time_limit=time_limit,
                                                    users=users, node_peaks=node_peaks)
                 result[name] = dict(placement=candidate, seconds=details['total_s'],
@@ -883,6 +933,9 @@ def candidates(dag, recorder, depth_placement, model, *, time_limit=600.0, node_
             pruned, stats = prune(dag, candidate, model, users=users, node_peaks=node_peaks)
             result[name+'+prune'] = dict(placement=pruned, seconds=stats['prune_s'],
                                          boots=pruned.boots, latency_us=pruned.latency_us, **stats)
+        cut = result.get('stage-cut', {}).get('placement')
+        if cut is not None and len(cut.cuts) == 1 and cut.boots > 1:
+            _single_cut_bypass(dag, lbls, model, users, depth_placement.max_depth, result, node_peaks)
         result['_seconds'] = time.monotonic()-started
         if model.atten_noise_weight and node_peaks is not None:
             ks = _attenuation(model, len(dag.kind), node_peaks, None)

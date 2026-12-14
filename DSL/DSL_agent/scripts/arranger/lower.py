@@ -2,7 +2,7 @@
 
 from collections import Counter, defaultdict
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -184,6 +184,10 @@ def lower(program: Program, weights: Mapping[str, np.ndarray], b: Backend, *,
                     and 2*(1<<(layout.size-1).bit_length())<=layout.n
                     and weights[a['w'].name].shape[0]/(1<<(layout.size-1).bit_length())>=LINEAR_TALL_MIN_RATIO)):
                 from .transformer_lower import dispatch
+                if op.kind == 'act' and frozen_approximations is not None and act_mode != 'exact':
+                    record = frozen_approximations.get(output, {})
+                    if 'coefficients' in record:
+                        op = replace(op, attrs={**a, 'coefficients': record['coefficients']})
                 value, layout = dispatch(op, env, weights, b, exact=act_mode == 'exact',
                                          observer=observer, consumers=consumers)
             elif op.kind == "pack":

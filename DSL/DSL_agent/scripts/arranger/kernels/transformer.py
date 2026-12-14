@@ -127,9 +127,85 @@ def tall_linear(b, x, lin, weight, bias=None):
     return (result if isinstance(output, MultiFlatLayout) else result[0]), output
 
 
+def feature_roll_permutation(width: int, stride: int) -> np.ndarray:
+    """Map a feature index to the right-rotated index in its own block."""
+    if (not isinstance(stride, int) or stride < 4 or stride & (stride - 1)
+            or not isinstance(width, int) or width < stride or width % stride):
+        raise KernelError('feature roll requires complete power-of-two blocks')
+    p = (stride // 2).bit_length() - 1
+    index = np.arange(width)
+    f = index % stride
+    return index - f + (((f & 1) << p) | (f >> 1))
+
+
+def _bsgs_bit_block_swap(b, ct, width, hi_bit, lo_bit):
+    size = 1 << width
+    shifts = range(1 - size, size)
+    step = (1 << hi_bit) - (1 << lo_bit)
+
+    def rotations(n):
+        return n - 1 + len(shifts[::n]) - int((size - 1) % n == 0)
+
+    n1 = {4: 5, 3: 4}.get(width) or min(range(1, len(shifts) + 1), key=rotations)
+    babies = [ct] + [ct.rotate(r * step) for r in range(1, n1)]
+    indices = np.arange(b.slots)
+    # For destination j, the source is j + (lo(j) - hi(j)) * step.
+    difference = ((indices >> lo_bit) & (size - 1)) - ((indices >> hi_bit) & (size - 1))
+    groups = []
+    for g in shifts[::n1]:
+        terms = []
+        for r in range(min(n1, size - g)):
+            def mask():
+                # The giant rotation follows the multiplication.
+                return np.roll((difference == g + r).astype(np.float64), g * step)
+            plain_mask = vector(b, ('transformer.relayout.swap', b.slots, width, hi_bit,
+                                    lo_bit, n1, g, r), mask)
+            terms.append(babies[r] * b.const(plain_mask))
+        partial = accumulate(terms)
+        groups.append(partial.rotate(g * step) if g else partial)
+    return accumulate(groups)
+
+
 @scope
-def linear(b, xs, layout, weight, bias=None, *, algo='bsgs', n1=None, tall_min_ratio=4):
+def relayout_feature_token(b, xs, layout, *, target_feature_major: bool, roll_absorbed: bool = False):
+    if (not isinstance(layout, MultiTokenLayout) or layout.token_groups != 1
+            or layout.n != b.slots or layout.L * layout.stride != layout.n
+            or layout.D % layout.stride or layout.L < 4 or layout.L & (layout.L - 1)
+            or len(xs) != layout.feature_chunks):
+        raise KernelError('relayout requires one full power-of-two token group and complete features')
+    if layout.feature_major == target_feature_major:
+        return xs, layout
+    if layout.stride == 2 * layout.L:
+        if not roll_absorbed:
+            raise KernelError('rectangular relayout requires feature roll absorption by a linear')
+    elif layout.stride != layout.L:
+        raise KernelError('relayout requires stride equal to L or 2*L')
+    p = layout.L.bit_length() - 1
+    w1 = (p + 1) // 2
+    w2 = p - w1
+    high = layout.stride.bit_length() - 1
+    results = []
+    for ct in xs:
+        part = _bsgs_bit_block_swap(b, ct, w1, high + w2, w2)
+        results.append(_bsgs_bit_block_swap(b, part, w2, high, 0))
+    return results, MultiTokenLayout(layout.n, layout.L, layout.D, layout.stride,
+                                     feature_major=target_feature_major)
+
+
+@scope
+def linear(b, xs, layout, weight, bias=None, *, algo='bsgs', n1=None, tall_min_ratio=4,
+           roll_in: bool = False, roll_out: bool = False):
     weight = np.asarray(weight, dtype=np.float64)
+    if roll_in or roll_out:
+        if not isinstance(layout, MultiTokenLayout) or not layout.feature_major:
+            raise KernelError('feature roll absorption requires multi_feature')
+        if roll_in:
+            weight = weight[:, feature_roll_permutation(weight.shape[1], layout.stride)]
+        if roll_out:
+            perm = feature_roll_permutation(weight.shape[0], layout.stride)
+            weight = weight[perm, :]
+            if bias is not None:
+                bias = np.asarray(bias)[perm]
     if isinstance(layout, MultiTokenLayout):
         return _multi_linear(b, xs, layout, weight, bias, n1)
     O, I = weight.shape
@@ -273,7 +349,7 @@ def apply(b, value, a, *, exact=False):
     if a['method'] in approx.NEW_METHODS:
         return approx.activation(b, value, a)
     if a['method'] == 'cheb':
-        return act_cheb(b, value, a['fn'], a['deg'], a['domain'])
+        return act_cheb(b, value, a['fn'], a['deg'], a['domain'], coefficients=a.get('coefficients'))
     if a['method'] == 'minimax_comp':
         return act_minimax(b, value, tuple(a['degrees']), a['domain'])
     if a['method'] == 'exact' and a['fn'] == 'square':

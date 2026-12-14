@@ -18,9 +18,11 @@
 #include <cmath>
 #include <complex>
 #include <cstdlib>
+#include <deque>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <memory>
 #include <numbers>
 #include <optional>
@@ -64,14 +66,71 @@ fhegpu::PrepareBackend prepare_backend(std::string_view backend) {
     throw std::runtime_error("--backend must be cpu, gpu or auto");
 }
 
-void check_encode_backend(const fhegpu::RuntimePlan &plan, fhegpu::PrepareBackend backend) {
+struct FusedEncodes {
+    std::unordered_map<std::size_t, fhegpu::ValueId> fused_dest;
+    std::unordered_set<std::size_t> skip_ordinals;
+};
+
+FusedEncodes find_gpu_fused_encodes(const fhegpu::RuntimePlan &plan) {
+    Descriptors desc;
+    for (const auto &d : plan.values) desc.emplace(d.id, &d);
+    // Exactly three references to the host value: definition, transfer, release.
+    std::unordered_map<fhegpu::ValueId, std::size_t> refs, releases;
+    std::unordered_map<fhegpu::ValueId, const fhegpu::Instruction *> transfers;
+    for (const auto *phase : {&plan.initialization, &plan.execution, &plan.finalization}) {
+        for (const auto &ins : *phase) {
+            if (const auto *enc = std::get_if<fhegpu::EncodeOp>(&ins.body)) {
+                ++refs[enc->output];
+            } else if (const auto *prep = std::get_if<fhegpu::PreparePlaintextOp>(&ins.body)) {
+                ++refs[prep->output];
+            } else if (const auto *op = std::get_if<fhegpu::ComputeOp>(&ins.body)) {
+                for (auto id : op->inputs) ++refs[id];
+                ++refs[op->output];
+            } else if (const auto *comm = std::get_if<fhegpu::CommAction>(&ins.body)) {
+                for (auto id : comm->inputs) ++refs[id];
+                for (auto id : comm->outputs) ++refs[id];
+                if (phase == &plan.initialization && comm->kind == fhegpu::CommKind::Transfer &&
+                    comm->inputs.size() == 1 && comm->outputs.size() == 1)
+                    transfers.emplace(comm->inputs.front(), &ins);
+            } else if (const auto *release = std::get_if<fhegpu::ReleaseOp>(&ins.body)) {
+                ++refs[release->value];
+                if (phase == &plan.initialization) releases.emplace(release->value, ins.ordinal);
+            }
+        }
+    }
+    for (auto id : plan.final_outputs) ++refs[id];
+    FusedEncodes result;
+    for (const auto &ins : plan.initialization) {
+        const auto *enc = std::get_if<fhegpu::EncodeOp>(&ins.body);
+        if (!enc) continue;
+        const auto id = enc->output;
+        const auto &host = *desc.at(id);
+        if (host.place.kind != fhegpu::PlaceKind::Host || host.kind != fhegpu::ValueKind::Plaintext ||
+            refs[id] != 3 || !transfers.contains(id) || !releases.contains(id)) continue;
+        const auto &transfer = *transfers.at(id);
+        const auto dev_id = std::get<fhegpu::CommAction>(transfer.body).outputs.front();
+        const auto &dev = *desc.at(dev_id);
+        if (dev.place.kind != fhegpu::PlaceKind::Device || dev.kind != fhegpu::ValueKind::Plaintext ||
+            !dev.ntt || dev.components != 1 || ins.ordinal >= transfer.ordinal ||
+            transfer.ordinal >= releases.at(id)) continue;
+        result.fused_dest.emplace(ins.ordinal, dev_id);
+        result.skip_ordinals.insert(transfer.ordinal);
+        result.skip_ordinals.insert(releases.at(id));
+    }
+    return result;
+}
+
+void check_encode_backend(const fhegpu::RuntimePlan &plan, fhegpu::PrepareBackend backend, bool allow_fused_gpu) {
     if (backend == fhegpu::PrepareBackend::Auto) return;
+    const auto fused = allow_fused_gpu && backend == fhegpu::PrepareBackend::Gpu
+        ? find_gpu_fused_encodes(plan) : FusedEncodes{};
     const auto place = backend == fhegpu::PrepareBackend::Cpu ? fhegpu::PlaceKind::Host : fhegpu::PlaceKind::Device;
     std::unordered_map<fhegpu::ValueId, fhegpu::PlaceKind> places;
     for (const auto &value : plan.values) places.emplace(value.id, value.place.kind);
     for (const auto *section : {&plan.initialization, &plan.execution, &plan.finalization}) {
         for (const auto &instruction : *section) {
             const auto *encode = std::get_if<fhegpu::EncodeOp>(&instruction.body);
+            if (section == &plan.initialization && fused.fused_dest.contains(instruction.ordinal)) continue;
             if (encode && places.at(encode->output) != place)
                 throw std::runtime_error("--backend differs from the compiled eager encoding placement");
         }
@@ -253,12 +312,26 @@ class EagerSession {
     PoseidonGpuApi &api_;
     const fhegpu::RuntimePlan &plan_;
     const Descriptors &desc_;
+    const fhegpu::PrepareBackend encode_backend_;
     Values shared_;
     std::vector<const fhegpu::Instruction *> per_sample_;
     std::optional<fhegpu::PlaintextBundleLoader> bundle_;
     fhegpu::RuntimeTiming init_;
 
-    void step(const fhegpu::Instruction &ins, Values &values, fhegpu::RuntimeTiming &timing, std::ostream &trace) {
+    std::vector<double> read_slots(const fhegpu::EncodeOp &encode, fhegpu::RuntimeTiming &timing) {
+        std::vector<double> raw;
+        if (const auto *inlined = std::get_if<fhegpu::InlineEncodePayload>(&encode.payload)) raw = inlined->values;
+        else {
+            const auto start = Clock::now();
+            raw = bundle_.value().read(std::get<fhegpu::BundleEncodePayload>(encode.payload).content);
+            timing.bundle_read_nanoseconds += elapsed_ns(start);
+        }
+        for (double &v : raw) if (v == 0.0) v = 0.0;
+        return raw;
+    }
+
+    void step(const fhegpu::Instruction &ins, Values &values, fhegpu::RuntimeTiming &timing, std::ostream &trace,
+              const std::unordered_set<fhegpu::ValueId> *borrowed = nullptr) {
         const auto &body = ins.body;
         const auto event = [&](std::string_view name, fhegpu::ValueId id, std::string_view op, std::uint64_t ns) {
             trace << "0," << name << ',' << id << ',' << ins.ordinal << ",," << op << ',' << ns << '\n';
@@ -269,14 +342,7 @@ class EagerSession {
         };
         if (const auto *encode = std::get_if<fhegpu::EncodeOp>(&body)) {
             if (&values != &shared_) throw std::runtime_error("Unexpected per-sample plaintext encoding");
-            std::vector<double> raw;
-            if (const auto *inlined = std::get_if<fhegpu::InlineEncodePayload>(&encode->payload)) raw = inlined->values;
-            else {
-                const auto start = Clock::now();
-                raw = bundle_.value().read(std::get<fhegpu::BundleEncodePayload>(encode->payload).content);
-                timing.bundle_read_nanoseconds += elapsed_ns(start);
-            }
-            for (double &v : raw) if (v == 0.0) v = 0.0;
+            auto raw = read_slots(*encode, timing);
             const auto start = Clock::now();
             auto value = api_.encode_plaintext(*desc_.at(encode->output), raw);
             const auto ns = elapsed_ns(start);
@@ -293,6 +359,12 @@ class EagerSession {
                 if (*op->reuse_input != 0 || shared_.contains(op->inputs.front()) || !api_.supports_reuse(*op))
                     throw std::runtime_error("Invalid reuse of an eager session value");
                 values.erase(op->inputs.front());
+                // A residual or sibling can still own this input after this stage.
+                if (borrowed && borrowed->contains(op->inputs.front())) {
+                    auto fresh = *op;
+                    fresh.reuse_input.reset();
+                    return api_.compute(fresh, inputs);
+                }
                 auto reused = std::move(inputs.front());
                 inputs.erase(inputs.begin());
                 return api_.compute_reuse(*op, std::move(reused), inputs);
@@ -330,8 +402,9 @@ class EagerSession {
     }
 
 public:
-    EagerSession(PoseidonGpuApi &api, const fhegpu::RuntimePlan &plan, const Descriptors &descriptors)
-        : api_(api), plan_(plan), desc_(descriptors) {}
+    EagerSession(PoseidonGpuApi &api, const fhegpu::RuntimePlan &plan, const Descriptors &descriptors,
+                 fhegpu::PrepareBackend encode_backend = fhegpu::PrepareBackend::Auto)
+        : api_(api), plan_(plan), desc_(descriptors), encode_backend_(encode_backend) {}
 
     double initialize(const std::optional<std::filesystem::path> &directory, std::size_t slots) {
         const auto start = Clock::now();
@@ -350,7 +423,33 @@ public:
         }
         std::unordered_set<fhegpu::ValueId> sample(plan_.external_inputs.begin(), plan_.external_inputs.end());
         std::ofstream omit;
+        const auto fused = encode_backend_ == fhegpu::PrepareBackend::Gpu
+            ? find_gpu_fused_encodes(plan_) : FusedEncodes{};
+        constexpr std::size_t kMaxInflight = 16;
+        std::deque<PoseidonGpuValue> inflight;
+        const auto bind = [&](fhegpu::ValueId id, PoseidonGpuValue value) {
+            api_.validate_value(value, *desc_.at(id));
+            if (!shared_.emplace(id, std::move(value)).second) throw std::runtime_error("Duplicate GPU plaintext");
+        };
         for (const auto &ins : plan_.initialization) {
+            if (fused.skip_ordinals.contains(ins.ordinal)) continue;
+            if (auto it = fused.fused_dest.find(ins.ordinal); it != fused.fused_dest.end()) {
+                const auto dev_id = it->second;
+                auto raw = read_slots(std::get<fhegpu::EncodeOp>(ins.body), init_);
+                if (raw.empty()) raw.push_back(0.0);
+                const auto submitted = Clock::now();
+                auto value = api_.prepare_plaintext_async(*desc_.at(dev_id), raw, fhegpu::PrepareBackend::Gpu);
+                init_.encode_nanoseconds += elapsed_ns(submitted);
+                ++init_.encode_calls;
+                inflight.push_back(value);
+                bind(dev_id, std::move(value));
+                if (inflight.size() >= kMaxInflight) {
+                    api_.synchronize(inflight.front());
+                    inflight.pop_front();
+                    api_.collect_completed();
+                }
+                continue;
+            }
             bool dependent = false;
             if (const auto *action = std::get_if<fhegpu::CommAction>(&ins.body)) {
                 dependent = std::any_of(action->inputs.begin(), action->inputs.end(), [&](auto id) { return sample.contains(id); });
@@ -366,8 +465,10 @@ public:
             }
             if (dependent) per_sample_.push_back(&ins);
             else step(ins, shared_, init_, omit);
+            if (std::holds_alternative<fhegpu::FenceOp>(ins.body)) inflight.clear(); // step drained the API
         }
         api_.drain();
+        inflight.clear();
         bundle_.reset();
         init_.initialization_nanoseconds = elapsed_ns(start);
         return init_.initialization_nanoseconds / 1e6;
@@ -397,9 +498,233 @@ public:
         return result;
     }
 
+    fhegpu::RunArtifact<PoseidonGpuValue> run_device(const Values &device_inputs, std::ostream &trace) {
+        Values values = shared_;
+        std::unordered_set<fhegpu::ValueId> borrowed, bypassed;
+        const auto bind = [&](auto id, const PoseidonGpuValue &value) {
+            const auto &d = *desc_.at(id);
+            if (d.place.kind != fhegpu::PlaceKind::Device || d.kind != fhegpu::ValueKind::Ciphertext)
+                throw std::runtime_error("Chain expects a device ciphertext");
+            api_.validate_value(value, d);
+            if (!values.emplace(id, value).second) throw std::runtime_error("Duplicate device input");
+            borrowed.insert(id);
+        };
+        for (auto id : plan_.external_inputs)
+            if (desc_.at(id)->place.kind == fhegpu::PlaceKind::Device) bind(id, device_inputs.at(id));
+
+        // Replace each external Host -> Device transfer with a borrowed device binding.
+        fhegpu::RunArtifact<PoseidonGpuValue> result;
+        for (const auto *ins : per_sample_) {
+            if (const auto *action = std::get_if<fhegpu::CommAction>(&ins->body);
+                action && action->kind == fhegpu::CommKind::Transfer && !action->inputs.empty()
+                && device_inputs.contains(action->inputs.front())) {
+                if (action->inputs.size() != action->outputs.size()) throw std::runtime_error("Transfer arity");
+                for (std::size_t j = 0; j < action->inputs.size(); ++j) {
+                    const auto id = action->inputs[j];
+                    if (desc_.at(id)->place.kind != fhegpu::PlaceKind::Host)
+                        throw std::runtime_error("Expected a host input");
+                    bind(action->outputs[j], device_inputs.at(id));
+                    bypassed.insert(id);
+                }
+                continue;
+            }
+            if (const auto *release = std::get_if<fhegpu::ReleaseOp>(&ins->body);
+                release && bypassed.contains(release->value)) continue;
+            step(*ins, values, result.timing, trace, &borrowed);
+        }
+        for (const auto *section : {&plan_.execution, &plan_.finalization}) {
+            for (const auto &ins : *section) {
+                if (const auto *release = std::get_if<fhegpu::ReleaseOp>(&ins.body);
+                    release && bypassed.contains(release->value)) continue;
+                if (std::holds_alternative<fhegpu::CommAction>(ins.body))
+                    throw std::runtime_error("Unexpected communication within device chain");
+                step(ins, values, result.timing, trace, &borrowed);
+            }
+        }
+        for (auto id : plan_.final_outputs) {
+            auto &value = values.at(id);
+            if (desc_.at(id)->place.kind != fhegpu::PlaceKind::Device)
+                throw std::runtime_error("Expected device output");
+            api_.synchronize(value);
+            result.values.emplace(id, fhegpu::ArtifactValue<PoseidonGpuValue>{desc_.at(id)->place, std::move(value)});
+        }
+        api_.drain();
+        return result;
+    }
+
     Json initialization_timing() const { return timing_json(init_); }
     std::size_t sample_input_instructions() const { return per_sample_.size(); }
 };
+
+using Names = std::vector<std::string>;
+struct ChainSample {
+    std::unordered_map<std::string, PoseidonGpuValue> live;
+    double input_ms = 0, online_ms = 0;
+    std::size_t internal = 0, boundary = 0;
+    Json timings = Json::object(), peaks = Json::object();
+    std::ofstream trace;
+};
+
+std::vector<ChainSample> run_chain(
+    const Json &manifest, const std::vector<fhegpu::LoadedRuntimePlan> &plans,
+    PoseidonGpuApi &api, const fhegpu::BootProfile &installed, const std::string &context,
+    const poseidon::PoseidonContext &ctx, poseidon::CKKSEncoder &encoder, poseidon::Encryptor &encryptor,
+    Json &report, fhegpu::PrepareBackend backend) {
+    const auto slots = ctx.parameters_literal()->degree() / 2;
+    const auto external = manifest.at("external_inputs").get<Names>();
+    const auto final = manifest.at("final_outputs").get<Names>();
+    const fhegpu::Place device{fhegpu::PlaceKind::Device, 0, 0};
+    const fhegpu::ValueDesc host{0, fhegpu::ValueKind::Ciphertext, {}, context,
+                                 installed.output_level, 40, true, 2};
+    auto high = host;
+    high.place = device;
+    high.id = 1;
+    auto low = high;
+    low.level = installed.input_level_min;
+    low.id = 2;
+    if (low.level != 5 || high.level != 30 || installed.output_scale_log2 != 40 ||
+        installed.output_components != 2 || external.empty() || final.empty())
+        throw std::runtime_error("Wrong chain profile or empty interface");
+    const fhegpu::ComputeOp boot{fhegpu::ComputeKind::Boot, {2}, 1, device,
+        fhegpu::BootAttrs{high.level, 40, 2, installed.profile_id, fhegpu::BootImplementation::Native}};
+    const fhegpu::ComputeOp add{fhegpu::ComputeKind::AddCC, {1, 2}, 3, device};
+    std::vector<ChainSample> samples(manifest.at("fixtures").size());
+    for (std::size_t i = 0; i < samples.size(); ++i) {
+        auto &s = samples[i];
+        auto fixture = read_json(manifest.at("fixtures").at(i).get<std::string>().c_str());
+        if (fixture.at("format_version") != 1 || fixture.contains("waterline") ||
+            fixture.at("inputs").size() != external.size() || fixture.at("expected_outputs").size() != final.size() ||
+            fixture.at("tolerances").at("atol") != 1e-5 || fixture.at("tolerances").at("rtol") != 1e-4)
+            throw std::runtime_error("Incorrect chain fixture or tolerances");
+        s.trace.open(manifest.at("traces").at(i).get<std::string>() + ".rank0.csv");
+        if (!s.trace) throw std::runtime_error("Cannot write chain trace");
+        s.trace << "rank,event,id,ordinal,consumer_ordinal,op,duration_ns\n";
+        const auto start = Clock::now();
+        for (std::size_t j = 0; j < external.size(); ++j) {
+            auto values = fixture_values(fixture.at("inputs").at(j), j, slots);
+            values.resize(slots);
+            poseidon::Plaintext pt;
+            encoder.encode(values, ctx.crt_context()->parms_id_map().at(high.level), std::ldexp(1., 40), pt);
+            poseidon::Ciphertext ct;
+            encryptor.encrypt_symmetric(pt, ct);
+            auto value = transfer_value(api, host, high, PoseidonGpuValue::from_host_ciphertext(std::move(ct)));
+            api.validate_value(value, high);
+            if (!s.live.emplace(external[j], std::move(value)).second) throw std::runtime_error("Duplicate input");
+        }
+        api.drain();
+        s.input_ms = elapsed_ms(start);
+    }
+    double init_ms = 0;
+    std::size_t index = 0;
+    for (const auto &stage : manifest.at("stages")) {
+        const auto name = stage.at("name").get<std::string>();
+        const auto kind = stage.at("kind").get<std::string>();
+        const auto inputs = stage.value("inputs", Names{});
+        const auto outputs = stage.at("outputs").get<Names>();
+        const auto release = stage.at("release").get<Names>();
+        if (name.empty() || name.find_first_of(",\r\n") != std::string::npos ||
+            samples.front().timings.contains(name) || outputs.empty()) throw std::runtime_error("Invalid chain stage");
+        report["stage"] = name;
+        Descriptors desc;
+        std::optional<EagerSession> session;
+        const fhegpu::RuntimePlan *plan = nullptr;
+        std::size_t expected = 0;
+        std::vector<int> doublings;
+        if (kind == "plan") {
+            plan = &plans.at(index++).plan;
+            if (plan->external_inputs.size() != inputs.size() || plan->final_outputs.size() != outputs.size())
+                throw std::runtime_error("Chain plan arity");
+            for (const auto &d : plan->values) desc.emplace(d.id, &d);
+            expected = count_native_boots(*plan, installed.profile_id);
+            session.emplace(api, *plan, desc, backend);
+            const auto directory = std::filesystem::path(stage.at("bundle").get<std::string>());
+            const double ms = session->initialize(directory, slots);
+            if (stage.value("unlink_bundle_after", false) && !std::filesystem::remove(directory / "data.bin"))
+                throw std::runtime_error("Missing transient bundle data");
+            init_ms += ms;
+            report["stage_initialization_ms"][name] = ms;
+        } else if (kind == "sum") {
+            if (stage.at("terms").size() != outputs.size()) throw std::runtime_error("Invalid sum arity");
+        } else if (kind == "refresh") {
+            if (inputs.size() != outputs.size()) throw std::runtime_error("Invalid refresh");
+            const auto &counts = stage.at("doublings");
+            const auto count = [](const Json &x) {
+                if (!x.is_number_integer() || x.get<std::uint64_t>() > std::numeric_limits<int>::max())
+                    throw std::runtime_error("Expected nonnegative integer doublings");
+                return x.get<int>();
+            };
+            if (counts.is_array()) {
+                if (counts.size() != inputs.size()) throw std::runtime_error("Invalid doublings length");
+                for (const auto &x : counts) doublings.push_back(count(x));
+            } else doublings.assign(inputs.size(), count(counts));
+        } else throw std::runtime_error("Unsupported chain stage");
+
+        for (auto &s : samples) {
+            s.trace << "0,stage,0,0,," << name << ",0\n";
+            const auto start = Clock::now();
+            const auto publish = [&](std::size_t j, PoseidonGpuValue value) {
+                api.validate_value(value, kind == "refresh" ? high : low);
+                if (!s.live.emplace(outputs.at(j), std::move(value)).second)
+                    throw std::runtime_error("Overwritten live buffer");
+            };
+            if (kind == "plan") {
+                Values bound;
+                for (std::size_t j = 0; j < inputs.size(); ++j) {
+                    auto &value = s.live.at(inputs[j]);
+                    api.validate_value(value, high);
+                    bound.emplace(plan->external_inputs[j], value);
+                }
+                auto artifact = session->run_device(bound, s.trace);
+                if (artifact.timing.boot_calls != expected) throw std::runtime_error("Internal Boot mismatch");
+                s.internal += artifact.timing.boot_calls;
+                for (std::size_t j = 0; j < outputs.size(); ++j)
+                    publish(j, std::move(artifact.values.at(plan->final_outputs[j]).value));
+            } else if (kind == "sum") {
+                for (std::size_t j = 0; j < outputs.size(); ++j) {
+                    const auto terms = stage.at("terms").at(j).get<Names>();
+                    auto acc = s.live.at(terms.at(0));
+                    api.validate_value(acc, low);
+                    for (std::size_t t = 1; t < terms.size(); ++t) {
+                        const auto &next = s.live.at(terms[t]);
+                        api.validate_value(next, low);
+                        acc = api.compute(add, {acc, next});
+                    }
+                    publish(j, std::move(acc));
+                }
+            } else {
+                for (std::size_t j = 0; j < inputs.size(); ++j) {
+                    const auto &value = s.live.at(inputs[j]);
+                    api.validate_value(value, low);
+                    const auto begin = Clock::now();
+                    auto cur = api.compute(boot, {value});
+                    ++s.boundary;
+                    s.trace << "0,boundary," << j << ',' << j << ",,Boot," << elapsed_ns(begin) << '\n';
+                    for (int k = 0; k < doublings[j]; ++k) cur = api.compute(add, {cur, cur});
+                    publish(j, std::move(cur));
+                }
+            }
+            for (const auto &buf : release)
+                if (s.live.erase(buf) != 1) throw std::runtime_error("Missing release buffer");
+            api.drain();
+            const auto ms = elapsed_ms(start);
+            s.timings[name] = ms;
+            s.online_ms += ms;
+            s.peaks[name] = api.waterline_measurements().devices.at(0).allocated_peak;
+        }
+        session.reset();
+        api.drain();
+        std::cout << "CHAIN stage=" << name << " done" << std::endl;
+    }
+    for (auto &s : samples) {
+        s.trace.close();
+        if (!s.trace || s.live.size() != final.size()) throw std::runtime_error("Unreleased chain inputs or trace error");
+        for (const auto &name : final) api.validate_value(s.live.at(name), low);
+    }
+    report["shared_init_ms"] = init_ms;
+    report["intermediate_decryptions"] = 0;
+    report["formal_security"] = "NOT_EVALUATED";
+    return samples;
+}
 
 void run_sweep(Json &report, const poseidon::PoseidonContext &ctx, PoseidonGpuApi &api,
                const poseidon::SecretKey &secret, const fhegpu::BootProfile &boot, const std::string &context) {
@@ -484,16 +809,18 @@ int main(int argc, char **argv) {
     const std::string_view first = argc > 1 ? argv[1] : "";
     const bool dump = first == "--dump-operator-spec";
     const bool sweep = first == "--amplitude-sweep";
-    const bool multi = !dump && !sweep && argc > 3 && std::string_view(argv[3]).starts_with("--");
-    if (((dump || sweep) && argc != 5) || (!dump && !sweep && argc < 8)) {
+    const bool chain = first == "--chain";
+    const bool multi = !chain && !dump && !sweep && argc > 3 && std::string_view(argv[3]).starts_with("--");
+    if (((dump || sweep) && argc != 5) || (!dump && !sweep && argc < (chain ? 5 : 8))) {
         std::cerr << "usage: runner PLAN SPEC FIXTURE REPORT DECODED --s2c-profile ID [--bundle DIR] [--trace CSV]\n"
                      "       runner PLAN SPEC --fixtures LIST --reports LIST --decodeds LIST --traces LIST --s2c-profile ID\n"
+                     "       runner --chain MANIFEST --s2c-profile ID [--backend cpu|gpu|auto] [--rotation-limit N]\n"
                      "       runner --amplitude-sweep PATH --s2c-profile ID\n"
                      "       runner --dump-operator-spec PATH --s2c-profile ID\n";
         return 2;
     }
     Json report{{"format_version", 1}, {"passed", false}, {"stage", "arguments"}};
-    std::string failure_path = sweep ? argv[2] : ((!dump && !multi) ? argv[4] : "");
+    std::string failure_path = sweep ? argv[2] : ((!chain && !dump && !multi) ? argv[4] : "");
     try {
         const auto paths = [](std::string_view list) {
             std::vector<std::string> result;
@@ -512,24 +839,32 @@ int main(int argc, char **argv) {
         std::optional<std::filesystem::path> bundle;
         auto backend = fhegpu::PrepareBackend::Auto;
         std::size_t rotation_limit = 29;
-        if (!dump && !sweep && !multi) {
+        Json manifest;
+        if (chain) {
+            manifest = read_json(argv[2]);
+            if (manifest.at("format_version") != 1) throw std::runtime_error("Invalid chain format");
+            fixtures = manifest.at("fixtures").get<Names>();
+            reports = manifest.at("reports").get<Names>();
+            decodeds = manifest.at("decodeds").get<Names>();
+            traces = manifest.at("traces").get<Names>();
+        } else if (!dump && !sweep && !multi) {
             fixtures.emplace_back(argv[3]); reports.emplace_back(argv[4]); decodeds.emplace_back(argv[5]);
         }
-        for (int i = dump || sweep || multi ? 3 : 6; i < argc; i += 2) {
+        for (int i = dump || sweep || multi || chain ? 3 : 6; i < argc; i += 2) {
             if (i + 1 == argc) throw std::runtime_error("Option requires an argument");
             const std::string_view flag(argv[i]), argument(argv[i + 1]);
             if (flag == "--s2c-profile") profile = argument;
-            else if (flag == "--bundle") bundle = std::filesystem::path(argument);
+            else if (flag == "--bundle" && !chain) bundle = std::filesystem::path(argument);
             else if (flag == "--backend") backend = prepare_backend(argument);
             else if (flag == "--rotation-limit") rotation_limit = std::stoul(std::string(argument));
-            else if (flag == "--trace" && !multi) traces.emplace_back(argument);
+            else if (flag == "--trace" && !multi && !chain) traces.emplace_back(argument);
             else if (flag == "--fixtures" && multi) fixtures = paths(argument);
             else if (flag == "--reports" && multi) reports = paths(argument);
             else if (flag == "--decodeds" && multi) decodeds = paths(argument);
             else if (flag == "--traces" && multi) traces = paths(argument);
             else throw std::runtime_error("Unknown argument: " + std::string(flag));
         }
-        if (multi && (fixtures.empty() || reports.size() != fixtures.size() || decodeds.size() != fixtures.size()
+        if ((multi || chain) && (fixtures.empty() || reports.size() != fixtures.size() || decodeds.size() != fixtures.size()
                       || traces.size() != fixtures.size()))
             throw std::runtime_error("All fixture, report, decoded and trace lists must have the same nonzero length");
         if (!reports.empty()) failure_path = reports.front();
@@ -591,21 +926,39 @@ int main(int argc, char **argv) {
         }
 
         report["stage"] = "load_artifacts";
-        auto loaded = fhegpu::RuntimePlanReader::read_file(argv[1]);
-        const auto spec = fhegpu::OperatorSpecReader::read_file(argv[2]);
+        std::vector<fhegpu::LoadedRuntimePlan> plans;
+        if (chain) {
+            for (const auto &stage : manifest.at("stages"))
+                if (stage.at("kind") == "plan")
+                    plans.push_back(fhegpu::RuntimePlanReader::read_file(stage.at("plan").get<std::string>()));
+            if (plans.empty() || manifest.at("stages").back().at("kind") != "plan" ||
+                manifest.at("stages").back().at("outputs") != manifest.at("final_outputs"))
+                throw std::runtime_error("Expected chain terminating in the output plan");
+        } else plans.push_back(fhegpu::RuntimePlanReader::read_file(argv[1]));
+        const auto &loaded = plans.back();
+        const auto spec = fhegpu::OperatorSpecReader::read_file(chain ? manifest.at("spec").get<std::string>() : argv[2]);
         const auto &plan = loaded.plan;
         std::vector<int> widths;
         for (const auto modulus : q) widths.push_back(std::bit_width(modulus));
-        if ((plan.format_version != 2 && plan.format_version != 3) || plan.waterline
-            || plan.target.world_size != 1 || plan.target.device_counts != std::vector<int>{1}
-            || spec.spec.context_id != context_id || spec.spec.poly_degree != 2 * slots
-            || spec.spec.rns_moduli_log2 != widths || spec.spec.default_scale_log2 != parameters.log_scale()
-            || plan.final_outputs.empty())
-            throw std::runtime_error("Expected the single-GPU eager V2/V3 contract and matching S2C context");
-        check_encode_backend(plan, backend);
-        const auto requirements = fhegpu::PlanVerifier::verify(plan, spec, false);
-        fhegpu::PlanVerifier::verify_runtime_target(plan, 0, 1, 1);
-        const auto boot_count = count_native_boots(plan, profile);
+        std::vector<fhegpu::PlanRequirements> all_requirements;
+        std::size_t boot_count = 0;
+        std::set<std::string> bundles;
+        for (const auto &item : plans) {
+            const auto &plan = item.plan;
+            if (chain && (!plan.plaintext_bundle || !bundles.insert(plan.plaintext_bundle->id).second))
+                throw std::runtime_error("Missing or duplicate chain bundle");
+            if ((plan.format_version != 2 && plan.format_version != 3) || plan.waterline
+                || plan.target.world_size != 1 || plan.target.device_counts != std::vector<int>{1}
+                || spec.spec.context_id != context_id || spec.spec.poly_degree != 2 * slots
+                || spec.spec.rns_moduli_log2 != widths || spec.spec.default_scale_log2 != parameters.log_scale()
+                || plan.final_outputs.empty())
+                throw std::runtime_error("Expected the single-GPU eager V2/V3 contract and matching S2C context");
+            check_encode_backend(plan, backend, multi || chain);
+            all_requirements.push_back(fhegpu::PlanVerifier::verify(plan, spec, false));
+            fhegpu::PlanVerifier::verify_runtime_target(plan, 0, 1, 1);
+            boot_count += count_native_boots(plan, profile);
+        }
+        const auto &requirements = all_requirements.back();
         report["plan_format_version"] = plan.format_version;
         report["schedule_mode"] = "eager";
         report["host_boot_instructions"] = 0;
@@ -617,7 +970,7 @@ int main(int argc, char **argv) {
         auto galois = std::make_shared<poseidon::GaloisKeys>();
         bool needs_relin = false;
         std::set<int> rotations;
-        for (const auto &key : requirements.keys) {
+        for (const auto &req : all_requirements) for (const auto &key : req.keys) {
             needs_relin |= key.kind == fhegpu::KeyKind::Relin;
             if (key.kind == fhegpu::KeyKind::Galois) rotations.insert(key.rotation_step.value());
         }
@@ -653,11 +1006,21 @@ int main(int argc, char **argv) {
             report["stage"] = "shared_initialization";
             api.preflight(loaded.preflight_identity.empty() ? loaded.source_sha256 : loaded.preflight_identity,
                           false, plan.target, spec.spec, requirements);
-            session.emplace(api, plan, descriptors);
+            session.emplace(api, plan, descriptors, backend);
             report["shared_init_ms"] = session->initialize(bundle, slots);
             report["shared_init_timing"] = session->initialization_timing();
             report["per_sample_input_instructions"] = session->sample_input_instructions();
             std::cout << "INITIALIZED shared_ms=" << report["shared_init_ms"] << std::endl;
+        }
+        std::vector<ChainSample> chained;
+        if (chain) {
+            report["stage"] = "chain";
+            for (std::size_t i = 0; i < plans.size(); ++i) {
+                const auto &p = plans[i];
+                api.preflight(p.preflight_identity.empty() ? p.source_sha256 : p.preflight_identity,
+                              false, p.plan.target, spec.spec, all_requirements[i]);
+            }
+            chained = run_chain(manifest, plans, api, installed, context_id, ctx, encoder, encryptor, report, backend);
         }
         const Json common = report;
         bool passed = true;
@@ -668,55 +1031,78 @@ int main(int argc, char **argv) {
             report["stage"] = "encrypt_inputs";
             const auto fixture = read_json(fixtures[sample].c_str());
             if (fixture.contains("waterline") || fixture.at("format_version") != 1
-                || fixture.at("inputs").size() != plan.external_inputs.size()
+                || fixture.at("inputs").size() != (chain ? manifest.at("external_inputs").size() : plan.external_inputs.size())
                 || fixture.at("expected_outputs").size() != plan.final_outputs.size())
                 throw std::runtime_error("Fixture input/output count or format differs from RuntimePlan");
             const auto &tolerances = fixture.at("tolerances");
             if (tolerances.at("atol") != 1e-5 || tolerances.at("rtol") != 1e-4)
                 throw std::runtime_error("Expected the original CKKS tolerances in fixture");
-            Values inputs;
-            for (std::size_t i = 0; i < plan.external_inputs.size(); ++i) {
-                const auto id = plan.external_inputs[i];
-                const auto &description = *descriptors.at(id);
-                if (description.kind != fhegpu::ValueKind::Ciphertext || description.level != installed.output_level
-                    || description.scale_log2 != parameters.log_scale() || description.components != 2
-                    || description.place.kind != fhegpu::PlaceKind::Host || description.place.rank != 0)
-                    throw std::runtime_error("Unexpected external ciphertext contract");
-                auto values = fixture_values(fixture.at("inputs").at(i), id, slots);
-                values.resize(slots);
-                poseidon::Plaintext plain;
-                encoder.encode(values, ctx.crt_context()->parms_id_map().at(description.level),
-                               std::ldexp(1.0, description.scale_log2), plain);
-                poseidon::Ciphertext ct;
-                encryptor.encrypt_symmetric(plain, ct);
-                inputs.emplace(id, PoseidonGpuValue::from_host_ciphertext(std::move(ct)));
+            fhegpu::RunArtifact<PoseidonGpuValue> artifact;
+            if (chain) {
+                auto &s = chained.at(sample);
+                if (s.internal != boot_count) throw std::runtime_error("Incorrect chain Boot count");
+                report["input_encryption_ms"] = s.input_ms;
+                report["trace_path"] = traces.at(sample);
+                report["stage_timings"] = s.timings;
+                report["stage_peak_allocated_bytes"] = s.peaks;
+                report["internal_boot_instructions"] = s.internal;
+                report["boundary_boot_instructions"] = s.boundary;
+                report["native_boot_instructions"] = s.internal + s.boundary;
+                report["online_execution_ms"] = s.online_ms;
+                report["initialization_ms"] = report.at("shared_init_ms");
+                report["total_plan_ms"] = report.at("shared_init_ms").get<double>() + s.online_ms;
+                const auto outputs = manifest.at("final_outputs").get<Names>();
+                for (std::size_t j = 0; j < outputs.size(); ++j) {
+                    const auto id = plan.final_outputs.at(j);
+                    artifact.values.emplace(id, fhegpu::ArtifactValue<PoseidonGpuValue>{
+                        descriptors.at(id)->place, std::move(s.live.at(outputs[j]))});
+                }
+            } else {
+                Values inputs;
+                for (std::size_t i = 0; i < plan.external_inputs.size(); ++i) {
+                    const auto id = plan.external_inputs[i];
+                    const auto &description = *descriptors.at(id);
+                    if (description.kind != fhegpu::ValueKind::Ciphertext || description.level != installed.output_level
+                        || description.scale_log2 != parameters.log_scale() || description.components != 2
+                        || description.place.kind != fhegpu::PlaceKind::Host || description.place.rank != 0)
+                        throw std::runtime_error("Unexpected external ciphertext contract");
+                    auto values = fixture_values(fixture.at("inputs").at(i), id, slots);
+                    values.resize(slots);
+                    poseidon::Plaintext plain;
+                    encoder.encode(values, ctx.crt_context()->parms_id_map().at(description.level),
+                                   std::ldexp(1.0, description.scale_log2), plain);
+                    poseidon::Ciphertext ct;
+                    encryptor.encrypt_symmetric(plain, ct);
+                    inputs.emplace(id, PoseidonGpuValue::from_host_ciphertext(std::move(ct)));
+                }
+                report["input_encryption_ms"] = elapsed_ms(sample_start);
+                if (!traces.empty()) {
+                    report["trace_path"] = traces[sample];
+                    if (!multi && setenv("POSEIDON_RUNTIME_TRACE", traces[sample].c_str(), 1))
+                        throw std::runtime_error("Cannot set requested runtime trace");
+                }
+                report["stage"] = "execute_complete_plan";
+                const auto execution_start = Clock::now();
+                artifact = [&] {
+                    if (session) return session->run(inputs, traces[sample]);
+                    fhegpu::SequentialRuntime<PoseidonGpuApi> runtime(0, 1, 1, api);
+                    return runtime.run(loaded, {spec, bundle, false, bundle_options()}, inputs);
+                }();
+                report["runtime_ms"] = elapsed_ms(execution_start);
+                report["runtime_timing"] = timing_json(artifact.timing);
+                for (const auto *metric : {"initialization_ms", "online_execution_ms", "total_plan_ms"})
+                    report[metric] = report.at("runtime_timing").at(metric);
+                if (!multi) report["shared_init_ms"] = report["initialization_ms"];
+                if (artifact.timing.boot_calls != boot_count)
+                    throw std::runtime_error("Native Boot call count differs from verified plan");
+                report["native_boot_instructions"] = artifact.timing.boot_calls;
             }
-            report["input_encryption_ms"] = elapsed_ms(sample_start);
-            if (!traces.empty()) {
-                report["trace_path"] = traces[sample];
-                if (!multi && setenv("POSEIDON_RUNTIME_TRACE", traces[sample].c_str(), 1))
-                    throw std::runtime_error("Cannot set requested runtime trace");
-            }
-            report["stage"] = "execute_complete_plan";
-            const auto execution_start = Clock::now();
-            auto artifact = [&] {
-                if (session) return session->run(inputs, traces[sample]);
-                fhegpu::SequentialRuntime<PoseidonGpuApi> runtime(0, 1, 1, api);
-                return runtime.run(loaded, {spec, bundle, false, bundle_options()}, inputs);
-            }();
-            report["runtime_ms"] = elapsed_ms(execution_start);
-            report["runtime_timing"] = timing_json(artifact.timing);
-            for (const auto *metric : {"initialization_ms", "online_execution_ms", "total_plan_ms"})
-                report[metric] = report.at("runtime_timing").at(metric);
-            if (!multi) report["shared_init_ms"] = report["initialization_ms"];
-            if (artifact.timing.boot_calls != boot_count)
-                throw std::runtime_error("Native Boot call count differs from verified plan");
-            report["native_boot_instructions"] = artifact.timing.boot_calls;
             const auto measured = api.waterline_measurements();
             report["device_measurements"] = Json::array();
             for (const auto &device : measured.devices) {
                 report["device_measurements"].push_back({{"allocated_peak_bytes", device.allocated_peak},
-                    {"pool_reserved_bytes", device.pool_reserved}, {"gpu_encode_ms", device.gpu_encode_nanoseconds / 1e6}});
+                    {"pool_reserved_bytes", device.pool_reserved}, {"gpu_encode_ms", device.gpu_encode_nanoseconds / 1e6},
+                    {"gpu_encode_calls", device.gpu_encode_calls}, {"gpu_raw_h2d_ms", device.gpu_raw_h2d_nanoseconds / 1e6}});
             }
 
             report["stage"] = "decode_outputs";
@@ -763,7 +1149,8 @@ int main(int argc, char **argv) {
             decoded.close();
             if (!decoded) throw std::runtime_error("Cannot write decoded output");
             report["main_entry_to_all_outputs_ms"] = elapsed_ms(start);
-            report["sample_wall_ms"] = elapsed_ms(sample_start);
+            if (chain) report["final_decode_ms"] = elapsed_ms(sample_start);
+            else report["sample_wall_ms"] = elapsed_ms(sample_start);
             report["slots_per_output"] = slots;
             report["comparison"] = {{"slots_checked", slots * plan.final_outputs.size()},
                 {"max_abs_real", max_real}, {"max_abs_imag", max_imag}, {"max_abs_complex", max_complex},
