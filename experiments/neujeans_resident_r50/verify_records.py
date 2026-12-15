@@ -9,8 +9,15 @@ def check(get,n):
     def rows(name):
         return csv.DictReader(io.StringIO(get(prefix+name+'.csv').decode('utf-8-sig')))
     s=json.loads(get(prefix+'运行核验.json'))
-    assert s['n']==n and s['q']==20 and s['p']==(1 if n==32768 else 5)
+    assert s['n']==n and s['q']==20 and s['p']==(2 if n==32768 else 5)
     p=s['p']
+    if n==32768 or 'p_primes' in s:
+        assert s['variant']=='HYBRID'
+        bits=([46,46] if n==32768 else [51]*5)
+        assert [i.bit_length() for i in s['q_primes']]==[43,34,34,34]+[40]*15+[44]
+        assert [i.bit_length() for i in s['p_primes']]==bits
+        assert len(set(s['q_primes']+s['p_primes']))==20+p
+        assert all(i%(2*n)==1 for i in s['q_primes']+s['p_primes'])
     keys={r['密钥ID']:r for r in rows('逐把密钥')}
     assert len(keys)==s['inventory']+3 and {'PK','SK','SK_tmp'}<=keys.keys()
     assert all(s['build'][k]['returncode']==0 and s['build'][k]['reset_hwm'] for k in ('audit','lean'))
@@ -80,7 +87,7 @@ def check(get,n):
         for j in range(d):
             digits[key,j]+=1;digit_B[key,j]+=size//d
     assert seq==s['periods']['online'] and reads==s['reads'] and sum(digits.values())==s['digits']
-    assert len(back)==s['packs']==(766 if p==1 else 383)
+    assert len(back)==s['packs']==(766 if n==32768 else 383)
     copy_ids=set();copy_B=prime_B=nprime=0
     for r in rows('返程密钥副本'):
         assert p==1 and r['密钥ID']=='BACK'

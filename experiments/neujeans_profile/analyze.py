@@ -82,6 +82,7 @@ def analyze(out):
             clean8,eight,body,ref_e,t8=load_run(out,'timing',m,n,8)
             prof,pr,_,ref_p,tp=load_run(out,'profile',m,n,8)
             trials.extend([('8T',eight),('计数8T',pr)])
+            assert len({(r['Q'],r['P'],r['qp_bits']) for _,r in trials})==1, (m,n,'mixed Q/P configurations')
             recs.extend(r for _,r in trials)
             assert ref_e==ref_o==ref_p==references.setdefault(m,ref_e),(m,n,'plain logits')
             shapes=network(m,n)

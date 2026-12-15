@@ -2,7 +2,7 @@
 import csv,json,math,re,sys,zipfile
 from pathlib import Path
 from collections import Counter,defaultdict
-from check import tsv,typed,writecsv,measure,reference,root,sha,syscall_lines
+from check import tsv,typed,writecsv,measure,reference,sha,syscall_lines
 from predict import predict
 from datetime import datetime
 Mi=2**20;Gi=2**30
@@ -103,6 +103,9 @@ def readlean(c,s):
     assert info['state']=='completed' and info['returncode']==0 and info['reset_hwm'] is True
     assert info['N']==s['n'] and info['Q']==s['q']
     log=next(c.glob('resnet50_*.log')).read_text()
+    assert f"q_count=20 p_count={s['p']} " in log and "key_switch=HYBRID" in log
+    for key in ("Q","P"):
+        assert list(map(int,re.search(r'^'+key+r': (.+)$',log,re.M)[1].split()))==s[key.lower()+'_primes']
     assert f'sites=49 pack_calls={s["packs"]}' in log
     assert int(re.search(r'^image=0 label=(\d+)',log,re.M)[1])==s['label']
     ct,plain=([float(x) for x in re.search('^'+nm+r': (.+)$',log,re.M)[1].split()] for nm in ('final_logits','plain_logits'))
@@ -132,7 +135,7 @@ def analyze(out,case,target,partial):
             for f,new in [(src.parent/'build/app'/f'resnet50_neujeans_q{q}_n{n}','sha256_exe'),(src.parent/'build/core/libposeidon_shared.so','sha256_core')]:
                 assert sha(f)==v[new]
     elif not partial:raise Exception("awaiting independent RSS "+str(lean))
-    _,_,raw,_=reference(root,n)
+    _,_,raw,_=reference(case,n)
     s.update(raw_weights=raw['raw_weights'],folded=raw['folded_weights'],image=raw['input_pixels'])
     reg=target/f'N{n}';reg.mkdir(exist_ok=True)
     interval_log(case,reg,s)

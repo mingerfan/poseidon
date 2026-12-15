@@ -7,9 +7,9 @@ def instrument_model(root):
     x=Patch(tr/'resnet50_l3/bootstrap.cpp')
     x.before('return PoseidonRuntime(std::move(context),', 'njr::simple("SK","copy_runtime",njr::nq,njr::np);\n    ')
     x.save()
-    # Exercise both switch paths and pointer mappings on the small upstream fixture.
+    # Exercise both HYBRID bases and pointer mappings on the small upstream fixture.
     x=model('test_pipeline.cpp')
-    x.before('  auto runtime = make_runtime(n, argc == 2 ? std::stoul(argv[1]) : 1);',r'''  njr::init(1u<<n,20,argc==2?std::stoul(argv[1]):1);
+    x.before('  auto runtime = make_runtime(n, argc == 2 ? std::stoul(argv[1]) : 0);',r'''  njr::init(1u<<n,20,argc==2?std::stoul(argv[1]):2);
   njr::section("fixture");
 ''')
     x.before('  const auto profile = FunctionalReluProfile::load(profile_file());',r'''  auto tool=runtime.context.crt_context()->galois_tool();
@@ -80,7 +80,10 @@ public:
     x.before('Tensor Engine::convolve(const PreparedTensor &input',r'''
 void Engine::record_axes() const {
   for(auto& [k,m]:axes_){
-    auto [h,count,mode,lane,x]=k;
+    auto [h,slice,count,mode,lane,x]=k;
+    // ResNet50 uses square layouts. The engine now also supports rectangular slices.
+    if (slice!=Layout(context_.parameters_literal()->log_slots()+1,h).slice)
+      throw std::logic_error("unexpected ResNet50 axis layout");
     auto kind=x?"axis_X":"axis_Y";
     const auto name=std::string(kind)+".H"+std::to_string(h)+".C"+std::to_string(count)+"."+
       (mode==Sampling::direct?"direct":mode==Sampling::average_pool?"avg":"stride2")+".lane"+std::to_string(lane);
@@ -121,8 +124,8 @@ Engine::Precomputed Engine::make_weights(const std::string& name,Layout a,Layout
     njr::matrix(classifier_.data()[0],"fc","head.fc",2);
     njr::plain(bias_,"fc_bias","head.bias",1);
   }''')
-    x.before('worker(w).dft.evaluate(input.packs[p]', 'njr::Scope tag("vertical",j);\n          ')
-    x.before('worker(w).dft.evaluate(verticals[', 'njr::Scope tag("horizontal",j);\n      ')
+    x.before('dft.evaluate(input.packs[p]', 'njr::Scope tag("vertical",j);\n          ')
+    x.before('dft.evaluate(verticals[', 'njr::Scope tag("horizontal",j);\n      ')
     x.before('state.evaluator->prepare_hoisted_rotations(', 'njr::Scope tag("channel_baby",ip);\n      ')
     x.before('if (sum.is_valid() && giant)', 'njr::Scope tag("channel_giant",op);\n      ')
     x.before('Ct x_sum = input.packs[p];','njr::Scope tag("average_X",p);\n    ')
@@ -146,23 +149,6 @@ Engine::Precomputed Engine::make_weights(const std::string& name,Layout a,Layout
     x.after('evaluate_polynomial(harmonic, value, value, scale_, relin);','\n      njr::phase="activation.real";')
     x.save()
     network(model('network.cpp'))
-    specialize_bv(tree=tr/'resnet_neujeans_q19')
-
-def specialize_bv(tree):
-    """BV rejects literal zero ciphertexts. Keep its offline warmup encrypted."""
-    import shutil
-    dst=tree/'network_bv.cpp'
-    if dst.exists():raise FileExistsError(dst)
-    shutil.copy2(tree/'network.cpp',dst)
-    x=Patch(dst)
-    x.span('      ct.resize(runtime_.context,runtime_.context.crt_context()', '      Tensor one{Layout(log_n_,7)',r'''      runtime_.encryptor.encrypt_zero(runtime_.context.crt_context()->parms_id_map().at(0),ct);
-      ct.scale()=runtime_.scale;
-      if(!ct.is_ntt_form() || ct.is_transparent()) throw std::logic_error("invalid BV warm-up");
-''')
-    x.save()
-    cm=Patch(tree/'CMakeLists.txt')
-    cm.text+='\nset_property(TARGET resnet50_neujeans_q20_n32768 PROPERTY SOURCES network_bv.cpp)\n'
-    cm.save()
 
 def network(x):
     x.before('gen.create_relin_keys(runtime_.relin_keys);','njr::phase="make_relin";\n    ')
@@ -262,9 +248,12 @@ def network(x):
     njr::dump("");
 ''')
     x.before('  auto runtime = make_runtime(log_n);',r'''  if(first!=last || log_n!=default_log_n) throw std::invalid_argument("one image per fresh run; use matching executable");
-  njr::init(1u<<log_n,trident::resnet50_l3::q_bits().size()+(std::string(name).ends_with("20")?1:0),log_n==15?1:5);
+  njr::init(1u<<log_n,trident::resnet50_l3::q_bits().size()+(std::string(name).ends_with("20")?1:0),log_n==16?5:(std::string(name).ends_with("20")?2:1));
   njr::section("context");
 ''')
+    x.after('  const auto &params = *runtime.context.parameters_literal();',r"""
+  if(params.q().size()!=njr::nq || params.p().size()!=njr::np)
+    throw std::logic_error("resident probe and runtime disagree on Q/P");""")
     x.before('  auto weights = load_weights();','  njr::section("load_weights");\n')
     x.before('  Network network(runtime,','  njr::section("shared_matrices");\n')
     x.before('  network.build_keys(log);','  njr::section("build_keys");\n')

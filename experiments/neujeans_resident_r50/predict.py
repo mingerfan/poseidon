@@ -4,7 +4,7 @@ Uses the pre-inference inventory only. No run events / previous counters in the 
 from pathlib import Path
 from collections import Counter,defaultdict
 import math,sys,csv,json
-from check import typed,writecsv,reference,root,source_metrics
+from check import typed,writecsv,reference,source_metrics
 def ceildiv(x,y):return (x+y-1)//y
 def bsgs(diags,slots,log_ratio,override=None):
     def steps(b):
@@ -20,7 +20,7 @@ def bsgs(diags,slots,log_ratio,override=None):
         block//=2
     baby,giant=steps(override or block)
     return baby-{0},giant-{0}
-def predict(case):
+def predict(case,plan_only=False):
     k=next(typed(case/'checks_ready.tsv','N Q P'))
     n,q,p=k['N'],k['Q'],k['P']
     slots=n//2
@@ -119,8 +119,10 @@ def predict(case):
         return 23*16*n if key=='LOW' else 16*n*ceildiv(l+1,p)*(l+1+p)
     total=sum(one(k)*v for k,v in pred.items())
     print(case.name,'expected',sum(pred.values()),'HE calls',total,'B',len(pred),'key groups',len(pt_uses),'matrix uses groups')
+    if plan_only:
+        return pred,pt_uses
     if q==20:
-        old,_,_,_=reference(root,n)
+        old,_,_,_=reference(case,n)
         assert total==sum(v for k,v in old.items() if k[3]=='key_read_B')
         assert sum(pred.values())==sum(v for k,v in old.items() if k[3] in {'ks_normal','ks_hoisted','encap'})
     if (case/'calls.tsv').exists():
@@ -138,4 +140,9 @@ def predict(case):
         print('all matched')
     return pred,pt_uses
 if __name__=='__main__':
-    for x in sys.argv[1:]:predict(Path(x))
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('cases',type=Path,nargs='+')
+    parser.add_argument('--plan-only',action='store_true',help='Predict from the ready inventory before counters are available.')
+    args=parser.parse_args()
+    for case in args.cases:predict(case,plan_only=args.plan_only)

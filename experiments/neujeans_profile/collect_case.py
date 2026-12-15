@@ -68,7 +68,11 @@ assert body.rstrip().endswith("run_done")
 info=dict(kv.split("=") for kv in re.search(r"^image_done: (.+)$",body,re.M)[1].split())
 q,p=([int(i) for i in re.search(rf"^{k}: (.+)$",body,re.M)[1].split()] for k in ("Q","P"))
 q20_count=20
-assert len(q)==q20_count and len(p)==(5 if v.n==65536 else (2 if v.model==18 else 1))
+assert len(q)==q20_count and len(p)==(5 if v.n==65536 else 2)
+if v.model==50 and v.n==32768:
+ assert [prime.bit_length() for prime in q]==[43,34,34,34]+[40]*15+[44]
+ assert [prime.bit_length() for prime in p]==[46,46]
+ assert "top_dnum=10 " in body and "key_switch=HYBRID" in body
 expected_sites, expected_packs={18:(17,184),50:(49,766)}[v.model]
 expected_packs//=1 if v.n==32768 else 2
 assert (int(info["sites"]),int(info["pack_calls"]),int(info["logits_level"]))==(expected_sites,expected_packs,1)

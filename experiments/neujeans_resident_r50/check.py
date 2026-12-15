@@ -59,8 +59,20 @@ def trace(f,allow_cpu_query=False):
     return marks,anon,unexpected,sysfs
 def splitname(s):
     return s.split('/')[0]
-def reference(root,n):
-    p=root/'test-results/neujeans-data-full-20261210'/f'profile-r50-n{n}-t8/counters.tsv'
+def reference(case,n):
+    # Never compare P2 counters against a historical BV run.
+    label=f'profile-r50-n{n}-t8'
+    ref=case.parent/'reference-full'/label
+    if not ref.exists():
+        ref=case.parent/'reference'/label
+    if n==65536 and not ref.exists():
+        ref=root/'test-results/neujeans-data-full-20261210'/label
+    status=json.loads((ref/'result.json').read_text())
+    p_count=2 if n==32768 else 5
+    assert (status['model'],status['N'],status['Q'],status['P'])==(50,n,20,p_count)
+    assert status['state']=='passed' and status['kind']=='profile'
+    assert status['threads']==8 and status['image']==0 and status['packs']==(766 if n==32768 else 383)
+    p=ref/'counters.tsv'
     metrics={'ks_normal','ks_hoisted','rot_direct','rot_batch','encap','relin','conjugate','digits_applied','key_read_B'}
     ref,mat,raw=Counter(),Counter(),Counter()
     for r in tsv(p):
@@ -86,7 +98,7 @@ def source_metrics(data):
         if x['key']=='RLK':inc('relin')
     return got
 def measure(case,allow_cpu_query=False):
-    info=json.loads((case/'result.json').read_text());n=info['N'];q=info['Q'];p=1 if n==32768 else 5
+    info=json.loads((case/'result.json').read_text());n=info['N'];q=info['Q'];p=2 if n==32768 else 5
     assert info['model']=='ResNet50' and info['allocator_arenas']==384
     assert n in [32768,65536] and q==20 and info['image']==0 and info['nthreads']==8
     assert info['returncode']==0 and info['state']=='completed'
@@ -101,6 +113,7 @@ def measure(case,allow_cpu_query=False):
     stages=list(typed(case/'stages.tsv','idx us maxrss_KiB minflt majflt'))
     before=next(typed(case/'checks_ready.tsv','encodes pt_objects keys'))
     after=next(typed(case/'checks.tsv','encodes pt_objects keys'))
+    assert all((int(data['N']),int(data['Q']),int(data['P']))==(n,q,p) for data in (before,after))
     assert [r['idx'] for r in all_events]==list(range(1,len(all_events)+1))
     assert all(before[c]==after[c] for c in ['encodes','pt_objects','keys'])
     assert len(ms)==before['pt_objects'] and len(keys)==before['keys']
@@ -172,7 +185,11 @@ def measure(case,allow_cpu_query=False):
     assert checked==ptuse and sum(x['bytes'] for x in use)==sum(m['bytes']*m['uses'] for m in ms)
     issues=[]
     if q==20:
-        old,oldmat,raw,src=reference(root,n)
+        old,oldmat,raw,src=reference(case,n)
+        required={'raw_weights','folded_weights','input_pixels','ct_copy'}
+        missing=required-raw.keys()
+        if missing:
+            raise ValueError(f"{src} lacks {sorted(missing)}. Build the full byte counters with make_audit.py.")
         # to_main always copies the input ciphertext. BV also copies BACK once.
         old_copies=Counter()
         for r in tsv(src):
@@ -221,10 +238,18 @@ def measure(case,allow_cpu_query=False):
     top=ct.index(max(ct));err=max(abs(x-y) for x,y in zip(ct,plain))
     assert top==plain.index(max(plain)) and err<.01
     ref_log=next((src.parent/'traces').glob('resnet50_*.log')).read_text()
+    # Validate the actual chains as well as counts, including the 46-bit P2 basis.
+    def chain(log,t):
+        return [int(a) for a in re.search('^'+t+r': (.+)$',log,re.M)[1].split()]
+    qs,ps=chain(txt,'Q'),chain(txt,'P')
+    assert qs==chain(ref_log,'Q') and ps==chain(ref_log,'P')
+    assert [v.bit_length() for v in qs]==[43,34,34,34]+[40]*15+[44]
+    assert [v.bit_length() for v in ps]==([46,46] if n==32768 else [51]*5)
+    assert f'top_dnum={math.ceil(q/p)} ' in txt and 'key_switch=HYBRID' in txt
     ref_plain=list(map(float,re.search(r'^plain_logits: (.+)$',ref_log,re.M)[1].split()))
     assert plain==ref_plain and len(ref_plain)==1000
     assert top==int(re.search('encrypted_pred=(\\d+)',ref_log)[1])
-    summary=dict(q=q,p=p,n=n,io_delta=io,nr_mmaps=anon,sysfs_reads=sysfs,marks=len(marks),major_faults=end['majflt']-start['majflt'],swap_kib=swap,
+    summary=dict(q=q,p=p,n=n,p_primes=ps,q_primes=qs,variant='HYBRID',io_delta=io,nr_mmaps=anon,sysfs_reads=sysfs,marks=len(marks),major_faults=end['majflt']-start['majflt'],swap_kib=swap,
                  label=label,encodes_before=before['encodes'],encodes_after=after['encodes'],online_encodes=after['encodes']-before['encodes'],
                  syscall_unexpected=len(unexpected),trace_sha256=sha(case/'io.trace'),entry_objects=before['pt_objects'],post_objects=after['pt_objects'],
                  top=top,error=err,packs=packs,periods=counts,pt=pt,pt_counts=cnt,inventory=len(k_main),keys_used=len(types),entry_kib=info['entry']['status']['VmRSS'],

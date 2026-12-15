@@ -24,7 +24,7 @@ def write_report(out,ss):
     add('188 服务器，ImageNet 第 0 号图像，8 线程，D31，49 个函数自举位置。在线从已加密的输入就绪开始，到分类头输出密文结束。所有矩阵、偏置、常量、权重和输入在入口前准备完毕。\n')
     add('**单图的进程内存峰值**分别为 '+r(sa['lean']['peak'])+' GiB 和 '+r(sb['lean']['peak'])+' GiB。两组在线文件打开、文件读写、磁盘读写、主缺页和交换均为零。缩减密钥访问时，最值得先看的环节是自举中的三层 C2S。\n')
     add('## 1. 需要多少内存\n')
-    columns=['项目','N = 32768，BV/P1','N = 65536，HYBRID/P5']
+    columns=['项目','N = 32768，HYBRID/P2','N = 65536，HYBRID/P5']
     def summary(name,fn):return [name]+[fn(x) for x in ss]
     table(columns,[
         summary('准备阶段峰值 RSS / GiB',lambda x:r(x['lean']['prep'])),
@@ -72,15 +72,14 @@ def write_report(out,ss):
         summary('其中三层 C2S 旋转读取 / GiB',lambda x:g(c2s(x))),
         summary('三层 C2S 旋转占全图读取',lambda x:perc(c2s(x)/x['reads']))])
     add('指令单位是实际执行的用键同态操作。共享分解的每个非零旋转目标各算一次，纯分解准备不读取评估键。读量按密钥参与乘加的系数向量统计，缓存命中会被重复计入，无法由它直接推出 DRAM 物理流量或 CPU 机器指令数。\n')
-    add('BV 的 KSwitchBase::switch_key 每次将 BACK 复制到临时 RelinKeys，HYBRID 路径直接访问原键。每次复制按整把计一次额外读和一次等量写，不增加 HE 指令数。P1 的 BACK 指令每次运算读 210 MiB，加复制后共读 420 MiB、另写 210 MiB。N 和密钥切换参数同时变化，不能将两组读量差异只归因于环维度。\n')
+    add('两组均使用 HYBRID。N = 32768 的 P 是两个 46 位素数，顶层分为 10 块。N = 65536 的 P 是五个 51 位素数，顶层分为 4 块。返程操作直接使用 BACK，两组均无临时密钥副本。环维度和分解参数同时变化，不能将读量差异只归因于环维度。\n')
     for x in ss:
         add('### N = '+str(x['n'])+'\n')
         table(['类型','把数','调用次数','单把 MiB','最小读取 MiB','最大读取 MiB','累计 GiB'],[[t[1],t[2],d(t[6]),m(t[4]),m(t[7]),m(t[8]),g(t[9])] for t in x['kinds']])
         add('单把密钥按累计字节排序的前五项如下。\n')
         table(['密钥 ID','调用次数','完整 MiB','最小单次 MiB','最大单次 MiB','累计 GiB'],[[t[2],d(t[7]),m(t[6]),m(t[9]),m(t[10]),g(t[11])] for t in sorted(x['keytab'],key=lambda t:-t[11])[:5]])
         add('实测公钥加密 '+str(x['input_PK_uses'])+' 次，读 '+m(x['input_PK_B'])+' MiB，另有输入阶段 8 次加密器公钥复制。输出解密 1 次，读主私钥 '+m(x['decrypt_B'])+' MiB。建键、密钥复制、常量预热和输入输出均分开计数。\n')
-        if x['warm_PK_uses']:
-            add('BV 另有 '+str(x['warm_PK_uses'])+' 次离线预热用的 L0 零值加密，共读取公钥 '+m(x['warm_PK_B'])+' MiB，未并入输入加密或在线推理。\n')
+        assert x['warm_PK_uses']==x['copies']==x['prime_copies']==0
         folder='N'+str(x['n'])
         table(['区间','不同键数','操作数','运算和显式读取 MiB','返程复制次数','副本读取 MiB','含副本总读取 MiB'],[[t[1],d(t[2]),d(t[3]),m(t[4]),t[5],m(t[6]),m(t[8])]for t in x['account']])
         add(' · '.join('['+u+']('+folder+'/'+u+'.csv)' for u in ['明文分类','逐层尺寸与打包','矩阵与偏置','全部编码明文','逐把密钥','逐把逐层','逐条调用','返程密钥副本','在线用键与附加复制','各阶段逐把密钥','逐键含副本汇总','各区间访存汇总'])+'\n')

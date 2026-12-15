@@ -1,11 +1,11 @@
-"""Verify the actual P1 and P5 digit and key-copy probes on the upstream N=1024 fixture."""
+"""Verify the actual P2 and P5 digit and key-copy probes on the upstream N=1024 fixture."""
 import os,sys,subprocess,json
 from pathlib import Path
 from collections import Counter
 from check import typed,sha
 build=Path(sys.argv[1]).resolve()
 exe=build/'app/resnet50_neujeans_q20_test'
-for p in [1,5]:
+for p in [2,5]:
     root=build.parent/('fixture_p'+str(p));root.mkdir(exist_ok=True)
     env=dict(os.environ,RESNET50_RESULT_DIR=str(root),OMP_NUM_THREADS='1',MALLOC_ARENA_MAX='384')
     subprocess.run([str(exe),str(p)],check=True,env=env)
