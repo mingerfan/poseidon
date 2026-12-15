@@ -3,6 +3,7 @@
 #include "poseidon/encryptor.h"
 #include "poseidon/factory/poseidon_factory.h"
 #include "poseidon/keygenerator.h"
+#include "poseidon/key/cpu_hybrid_workers.h"
 
 #include <algorithm>
 #include <chrono>
@@ -102,6 +103,62 @@ void check_equal(const Ciphertext &left, const Ciphertext &right, const std::str
             label + ": metadata changed");
     const auto words = left.poly_modulus_degree() * left.coeff_modulus_size() * left.size();
     require(std::equal(left.data(), left.data() + words, right.data()), label + ": data changed");
+}
+
+// Compare the exact RNS words at every level, including the last partial
+// digit, all P/dnum transitions, conjugation, and an aliased relinearization.
+void check_parallel_hybrid()
+{
+    using cpu_hybrid::WorkerScope;
+    require(WorkerScope::current() == 0, "unexpected HYBRID default");
+    for (bool adaptive : {true, false})
+    {
+        ParametersLiteral params{CKKS, 10, 9, 36, 0, 0, 0, {}, {}, sec_level_type::none};
+        std::vector<std::uint32_t> q(20, 36);
+        q[1] = q[2] = q[3] = 25;
+        params.set_log_modulus(q, std::vector<std::uint32_t>(5, 38));
+        if (adaptive) params.set_adaptive_dnum();
+        else params.set_dnum(4);
+        auto context = PoseidonFactory::get_instance()->create_poseidon_context(params);
+        auto evaluator = PoseidonFactory::get_instance()->create_ckks_evaluator(context);
+        CKKSEncoder encoder(context);
+        KeyGenerator generator(context);
+        PublicKey pk;
+        generator.create_public_key(pk);
+        RelinKeys relin;
+        generator.create_relin_keys(relin);
+        GaloisKeys rotations;
+        generator.create_galois_keys(std::vector<int>{0, 3}, rotations);
+        Plaintext pt;
+        encoder.encode(message(params.slot()), params.scale(), pt);
+        Ciphertext source;
+        Encryptor(context, pk).encrypt(pt, source);
+        for (;;)
+        {
+            Ciphertext ref, conj, square;
+            evaluator->rotate(source, ref, 3, rotations);
+            evaluator->conjugate(source, rotations, conj);
+            if (source.level() >= 2) evaluator->multiply_relin(source, source, square, relin);
+            for (unsigned workers : {1u, 4u, 8u})
+            {
+                WorkerScope budget(workers);
+                Ciphertext actual;
+                evaluator->rotate(source, actual, 3, rotations);
+                check_equal(ref, actual, "parallel HYBRID rotation");
+                evaluator->conjugate(source, rotations, actual);
+                check_equal(conj, actual, "parallel HYBRID conjugation");
+                if (source.level() >= 2)
+                {
+                    actual = source;
+                    evaluator->multiply_relin(actual, actual, actual, relin);
+                    check_equal(square, actual, "parallel HYBRID relinearization");
+                }
+            }
+            require(WorkerScope::current() == 0, "HYBRID scope leaked");
+            if (!source.level()) break;
+            evaluator->drop_modulus_to_next(source, source);
+        }
+    }
 }
 
 void check_parallel_frozen_polynomial()
@@ -669,6 +726,7 @@ int main(int argc, char **argv)
         PoseidonFactory::get_instance()->set_device_type(DEVICE_SOFTWARE);
         check_single_prime_modup();
         check_centered_moddown();
+        check_parallel_hybrid();
         check_parallel_frozen_polynomial();
         check_prepared_shared_rotations();
         check_sampler_bounds();

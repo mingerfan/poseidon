@@ -1,5 +1,7 @@
 #include "keyswitch_hybrid.h"
 #include "cpu_hybrid.h"
+#include "cpu_hybrid_workers.h"
+#include <future>
 #include "poseidon/util/debug.h"
 
 using namespace poseidon::util;
@@ -227,6 +229,132 @@ void KSwitchHybrid::relinearize_internal(Ciphertext &encrypted, const RelinKeys 
     encrypted.resize(context_, context_data_ptr->parms().parms_id(), destination_size);
 }
 
+namespace
+{
+thread_local unsigned hybrid_workers = 0;
+
+// Each job has exclusive ownership of a digit, a limb, or a ciphertext component.
+// Include the caller in the budget. All jobs join before the next phase.
+template <typename Fn>
+void for_blocks(std::size_t count, Fn fn)
+{
+    const auto workers = std::min<std::size_t>(count, hybrid_workers);
+    auto run = [&](std::size_t id) {
+        for (auto i = id; i < count; i += workers)
+            fn(i);
+    };
+    std::vector<std::future<void>> tasks;
+    for (std::size_t w = 1; w < workers; ++w)
+        tasks.emplace_back(std::async(std::launch::async, run, w));
+    run(0);
+    for (auto &job : tasks) job.get();
+}
+
+// CKKS with canonical residues below 2^60. Up to 256 products fit in
+// 128 bits, including the final add. Reduce once per output coefficient.
+void parallel_switch(const PoseidonContext &context, Ciphertext &encrypted, const RNSPoly &poly,
+                     const std::vector<PublicKey> &keys, MemoryPoolHandle pool)
+{
+    const auto data = context.crt_context()->get_context_data(encrypted.parms_id());
+    const auto &rns = *data->qp_rns_tool();
+    const auto n = data->parms().degree();
+    const auto q = rns.base_q()->size(), p = rns.base_p()->size();
+    const auto digits = rns.decomp_count();
+    const auto tables = context.crt_context()->small_ntt_tables();
+    const auto p_start = context.crt_context()->key_context_data()->parms().q().size();
+    if (keys.size() < digits)
+        throw std::invalid_argument("missing HYBRID key digits");
+    for (std::size_t d = 0; d < digits; ++d) {
+        const auto &part = rns.decomp(d);
+        if (part.base_start_idx() == part.base_last_idx()) continue;
+        const auto &key = keys[d].data();
+        if (key.size() != 2 || !key.is_ntt_form() || key.poly_modulus_degree() != n ||
+            key[0].rns_num_q() < q || key[0].rns_num_p() < p)
+            throw std::invalid_argument("incompatible HYBRID key shape");
+    }
+    auto coefficients = allocate_poly(n, q, pool);
+    auto expanded = allocate_poly_array(digits, n, q + p, pool);
+    auto acc = allocate_poly_array(2, n, q + p, pool);
+    const auto *source = poly.data();
+    for_blocks(q, [&](std::size_t limb) {
+        auto *v = coefficients.get() + limb * n;
+        std::copy_n(source + limb * n, n, v);
+        inverse_ntt_negacyclic_harvey(v, tables[limb]);
+    });
+    for_blocks(digits, [&](std::size_t d) {
+        auto *v = expanded.get() + d * (q + p) * n;
+        const auto &part = rns.decomp(d);
+        if (part.base_start_idx() == part.base_last_idx()) {
+            set_zero_poly(n, q + p, v);
+            return;
+        }
+        cpu_hybrid::mod_up_digit(rns, ConstRNSIter(coefficients.get(), n), d,
+                                 RNSIter(v, n), RNSIter(v + q * n, n), MemoryPoolHandle::New());
+    });
+    for_blocks(q + p, [&](std::size_t limb) {
+        const auto &mod = limb < q ? rns.base_q()->base()[limb] : rns.base_p()->base()[limb - q];
+        const auto &table = tables[limb < q ? limb : p_start + limb - q];
+        for (std::size_t d = 0; d < digits; ++d) {
+            auto *v = expanded.get() + (d * (q + p) + limb) * n;
+            const auto &part = rns.decomp(d);
+            if (limb >= part.base_start_idx() && limb < part.base_last_idx())
+                std::copy_n(source + limb * n, n, v);
+            else
+                ntt_negacyclic_harvey(v, table);
+        }
+        // Keep a small tile of wide sums local to this worker.
+        constexpr std::size_t tile = 256;
+        for (std::size_t c = 0; c < 2; ++c) {
+            auto *out = acc.get() + (c * (q + p) + limb) * n;
+            for (std::size_t j = 0; j < n; j += tile) {
+                const auto count = std::min<std::size_t>(tile, n - j);
+                unsigned __int128 sums[tile]{};
+                for (std::size_t d = 0; d < digits; ++d) {
+                    const auto &part = rns.decomp(d);
+                    if (part.base_start_idx() == part.base_last_idx()) continue;
+                    const auto &key = keys[d][c];
+                    auto *a = expanded.get() + (d * (q + p) + limb) * n + j;
+                    auto *b = key.data() + (limb < q ? limb : key.rns_num_q() + limb - q) * n + j;
+                    for (std::size_t k = 0; k < count; ++k)
+                        sums[k] += static_cast<unsigned __int128>(a[k]) * b[k];
+                }
+                for (std::size_t k = 0; k < count; ++k) {
+                    const std::uint64_t words[]{std::uint64_t(sums[k]), std::uint64_t(sums[k] >> 64)};
+                    out[j + k] = barrett_reduce_128(words, mod);
+                }
+            }
+            if (limb >= q) inverse_ntt_negacyclic_harvey(out, table);
+        }
+    });
+    auto scratch = allocate_poly_array(2, n, q, pool);
+    for_blocks(2, [&](std::size_t c) {
+        auto *v = acc.get() + c * (q + p) * n;
+        cpu_hybrid::mod_down_ntt(rns, ConstRNSIter(v, n), ConstRNSIter(v + q * n, n),
+                                 RNSIter(v, n), tables, RNSIter(scratch.get() + c * q * n, n),
+                                 MemoryPoolHandle::New());
+    });
+    for_blocks(q, [&](std::size_t limb) {
+        const auto &mod = rns.base_q()->base()[limb];
+        for (std::size_t c = 0; c < 2; ++c) {
+            auto *out = encrypted.data(c) + limb * n;
+            auto *v = acc.get() + (c * (q + p) + limb) * n;
+            if (!c || encrypted.size() > 2)
+                add_poly_coeffmod(out, v, n, mod, out);
+            else
+                std::copy_n(v, n, out);
+        }
+    });
+}
+} // namespace
+
+cpu_hybrid::WorkerScope::WorkerScope(unsigned workers) : previous_(hybrid_workers)
+{
+    if (workers > 64) throw std::invalid_argument("HYBRID worker budget exceeds 64");
+    hybrid_workers = workers;
+}
+cpu_hybrid::WorkerScope::~WorkerScope() { hybrid_workers = previous_; }
+unsigned cpu_hybrid::WorkerScope::current() noexcept { return hybrid_workers; }
+
 void KSwitchHybrid::switch_key_inplace(Ciphertext &encrypted, RNSPoly &poly,
                                        const KSwitchKeys &kswitch_keys, std::size_t key_index,
                                        MemoryPoolHandle pool) const
@@ -263,6 +391,13 @@ void KSwitchHybrid::switch_key_inplace(Ciphertext &encrypted, RNSPoly &poly,
     auto decomp_count = rns_qp->decomp_count();
     auto &modulus_p = key_parms.p();
 
+    if (hybrid_workers && scheme == CKKS && decomp_count <= 256 &&
+        std::all_of(parms.q().begin(), parms.q().end(), [](const auto &m) { return m.bit_count() <= 60; }) &&
+        std::all_of(modulus_p.begin(), modulus_p.end(), [](const auto &m) { return m.bit_count() <= 60; }))
+    {
+        parallel_switch(context_, encrypted, poly, kswitch_keys.at_level(base_q_size).data(key_index), pool);
+        return;
+    }
     RNSPoly c2_intt(context_, parms_id);
 
     if (scheme == CKKS || scheme == BGV)

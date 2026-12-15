@@ -3,6 +3,7 @@
 #include <cstring>
 #include <set>
 #include "evaluator_ckks_base.h"
+#include "poseidon/key/cpu_hybrid_workers.h"
 #include "poseidon/advance/bootstrapper.h"
 #include "poseidon/advance/homomorphic_dft.h"
 #include "poseidon/encryptor.h"
@@ -550,9 +551,13 @@ void EvaluatorCkksBase::evaluate_frozen_polynomial_parallel(
       fn(0);
       return;
     }
+    const auto budget = cpu_hybrid::WorkerScope::current();
     std::vector<std::future<void>> tasks;
     for (unsigned w = 0; w < workers; ++w)
-      tasks.emplace_back(std::async(std::launch::async, [&, w] { fn(w); }));
+      tasks.emplace_back(std::async(std::launch::async, [&, w] {
+        cpu_hybrid::WorkerScope scope(budget / workers);
+        fn(w);
+      }));
     for (auto &task : tasks)
       task.get();
   };
